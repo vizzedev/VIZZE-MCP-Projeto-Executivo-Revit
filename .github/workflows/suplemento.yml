@@ -1,0 +1,60 @@
+# Compila o suplemento VZ Executivo e o lançador, gera o instalador e publica um release.
+# Roda quando muda addin/, lancador/ ou instalador/ no ramo main. A versão vem de <Version> em addin/VZExecutivo.csproj:
+# se já existe release com essa versão, não publica de novo (suba a versão para publicar).
+# Mudanças só nas rotinas (scripts/ ou skill/scripts/, addin/menu.json) não precisam de release: os usuários baixam direto do main.
+name: suplemento
+on:
+  push:
+    branches: [main]
+    paths: ["addin/**", "lancador/**", "instalador/**", ".github/workflows/suplemento.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  compilar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x" }
+      - name: Versão
+        id: v
+        shell: pwsh
+        run: |
+          $v = ([xml](Get-Content addin/VZExecutivo.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          "versao=$v" >> $env:GITHUB_OUTPUT
+          gh release view "v$v" 2>$null; if ($LASTEXITCODE -eq 0) { "existe=1" >> $env:GITHUB_OUTPUT } else { "existe=0" >> $env:GITHUB_OUTPUT }
+          $global:LASTEXITCODE = 0   # "release não existe" não é erro
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - name: Compilar
+        shell: pwsh
+        run: |
+          dotnet build lancador/VZExecutivo.Lancador.csproj -c Release -o saida/lancador -p:RevitDir=
+          dotnet build addin/VZExecutivo.csproj -c Release -o saida/nucleo -p:RevitDir=
+          Copy-Item lancador/VZExecutivo.addin saida/lancador/
+          # só o necessário no núcleo (sem as DLLs da API do Revit e sem o .addin de desenvolvimento)
+          Remove-Item saida/nucleo/RevitAPI*.dll, saida/nucleo/VZExecutivo.addin -ErrorAction SilentlyContinue
+          Get-ChildItem saida/nucleo -Directory | Remove-Item -Recurse -Force   # recursos de idioma do Roslyn (não usados)
+          Set-Content saida/nucleo/repositorio.txt "${{ github.repository }}" -NoNewline   # de onde o suplemento busca atualizações
+          New-Item -ItemType Directory saida/rotinas/scripts -Force | Out-Null
+          Copy-Item addin/menu.json saida/rotinas/
+          $rot = if (Test-Path skill/scripts) { "skill/scripts" } else { "scripts" }   # rotinas em skill/scripts/ ou scripts/
+          Copy-Item "$rot/*.cs" saida/rotinas/scripts/
+          Compress-Archive saida/nucleo/* "saida/VZExecutivo-nucleo-${{ steps.v.outputs.versao }}.zip" -Force
+      - name: Instalador
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\iscc.exe" "/DVersao=${{ steps.v.outputs.versao }}" "/DOrigem=$PWD\saida" instalador/VZExecutivo.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VZExecutivo-${{ steps.v.outputs.versao }}
+          path: |
+            saida/VZExecutivo-Instalador-*.exe
+            saida/VZExecutivo-nucleo-*.zip
+      - name: Publicar release
+        if: steps.v.outputs.existe == '0'
+        shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          $v = "${{ steps.v.outputs.versao }}"
+          gh release create "v$v" "saida/VZExecutivo-Instalador-$v.exe" "saida/VZExecutivo-nucleo-$v.zip" --title "VZ Executivo $v" --notes "Instalador: baixe VZExecutivo-Instalador-$v.exe, feche o Revit e rode. Quem já tem instalado recebe esta versão sozinho na próxima abertura do Revit."
