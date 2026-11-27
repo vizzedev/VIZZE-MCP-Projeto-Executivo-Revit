@@ -2,7 +2,7 @@
 //   "ao criar as folhas, as vistas que não existirem devem ser criadas"). Só cria o que não existe — nunca duplica nem
 //   refaz vista existente (a situação, por exemplo, seria apagada e redesenhada pelo 05_situacao.cs).
 // send_code_to_revit · transactionMode "none" · precisa do suplemento VZ Executivo carregado (usa o compilador dele) e da
-//   pasta-base em %APPDATA%\SkillExecutivoRevit\config.json — chama os scripts de criação da pasta skill\scripts.
+//   rotinas achadas pelo suplemento (pasta-base no PC de desenvolvimento; rotinas baixadas do GitHub nos PCs dos usuários).
 // parameters[0] = folha: executivo | cobertura | cortes | fachadas | forro | paginacao | iluminacao | ar | hidro
 // parameters[1] = dados "chave=valor" separados por ";" (vazios são ignorados):
 //   lote, quadra, rua, dist_esquina, rua_esquina, lado_esquina (D/E), viz_esq, viz_dir (listas com ","), cardeal, largura_rua
@@ -25,19 +25,27 @@ var dados = P(1).Split(';').Select(x => x.Split(new[] { '=' }, 2)).Where(x => x.
 Func<string, string> D = k => dados.TryGetValue(k, out var v) ? v : "";
 Func<string, string> Sem = s => new string((s ?? "").Normalize(System.Text.NormalizationForm.FormD).Where(ch => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(ch) != System.Globalization.UnicodeCategory.NonSpacingMark).ToArray()).ToUpper();
 var log = new System.Text.StringBuilder();
-// pasta dos scripts e compilador do suplemento
-string pasta = null;
-try {
-    var cfg = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SkillExecutivoRevit", "config.json");
-    var m = System.Text.RegularExpressions.Regex.Match(System.IO.File.ReadAllText(cfg), "\"pastaBase\"\\s*:\\s*\"([^\"]*)\"");
-    if (m.Success) pasta = System.IO.Path.Combine(m.Groups[1].Value.Replace("\\\\", "\\"), "skill", "scripts");
-} catch { }
-if (pasta == null || !System.IO.Directory.Exists(pasta)) return "ERRO: pasta-base não configurada (%APPDATA%\\SkillExecutivoRevit\\config.json).";
+// onde está cada rotina: pelo suplemento (VZExecutivo.Catalogo.ArquivoScript — pasta-base no PC de desenvolvimento, rotinas
+// baixadas do GitHub nos PCs dos usuários); suplemento antigo, sem esse método → pasta-base do config.json
 var asm = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "VZExecutivo");
 if (asm == null) return "ERRO: suplemento VZ Executivo não carregado no Revit.";
 var compilar = asm.GetType("VZExecutivo.Executor").GetMethod("Compilar");
+var arqScript = asm.GetType("VZExecutivo.Catalogo")?.GetMethod("ArquivoScript");
+string pastaCfg = null;
+try {
+    var cfg = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SkillExecutivoRevit", "config.json");
+    if (System.IO.File.Exists(cfg)) { var m = System.Text.RegularExpressions.Regex.Match(System.IO.File.ReadAllText(cfg), "\"pastaBase\"\\s*:\\s*\"([^\"]*)\""); if (m.Success) pastaCfg = System.IO.Path.Combine(m.Groups[1].Value.Replace("\\\\", "\\"), "skill", "scripts"); }
+} catch { }
+Func<string, string> Arq = nome => {
+    var achado = arqScript != null ? arqScript.Invoke(null, new object[] { nome }) as string : null;
+    if (achado == null && pastaCfg != null && System.IO.File.Exists(System.IO.Path.Combine(pastaCfg, nome))) achado = System.IO.Path.Combine(pastaCfg, nome);
+    return achado;
+};
+if (Arq("05_plantas.cs") == null) return "ERRO: rotinas não encontradas — reinstale o VZ Executivo ou clique em Recarregar menu.";
 Func<string, string[], string> Rodar = (script, pars) => {
-    var mi = (System.Reflection.MethodInfo)compilar.Invoke(null, new object[] { System.IO.Path.Combine(pasta, script) });
+    var arq = Arq(script);
+    if (arq == null) { log.AppendLine("⚠ rotina não encontrada: " + script); return ""; }
+    var mi = (System.Reflection.MethodInfo)compilar.Invoke(null, new object[] { arq });
     var r = mi.Invoke(null, new object[] { doc, pars.Cast<object>().ToArray() });
     var txt = (r?.ToString() ?? "").Trim();
     log.AppendLine("▸ " + script + ": " + string.Join(" | ", txt.Split('\n').Select(l => l.Trim()).Where(l => l != "").Take(14)));

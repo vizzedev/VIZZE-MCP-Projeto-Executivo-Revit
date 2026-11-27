@@ -22,10 +22,13 @@ Func<int, string> P = i => parameters.Length > i ? ((parameters[i] as string) ??
 var gab = P(0); var numero = P(1); var prefixo = parameters.Length > 2 ? ((parameters[2] as string) ?? "") : "";
 string __destino = "";
 if ((numero ?? "").StartsWith("auto:")) {   // regra 27/11/2026: folha do grupo EXECUTIVO (05_folha_destino.cs), nunca folha solta
-    string __pasta = null; try { var __cfg = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SkillExecutivoRevit", "config.json"); var __m = System.Text.RegularExpressions.Regex.Match(System.IO.File.ReadAllText(__cfg), "\"pastaBase\"\\s*:\\s*\"([^\"]*)\""); if (__m.Success) __pasta = System.IO.Path.Combine(__m.Groups[1].Value.Replace("\\\\", "\\"), "skill", "scripts"); } catch { }
+    // rotina 05_folha_destino.cs: pelo suplemento (Catalogo.ArquivoScript); suplemento antigo → pasta-base do config.json
     var __asm = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "VZExecutivo");
-    if (__pasta == null || __asm == null) return "ERRO: o número automático da folha precisa do suplemento VZ Executivo e da pasta-base configurada";
-    var __mi = (System.Reflection.MethodInfo)__asm.GetType("VZExecutivo.Executor").GetMethod("Compilar").Invoke(null, new object[] { System.IO.Path.Combine(__pasta, "05_folha_destino.cs") });
+    if (__asm == null) return "ERRO: o número automático da folha precisa do suplemento VZ Executivo";
+    var __arq = __asm.GetType("VZExecutivo.Catalogo")?.GetMethod("ArquivoScript")?.Invoke(null, new object[] { "05_folha_destino.cs" }) as string;
+    if (__arq == null) { try { var __cfg = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SkillExecutivoRevit", "config.json"); var __m = System.Text.RegularExpressions.Regex.Match(System.IO.File.ReadAllText(__cfg), "\"pastaBase\"\\s*:\\s*\"([^\"]*)\""); if (__m.Success) { var __c = System.IO.Path.Combine(__m.Groups[1].Value.Replace("\\\\", "\\"), "skill", "scripts", "05_folha_destino.cs"); if (System.IO.File.Exists(__c)) __arq = __c; } } catch { } }
+    if (__arq == null) return "ERRO: rotina 05_folha_destino.cs não encontrada — clique em Recarregar menu";
+    var __mi = (System.Reflection.MethodInfo)__asm.GetType("VZExecutivo.Executor").GetMethod("Compilar").Invoke(null, new object[] { __arq });
     var __r = (__mi.Invoke(null, new object[] { document, new object[] { numero.Substring(5) } }) ?? "").ToString().Split(new[] { '|' }, 2);
     __destino = __r.Length > 1 ? __r[1] : "";
     if (__r[0].Trim() == "") return "Folha não montada: " + __destino;
