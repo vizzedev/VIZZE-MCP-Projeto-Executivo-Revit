@@ -1,0 +1,1028 @@
+{
+  "versao": "0.1.5",
+  "observacao": "Cada item roda um ou mais scripts .cs da skill (pasta skill\\scripts da pasta-base). Tokens: {campo:x} = valor do campo x da janela; {vistas:FILTRO} = nomes das vistas que batem com o filtro, separados por ';'; {vista} = uma vista por vez (use com porVista). FILTRO: termos separados por '|' (qualquer um), '!TERMO' exclui, '^TERMO' = começa com. Sem acento e sem diferença de maiúsculas.",
+  "campos": [
+    {
+      "chave": "rua",
+      "rotulo": "Nome da rua da frente",
+      "json": "questionario.situacao.rua_frente",
+      "exemplo": "RUA DAS FLORES"
+    },
+    {
+      "chave": "largura_rua",
+      "rotulo": "Largura da rua (m)",
+      "json": "questionario.situacao.largura_rua_m",
+      "exemplo": "12"
+    },
+    {
+      "chave": "asfalto",
+      "rotulo": "Rua asfaltada (sim/nao)",
+      "json": "questionario.situacao.asfalto",
+      "exemplo": "sim"
+    },
+    {
+      "chave": "numero",
+      "rotulo": "Número predial",
+      "json": "questionario.situacao.numero_predial",
+      "exemplo": "123"
+    },
+    {
+      "chave": "lote_esq",
+      "rotulo": "Lote vizinho à esquerda (olhando da rua)",
+      "json": "questionario.situacao.vizinho_esquerda",
+      "exemplo": "11"
+    },
+    {
+      "chave": "lote_dir",
+      "rotulo": "Lote vizinho à direita (olhando da rua)",
+      "json": "questionario.situacao.vizinho_direita",
+      "exemplo": "13"
+    },
+    {
+      "chave": "lote_fundo",
+      "rotulo": "Lote dos fundos",
+      "json": "questionario.situacao.lote_fundo",
+      "exemplo": "25"
+    },
+    {
+      "chave": "cardeal",
+      "rotulo": "Frente voltada para (N/S/L/O)",
+      "json": "questionario.situacao.cardeal",
+      "exemplo": "N"
+    },
+    {
+      "chave": "recuo_frente",
+      "rotulo": "Recuo de frente (m)",
+      "json": "questionario.recuos.frente",
+      "exemplo": "0"
+    },
+    {
+      "chave": "recuo_esq",
+      "rotulo": "Recuo lateral esquerdo (m)",
+      "json": "questionario.recuos.esquerda",
+      "exemplo": "0"
+    },
+    {
+      "chave": "recuo_dir",
+      "rotulo": "Recuo lateral direito (m)",
+      "json": "questionario.recuos.direita",
+      "exemplo": "0"
+    },
+    {
+      "chave": "recuo_fundo",
+      "rotulo": "Recuo de fundo (m)",
+      "json": "questionario.recuos.fundo",
+      "exemplo": "0"
+    },
+    {
+      "chave": "cota_calcada",
+      "rotulo": "Cota da calçada em relação ao térreo (m)",
+      "json": "menu.cota_calcada",
+      "exemplo": "-0,30"
+    },
+    {
+      "chave": "rebaixo",
+      "rotulo": "Rebaixo de veículos (início:pleno, m)",
+      "json": "menu.rebaixo",
+      "exemplo": "0,80:3,00"
+    },
+    {
+      "chave": "pavimentos_folha",
+      "rotulo": "Pavimentos na folha (TERREO;SUPERIOR)",
+      "json": "menu.pavimentos_folha",
+      "exemplo": "TERREO;SUPERIOR"
+    },
+    {
+      "chave": "acessos",
+      "rotulo": "Acessos (veiculos=m;pedestres=m da divisa esquerda)",
+      "json": "menu.acessos",
+      "exemplo": "veiculos=5,84;pedestres=2,10"
+    },
+    {
+      "chave": "qrcode_png",
+      "rotulo": "Imagem do QR code (caminho do PNG)",
+      "json": "menu.qrcode_png",
+      "exemplo": "C:\\Projetos\\Cliente\\qrcode.png"
+    },
+    {
+      "chave": "lote",
+      "rotulo": "Lote",
+      "json": "questionario.situacao.lote",
+      "exemplo": "A"
+    },
+    {
+      "chave": "quadra",
+      "rotulo": "Quadra",
+      "json": "questionario.situacao.quadra",
+      "exemplo": "B"
+    },
+    {
+      "chave": "dist_esquina",
+      "rotulo": "Situação: distância da divisa até a esquina (m)",
+      "json": "questionario.situacao.distancia_esquina_m",
+      "exemplo": "20"
+    },
+    {
+      "chave": "rua_esquina",
+      "rotulo": "Situação: rua da esquina",
+      "json": "questionario.situacao.rua_esquina",
+      "exemplo": "AVENIDA TESTE"
+    },
+    {
+      "chave": "lado_esquina",
+      "rotulo": "Situação: esquina à direita ou esquerda (D/E, olhando da rua)",
+      "json": "questionario.situacao.lado_esquina",
+      "exemplo": "D"
+    },
+    {
+      "chave": "viz_esq",
+      "rotulo": "Situação: lotes à esquerda (mais próximo primeiro, com vírgula)",
+      "json": "menu.viz_esq",
+      "exemplo": "1,2"
+    },
+    {
+      "chave": "viz_dir",
+      "rotulo": "Situação: lotes à direita (mais próximo primeiro, com vírgula)",
+      "json": "menu.viz_dir",
+      "exemplo": "4,5"
+    },
+    {
+      "chave": "amb_ilum",
+      "rotulo": "Ambientes com vista de iluminação (com vírgula)",
+      "json": "menu.amb_ilum",
+      "exemplo": "COZINHA 01,SUÍTE 03"
+    },
+    {
+      "chave": "amb_pag",
+      "rotulo": "Ambientes com paginação ampliada (com vírgula)",
+      "json": "menu.amb_pag",
+      "exemplo": "BANHEIRO 05"
+    }
+  ],
+  "menus": [
+    {
+      "id": "1",
+      "titulo": "LAYOUT",
+      "itens": [
+        {
+          "id": "1.1",
+          "titulo": "COTAS INTERNAS",
+          "execucoes": [
+            {
+              "script": "06_cotar_pranchas.cs",
+              "parametros": [
+                "{vistas:LAYOUT!IMPLANTA}",
+                "layout",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1.2",
+          "titulo": "COTAS EXTERNAS DO LOTE",
+          "execucoes": [
+            {
+              "script": "02_cotas_lote.cs",
+              "parametros": [
+                "",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1.3",
+          "titulo": "IDENTIFICAÇÃO DE AMBIENTES",
+          "execucoes": [
+            {
+              "script": "06_anotar_planta.cs",
+              "porVista": "LAYOUT!IMPLANTA",
+              "parametros": [
+                "{vista}",
+                "ambientes"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1.4",
+          "titulo": "NÍVEIS DOS PISOS",
+          "execucoes": [
+            {
+              "script": "06_anotar_planta.cs",
+              "porVista": "LAYOUT!IMPLANTA",
+              "parametros": [
+                "{vista}",
+                "niveis"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1.5",
+          "titulo": "CONFERIR E AJUSTAR A LINHA DE RECUO",
+          "campos": [
+            "recuo_frente",
+            "recuo_esq",
+            "recuo_dir",
+            "recuo_fundo"
+          ],
+          "execucoes": [
+            {
+              "script": "01_linha_recuo.cs",
+              "parametros": [
+                "{campo:recuo_frente};{campo:recuo_esq};{campo:recuo_dir};{campo:recuo_fundo}",
+                "ajustar"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1.6",
+          "titulo": "LINHAS DE PROJEÇÃO",
+          "execucoes": [
+            {
+              "script": "06_projecoes.cs",
+              "porVista": "LAYOUT!IMPLANTA!COBERTURA",
+              "parametros": [
+                "{vista}",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1.7",
+          "titulo": "NORTE NAS PLANTAS DE LAYOUT",
+          "campos": [
+            "cardeal"
+          ],
+          "execucoes": [
+            {
+              "script": "06_norte_vistas.cs",
+              "parametros": [
+                "{vistas:LAYOUT}",
+                "{campo:cardeal}",
+                "refazer"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "titulo": "IMPLANTAÇÃO",
+      "itens": [
+        {
+          "id": "2.1",
+          "titulo": "HACHURAS E LEGENDA (LAYOUT E EXECUTIVA)",
+          "execucoes": [
+            {
+              "script": "02_areas_legenda.cs",
+              "parametros": [
+                "",
+                "",
+                ""
+              ]
+            },
+            {
+              "script": "02_areas_legenda.cs",
+              "parametros": [
+                "IMPLANTAÇÃO",
+                "IMPLANTAÇÃO",
+                ""
+              ]
+            }
+          ]
+        },
+        {
+          "id": "2.2",
+          "titulo": "NOME DA RUA, LOTES VIZINHOS, NÚMERO E RECUOS",
+          "campos": [
+            "rua",
+            "asfalto",
+            "numero",
+            "lote_esq",
+            "lote_dir",
+            "lote_fundo"
+          ],
+          "execucoes": [
+            {
+              "script": "06_nome_rua.cs",
+              "parametros": [
+                "{campo:rua}",
+                "{campo:asfalto}",
+                "",
+                "refazer"
+              ]
+            },
+            {
+              "script": "06_implantacao.cs",
+              "parametros": [
+                "numero={campo:numero};lote_esq={campo:lote_esq};lote_dir={campo:lote_dir};lote_fundo={campo:lote_fundo};recuo_frente={campo:recuo_frente};recuo_esq={campo:recuo_esq};recuo_dir={campo:recuo_dir};recuo_fundo={campo:recuo_fundo}",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "2.3",
+          "titulo": "NORTE NA IMPLANTAÇÃO",
+          "campos": [
+            "cardeal"
+          ],
+          "execucoes": [
+            {
+              "script": "06_norte_vistas.cs",
+              "parametros": [
+                "{vistas:IMPLANTA}",
+                "{campo:cardeal}",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "2.4",
+          "titulo": "COTAS DAS HACHURAS (TODOS OS LADOS)",
+          "execucoes": [
+            {
+              "script": "06_implantacao_hachuras.cs",
+              "parametros": [
+                "{vistas:IMPLANTA}",
+                "",
+                ""
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "titulo": "EXECUTIVO",
+      "itens": [
+        {
+          "id": "3.1",
+          "titulo": "ANOTAÇÃO DA PLANTA (PORTAS, JANELAS, AMBIENTES, NÍVEIS, COTAS EXTERNAS)",
+          "execucoes": [
+            {
+              "script": "06_anotar_planta.cs",
+              "porVista": "EXECUTIVO!COBERTURA",
+              "parametros": [
+                "{vista}",
+                "portas;janelas;ambientes;niveis;cotas_externas;paisagismo;refazer_cotas"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "3.2",
+          "titulo": "IDENTIFICADORES NO EIXO DA PAREDE",
+          "execucoes": [
+            {
+              "script": "06_identificadores_eixo.cs",
+              "parametros": [
+                ""
+              ]
+            }
+          ]
+        },
+        {
+          "id": "3.3",
+          "titulo": "PROJEÇÕES TRACEJADAS",
+          "execucoes": [
+            {
+              "script": "06_projecoes.cs",
+              "porVista": "EXECUTIVO!COBERTURA",
+              "parametros": [
+                "{vista}",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "3.4",
+          "titulo": "MEIO-FIO, SARJETA E REBAIXO",
+          "campos": [
+            "rebaixo"
+          ],
+          "execucoes": [
+            {
+              "script": "06_meio_fio.cs",
+              "parametros": [
+                "{campo:rebaixo}"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "3.5",
+          "titulo": "TEXTOS DA PLANTA EXECUTIVA",
+          "execucoes": [
+            {
+              "script": "06_textos.cs",
+              "parametros": [
+                "{vistas:EXECUTIVO!COBERTURA}",
+                "executivo",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "3.6",
+          "titulo": "NORTE NAS PLANTAS EXECUTIVAS",
+          "campos": [
+            "cardeal"
+          ],
+          "execucoes": [
+            {
+              "script": "06_norte_vistas.cs",
+              "parametros": [
+                "{vistas:EXECUTIVO!COBERTURA}",
+                "{campo:cardeal}",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "3.7",
+          "titulo": "TABELAS DE ESQUADRIAS",
+          "execucoes": [
+            {
+              "script": "07_tabelas_esquadrias.cs",
+              "parametros": [
+                ""
+              ]
+            }
+          ]
+        },
+        {
+          "id": "3.8",
+          "titulo": "SÍMBOLOS DE ACESSO (VEÍCULOS E PEDESTRES)",
+          "execucoes": [
+            {
+              "script": "06_acessos.cs",
+              "parametros": [
+                "",
+                "{campo:acessos}"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "titulo": "COBERTURA",
+      "itens": [
+        {
+          "id": "4.1",
+          "titulo": "COTAS DA COBERTURA",
+          "execucoes": [
+            {
+              "script": "06_cotar_pranchas.cs",
+              "parametros": [
+                "{vistas:COBERTURA}",
+                "cobertura",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "4.2",
+          "titulo": "TEXTOS DAS ÁGUAS",
+          "execucoes": [
+            {
+              "script": "06_textos.cs",
+              "parametros": [
+                "{vistas:COBERTURA}",
+                "cobertura",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "4.3",
+          "titulo": "NORTE NA COBERTURA",
+          "campos": [
+            "cardeal"
+          ],
+          "execucoes": [
+            {
+              "script": "06_norte_vistas.cs",
+              "parametros": [
+                "{vistas:COBERTURA}",
+                "{campo:cardeal}",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "4.4",
+          "titulo": "CALHAS (TIPO DO TEMPLATE, IDENTIFICADOR E FAIXA)",
+          "execucoes": [
+            {
+              "script": "06_calhas.cs",
+              "parametros": [
+                "",
+                "refazer",
+                "{vistas:COBERTURA!TRABALHO}"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "4.5",
+          "titulo": "INCLINAÇÃO EM CADA ÁGUA + IDENTIFICADOR DO TIPO DE TELHADO",
+          "execucoes": [
+            {
+              "script": "06_inclinacao_telhado.cs",
+              "parametros": [
+                "{vistas:COBERTURA!TRABALHO}",
+                "refazer"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "titulo": "CORTES E FACHADAS",
+      "itens": [
+        {
+          "id": "5.1",
+          "titulo": "TERRA E NÍVEL DA CALÇADA",
+          "campos": [
+            "cota_calcada"
+          ],
+          "execucoes": [
+            {
+              "script": "05_terra_cortes.cs",
+              "parametros": [
+                "",
+                "{campo:cota_calcada}",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "5.2",
+          "titulo": "COTAS DOS CORTES",
+          "execucoes": [
+            {
+              "script": "06_cotar_pranchas.cs",
+              "parametros": [
+                "{vistas:^CORTE}",
+                "corte",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "5.3",
+          "titulo": "TEXTOS DOS CORTES",
+          "execucoes": [
+            {
+              "script": "06_textos.cs",
+              "parametros": [
+                "{vistas:^CORTE}",
+                "corte",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "5.4",
+          "titulo": "TEXTOS DAS FACHADAS",
+          "execucoes": [
+            {
+              "script": "06_textos.cs",
+              "parametros": [
+                "{vistas:^FACHADA}",
+                "fachada",
+                "refazer"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "titulo": "ELÉTRICA, FORRO E PAGINAÇÃO",
+      "itens": [
+        {
+          "id": "6.1",
+          "titulo": "COTAS DAS TOMADAS",
+          "execucoes": [
+            {
+              "script": "06_cotar_pranchas.cs",
+              "parametros": [
+                "{vistas:TOMADA}",
+                "tomadas",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "6.2",
+          "titulo": "COTAS DA ILUMINAÇÃO",
+          "execucoes": [
+            {
+              "script": "06_cotar_pranchas.cs",
+              "parametros": [
+                "{vistas:ILUMINACAO!EXTERNA}",
+                "iluminacao",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "6.3",
+          "titulo": "TEXTOS DE TOMADAS E ILUMINAÇÃO",
+          "execucoes": [
+            {
+              "script": "06_textos.cs",
+              "parametros": [
+                "{vistas:TOMADA|ILUMINACAO}",
+                "auto",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "6.4",
+          "titulo": "TEXTOS DO FORRO",
+          "execucoes": [
+            {
+              "script": "06_textos.cs",
+              "parametros": [
+                "{vistas:FORRO}",
+                "forro",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "6.5",
+          "titulo": "TEXTOS DA PAGINAÇÃO",
+          "execucoes": [
+            {
+              "script": "06_textos.cs",
+              "parametros": [
+                "{vistas:PAGINACAO}",
+                "paginacao",
+                "refazer"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "titulo": "FOLHAS E CARIMBO",
+      "itens": [
+        {
+          "id": "7.0",
+          "titulo": "FOLHA DA PROPOSTA (PAVIMENTOS NUMA FOLHA SÓ, SE COUBER)",
+          "execucoes": [
+            {
+              "script": "02_proposta_folha_unica.cs",
+              "parametros": [
+                ""
+              ]
+            }
+          ]
+        },
+        {
+          "id": "7.1",
+          "titulo": "FOLHA DO EXECUTIVO (PLANTAS, IMPLANTAÇÃO E TABELAS)",
+          "campos": [
+            "pavimentos_folha"
+          ],
+          "execucoes": [
+            {
+              "script": "05_criar_vistas_folha.cs",
+              "parametros": [
+                "executivo",
+                "lote={campo:lote};quadra={campo:quadra};rua={campo:rua};dist_esquina={campo:dist_esquina};rua_esquina={campo:rua_esquina};lado_esquina={campo:lado_esquina};viz_esq={campo:viz_esq};viz_dir={campo:viz_dir};cardeal={campo:cardeal};largura_rua={campo:largura_rua};amb_ilum={campo:amb_ilum};amb_pag={campo:amb_pag}"
+              ]
+            },
+            {
+              "script": "05_montar_folhas_gerais.cs",
+              "parametros": [
+                "1/7",
+                "auto:executivo",
+                "",
+                "{campo:pavimentos_folha}"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "7.2",
+          "titulo": "FOLHA COBERTURA + SITUAÇÃO",
+          "execucoes": [
+            {
+              "script": "05_criar_vistas_folha.cs",
+              "parametros": [
+                "cobertura",
+                "lote={campo:lote};quadra={campo:quadra};rua={campo:rua};dist_esquina={campo:dist_esquina};rua_esquina={campo:rua_esquina};lado_esquina={campo:lado_esquina};viz_esq={campo:viz_esq};viz_dir={campo:viz_dir};cardeal={campo:cardeal};largura_rua={campo:largura_rua};amb_ilum={campo:amb_ilum};amb_pag={campo:amb_pag}"
+              ]
+            },
+            {
+              "script": "06_inclinacao_telhado.cs",
+              "parametros": [
+                "{vistas:COBERTURA!TRABALHO}",
+                ""
+              ]
+            },
+            {
+              "script": "05_montar_folhas_gerais.cs",
+              "parametros": [
+                "2/7",
+                "auto:cobertura",
+                "",
+                ""
+              ]
+            }
+          ]
+        },
+        {
+          "id": "7.3",
+          "titulo": "FOLHA ILUMINAÇÃO E TOMADAS",
+          "campos": [
+            "pavimentos_folha"
+          ],
+          "execucoes": [
+            {
+              "script": "05_criar_vistas_folha.cs",
+              "parametros": [
+                "iluminacao",
+                "lote={campo:lote};quadra={campo:quadra};rua={campo:rua};dist_esquina={campo:dist_esquina};rua_esquina={campo:rua_esquina};lado_esquina={campo:lado_esquina};viz_esq={campo:viz_esq};viz_dir={campo:viz_dir};cardeal={campo:cardeal};largura_rua={campo:largura_rua};amb_ilum={campo:amb_ilum};amb_pag={campo:amb_pag}"
+              ]
+            },
+            {
+              "script": "05_montar_folhas_gerais.cs",
+              "parametros": [
+                "5/7",
+                "auto:iluminacao",
+                "",
+                "{campo:pavimentos_folha}"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "7.4",
+          "titulo": "FOLHA AR-CONDICIONADO",
+          "campos": [
+            "pavimentos_folha"
+          ],
+          "execucoes": [
+            {
+              "script": "05_criar_vistas_folha.cs",
+              "parametros": [
+                "ar",
+                "lote={campo:lote};quadra={campo:quadra};rua={campo:rua};dist_esquina={campo:dist_esquina};rua_esquina={campo:rua_esquina};lado_esquina={campo:lado_esquina};viz_esq={campo:viz_esq};viz_dir={campo:viz_dir};cardeal={campo:cardeal};largura_rua={campo:largura_rua};amb_ilum={campo:amb_ilum};amb_pag={campo:amb_pag}"
+              ]
+            },
+            {
+              "script": "05_montar_folhas_gerais.cs",
+              "parametros": [
+                "ar",
+                "auto:ar",
+                "",
+                "{campo:pavimentos_folha}"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "7.5",
+          "titulo": "FOLHA HIDRO E GÁS",
+          "campos": [
+            "pavimentos_folha"
+          ],
+          "execucoes": [
+            {
+              "script": "05_criar_vistas_folha.cs",
+              "parametros": [
+                "hidro",
+                "lote={campo:lote};quadra={campo:quadra};rua={campo:rua};dist_esquina={campo:dist_esquina};rua_esquina={campo:rua_esquina};lado_esquina={campo:lado_esquina};viz_esq={campo:viz_esq};viz_dir={campo:viz_dir};cardeal={campo:cardeal};largura_rua={campo:largura_rua};amb_ilum={campo:amb_ilum};amb_pag={campo:amb_pag}"
+              ]
+            },
+            {
+              "script": "05_montar_folhas_gerais.cs",
+              "parametros": [
+                "hidro",
+                "auto:hidro",
+                "",
+                "{campo:pavimentos_folha}"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "7.2b",
+          "titulo": "FOLHA DOS CORTES",
+          "execucoes": [
+            {
+              "script": "05_criar_vistas_folha.cs",
+              "parametros": [
+                "cortes",
+                "lote={campo:lote};quadra={campo:quadra};rua={campo:rua};dist_esquina={campo:dist_esquina};rua_esquina={campo:rua_esquina};lado_esquina={campo:lado_esquina};viz_esq={campo:viz_esq};viz_dir={campo:viz_dir};cardeal={campo:cardeal};largura_rua={campo:largura_rua};amb_ilum={campo:amb_ilum};amb_pag={campo:amb_pag}"
+              ]
+            },
+            {
+              "script": "05_montar_folhas.cs",
+              "parametros": [
+                "3/7",
+                "auto:cortes",
+                ""
+              ]
+            }
+          ]
+        },
+        {
+          "id": "7.2c",
+          "titulo": "FOLHA DAS FACHADAS",
+          "execucoes": [
+            {
+              "script": "05_criar_vistas_folha.cs",
+              "parametros": [
+                "fachadas",
+                "lote={campo:lote};quadra={campo:quadra};rua={campo:rua};dist_esquina={campo:dist_esquina};rua_esquina={campo:rua_esquina};lado_esquina={campo:lado_esquina};viz_esq={campo:viz_esq};viz_dir={campo:viz_dir};cardeal={campo:cardeal};largura_rua={campo:largura_rua};amb_ilum={campo:amb_ilum};amb_pag={campo:amb_pag}"
+              ]
+            },
+            {
+              "script": "05_montar_folhas.cs",
+              "parametros": [
+                "4/7",
+                "auto:fachadas",
+                ""
+              ]
+            }
+          ]
+        },
+        {
+          "id": "7.3b",
+          "titulo": "FOLHA FORRO + ILUMINAÇÃO - TÉRREO",
+          "execucoes": [
+            {
+              "script": "05_criar_vistas_folha.cs",
+              "parametros": [
+                "forro",
+                "lote={campo:lote};quadra={campo:quadra};rua={campo:rua};dist_esquina={campo:dist_esquina};rua_esquina={campo:rua_esquina};lado_esquina={campo:lado_esquina};viz_esq={campo:viz_esq};viz_dir={campo:viz_dir};cardeal={campo:cardeal};largura_rua={campo:largura_rua};amb_ilum={campo:amb_ilum};amb_pag={campo:amb_pag}"
+              ]
+            },
+            {
+              "script": "05_montar_folhas_ambientes.cs",
+              "parametros": [
+                "6/7",
+                "auto:forro:TERREO",
+                "",
+                "PAV. TERREO FORRO",
+                "LEGENDA FORROS"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "7.3c",
+          "titulo": "FOLHA FORRO + ILUMINAÇÃO - SUPERIOR",
+          "execucoes": [
+            {
+              "script": "05_criar_vistas_folha.cs",
+              "parametros": [
+                "forro",
+                "lote={campo:lote};quadra={campo:quadra};rua={campo:rua};dist_esquina={campo:dist_esquina};rua_esquina={campo:rua_esquina};lado_esquina={campo:lado_esquina};viz_esq={campo:viz_esq};viz_dir={campo:viz_dir};cardeal={campo:cardeal};largura_rua={campo:largura_rua};amb_ilum={campo:amb_ilum};amb_pag={campo:amb_pag}"
+              ]
+            },
+            {
+              "script": "05_montar_folhas_ambientes.cs",
+              "parametros": [
+                "6/7",
+                "auto:forro:SUPERIOR",
+                "",
+                "PAV. SUPERIOR FORRO",
+                "LEGENDA FORROS"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "7.3d",
+          "titulo": "FOLHA PAGINAÇÃO - TÉRREO",
+          "execucoes": [
+            {
+              "script": "05_criar_vistas_folha.cs",
+              "parametros": [
+                "paginacao",
+                "lote={campo:lote};quadra={campo:quadra};rua={campo:rua};dist_esquina={campo:dist_esquina};rua_esquina={campo:rua_esquina};lado_esquina={campo:lado_esquina};viz_esq={campo:viz_esq};viz_dir={campo:viz_dir};cardeal={campo:cardeal};largura_rua={campo:largura_rua};amb_ilum={campo:amb_ilum};amb_pag={campo:amb_pag}"
+              ]
+            },
+            {
+              "script": "05_montar_folhas_ambientes.cs",
+              "parametros": [
+                "7/7",
+                "auto:paginacao:TERREO",
+                "",
+                "PAVIMENTO TERREO PAGINAÇÃO DE PISO",
+                "LEGENDA PAGINAÇÃO"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "7.3e",
+          "titulo": "FOLHA PAGINAÇÃO - SUPERIOR",
+          "execucoes": [
+            {
+              "script": "05_criar_vistas_folha.cs",
+              "parametros": [
+                "paginacao",
+                "lote={campo:lote};quadra={campo:quadra};rua={campo:rua};dist_esquina={campo:dist_esquina};rua_esquina={campo:rua_esquina};lado_esquina={campo:lado_esquina};viz_esq={campo:viz_esq};viz_dir={campo:viz_dir};cardeal={campo:cardeal};largura_rua={campo:largura_rua};amb_ilum={campo:amb_ilum};amb_pag={campo:amb_pag}"
+              ]
+            },
+            {
+              "script": "05_montar_folhas_ambientes.cs",
+              "parametros": [
+                "7/7",
+                "auto:paginacao:SUPERIOR",
+                "",
+                "PAVIMENTO SUPERIOR PAGINAÇÃO DE PISO",
+                "LEGENDA PAGINAÇÃO"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "7.6",
+          "titulo": "QR CODE NAS FOLHAS",
+          "campos": [
+            "qrcode_png"
+          ],
+          "execucoes": [
+            {
+              "script": "08_qrcode.cs",
+              "parametros": [
+                "{campo:qrcode_png}",
+                "ARQ;DET",
+                "",
+                "",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "7.7",
+          "titulo": "APAGAR FOLHAS VAZIAS FORA DOS GRUPOS (\"???\")",
+          "execucoes": [
+            {
+              "script": "05_limpar_folhas.cs",
+              "parametros": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "titulo": "CONFERÊNCIA E EMISSÃO",
+      "itens": [
+        {
+          "id": "8.1",
+          "titulo": "CONFERÊNCIA FINAL (SÓ RELATÓRIO)",
+          "execucoes": [
+            {
+              "script": "10_conferencia_final.cs",
+              "parametros": [
+                ""
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
