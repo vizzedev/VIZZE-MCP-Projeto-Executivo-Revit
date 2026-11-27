@@ -1,0 +1,27 @@
+# VZ Executivo — rotinas do projeto executivo no Revit
+
+Suplemento do Revit 2025 com o menu **Rotinas do executivo** (aba *VZ Executivo*): o usuário marca o que quer fazer,
+preenche os dados do projeto e clica em **Simular** ou **Aplicar**.
+
+## Para os usuários
+1. Baixe o instalador mais recente em **Releases** (`VZExecutivo-Instalador-<versão>.exe`).
+2. Feche o Revit e rode o instalador (não pede administrador).
+3. Abra o Revit: aba **VZ Executivo → Rotinas do executivo**.
+
+Não precisa de Claude, skills nem do MCP do Revit. O suplemento se atualiza sozinho pela internet:
+- **rotinas e menu**: ao abrir o menu (ou **Recarregar menu**) — valem na hora;
+- **suplemento**: baixado ao abrir o Revit, entra na próxima abertura.
+
+Sem internet, usa a última cópia baixada. Registros: `%LOCALAPPDATA%\VZExecutivo\atualizacao.log` e `lancador.log`.
+Desinstalar: Configurações do Windows → Aplicativos → *VZ Executivo (suplemento do Revit)*.
+
+## Estrutura
+- `addin/` — suplemento (janela, catálogo do menu, compilador dos scripts, atualizador) e `menu.json`.
+- `lancador/` — lançador que o Revit carrega; escolhe a versão mais nova do suplemento no computador.
+- `skill/` — skill *executivo-revit* (Claude) e os scripts `.cs` das rotinas (`skill/scripts`).
+- `instalador/` — instalador Inno Setup.
+- `.github/workflows/suplemento.yml` — compila e publica o release quando muda `addin/`, `lancador/` ou `instalador/`.
+
+## Publicar
+- **Rotinas** (`skill/scripts/*.cs`, `addin/menu.json`): enviar ao `main` basta — os usuários recebem ao abrir o menu.
+- **Suplemento**: subir `<Version>` em `addin/VZExecutivo.csproj` e enviar ao `main` — o GitHub gera o release e o instalador.

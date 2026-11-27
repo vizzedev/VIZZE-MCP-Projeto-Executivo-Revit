@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>VZ Executivo</Name>
+    <Assembly>VZExecutivo\VZExecutivo.dll</Assembly>
+    <AddInId>6E1B6C2A-7C3D-4B7E-9C51-2A8F0D4E9B17</AddInId>
+    <FullClassName>VZExecutivo.App</FullClassName>
+    <VendorId>VIZZE</VendorId>
+    <VendorDescription>Vizze Arquitetura - rotinas do projeto executivo</VendorDescription>
+  </AddIn>
+</RevitAddIns>

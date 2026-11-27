@@ -1,0 +1,90 @@
+// SKILL EXECUTIVO REVIT — Fase 5: cria as vistas que FALTAM para uma folha, antes de montá-la (regra 27/11/2026:
+//   "ao criar as folhas, as vistas que não existirem devem ser criadas"). Só cria o que não existe — nunca duplica nem
+//   refaz vista existente (a situação, por exemplo, seria apagada e redesenhada pelo 05_situacao.cs).
+// send_code_to_revit · transactionMode "none" · precisa do suplemento VZ Executivo carregado (usa o compilador dele) e da
+//   pasta-base em %APPDATA%\SkillExecutivoRevit\config.json — chama os scripts de criação da pasta skill\scripts.
+// parameters[0] = folha: executivo | cobertura | cortes | fachadas | forro | paginacao | iluminacao | ar | hidro
+// parameters[1] = dados "chave=valor" separados por ";" (vazios são ignorados):
+//   lote, quadra, rua, dist_esquina, rua_esquina, lado_esquina (D/E), viz_esq, viz_dir (listas com ","), cardeal, largura_rua
+//   amb_ilum  = ambientes com vista de iluminação  ("COZINHA,SALA DE ESTAR=SALAS")   — folha forro
+//   amb_pag   = ambientes com paginação ampliada   ("BANHEIRO SOCIAL,COZINHA")       — folha paginacao
+//   pavimento = TERREO | SUPERIOR … (forro e paginação: vistas só daquele pavimento — informativo)
+// O que cada folha garante:
+//   executivo/iluminacao/ar/hidro/forro/paginacao/cobertura → 05_plantas.cs (cria só as plantas que faltam);
+//   iluminacao/forro/paginacao/ar/hidro → + 05_recortar_plantas.cs (recorte no lote + 1 m nas que estão sem recorte)
+//   cobertura → + PLANTA DE SITUAÇÃO (05_situacao.cs) se não existir e se houver lote, quadra, rua e esquina
+//   cortes    → 05_propor_cortes.cs se não houver nenhum CORTE; 05_perspectivas.cs (pula as existentes); 05_terra_cortes.cs
+//   fachadas  → 05_criar_fachadas.cs se não houver nenhuma FACHADA; 05_perspectivas.cs
+//   forro     → 05_vistas_ambientes.cs "iluminacao" só para os ambientes de amb_ilum sem vista
+//   paginacao → 05_vistas_ambientes.cs "paginacao" só para os ambientes de amb_pag sem "PAGINAÇÃO DE PISO <nome>"
+// Cada script chamado tem a sua transação (Ctrl+Z desfaz; no menu tudo vira uma ação só). Não salva.
+Func<int, string> P = i => parameters != null && parameters.Length > i ? ((parameters[i] as string) ?? "").Trim() : "";
+var doc = document;
+var folha = P(0).ToLower();
+var dados = P(1).Split(';').Select(x => x.Split(new[] { '=' }, 2)).Where(x => x.Length == 2 && x[1].Trim() != "").ToDictionary(x => x[0].Trim().ToLower(), x => x[1].Trim());
+Func<string, string> D = k => dados.TryGetValue(k, out var v) ? v : "";
+Func<string, string> Sem = s => new string((s ?? "").Normalize(System.Text.NormalizationForm.FormD).Where(ch => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(ch) != System.Globalization.UnicodeCategory.NonSpacingMark).ToArray()).ToUpper();
+var log = new System.Text.StringBuilder();
+// pasta dos scripts e compilador do suplemento
+string pasta = null;
+try {
+    var cfg = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SkillExecutivoRevit", "config.json");
+    var m = System.Text.RegularExpressions.Regex.Match(System.IO.File.ReadAllText(cfg), "\"pastaBase\"\\s*:\\s*\"([^\"]*)\"");
+    if (m.Success) pasta = System.IO.Path.Combine(m.Groups[1].Value.Replace("\\\\", "\\"), "skill", "scripts");
+} catch { }
+if (pasta == null || !System.IO.Directory.Exists(pasta)) return "ERRO: pasta-base não configurada (%APPDATA%\\SkillExecutivoRevit\\config.json).";
+var asm = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "VZExecutivo");
+if (asm == null) return "ERRO: suplemento VZ Executivo não carregado no Revit.";
+var compilar = asm.GetType("VZExecutivo.Executor").GetMethod("Compilar");
+Func<string, string[], string> Rodar = (script, pars) => {
+    var mi = (System.Reflection.MethodInfo)compilar.Invoke(null, new object[] { System.IO.Path.Combine(pasta, script) });
+    var r = mi.Invoke(null, new object[] { doc, pars.Cast<object>().ToArray() });
+    var txt = (r?.ToString() ?? "").Trim();
+    log.AppendLine("▸ " + script + ": " + string.Join(" | ", txt.Split('\n').Select(l => l.Trim()).Where(l => l != "").Take(14)));
+    return txt;
+};
+Func<IEnumerable<View>> Vistas = () => new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>().Where(v => !v.IsTemplate);
+Func<string, bool> Existe = nome => Vistas().Any(v => Sem(v.Name) == Sem(nome));
+Func<string, int> Comeca = pre => Vistas().Count(v => Sem(v.Name).StartsWith(Sem(pre)) && v.ViewType != ViewType.Legend && v.ViewType != ViewType.Schedule);
+var pavBase = new FilteredElementCollector(doc).OfClass(typeof(Level)).Cast<Level>().Where(l => Sem(l.Name).StartsWith("PAV.") && Sem(l.Name).EndsWith("N.A")).OrderBy(l => l.Elevation).FirstOrDefault();
+
+var plantas = new[] { "executivo", "iluminacao", "ar", "hidro", "forro", "paginacao", "cobertura" };
+if (plantas.Contains(folha)) Rodar("05_plantas.cs", new[] { "", "VZ-" });
+// plantas sem recorte não cabem na folha: recorta no lote + 1 m (só as que estão sem recorte)
+if (new[] { "iluminacao", "forro", "paginacao", "ar", "hidro" }.Contains(folha)) Rodar("05_recortar_plantas.cs", new[] { "", "" });
+
+if (folha == "cobertura") {
+    if (Existe("PLANTA DE SITUAÇÃO")) log.AppendLine("PLANTA DE SITUAÇÃO: já existe (mantida)");
+    else if (D("lote") == "" || D("rua") == "" || D("dist_esquina") == "" || D("rua_esquina") == "") log.AppendLine("⚠ PLANTA DE SITUAÇÃO não existe e faltam dados (lote, rua, distância e rua da esquina) — preencha e rode de novo");
+    else Rodar("05_situacao.cs", new[] { "PLANTA DE SITUAÇÃO", D("lote"), D("quadra"), D("rua"), D("dist_esquina"), D("rua_esquina"), D("lado_esquina") == "" ? "D" : D("lado_esquina"),
+        D("viz_esq").Replace(",", ";"), D("viz_dir").Replace(",", ";"), D("cardeal"), D("largura_rua") == "" ? "12" : D("largura_rua"), "" });
+}
+if (folha == "cortes") {
+    var nCortes = Vistas().Count(v => v.ViewType == ViewType.Section && (Sem(v.Name).StartsWith("CORTE ") || System.Text.RegularExpressions.Regex.IsMatch(v.Name.Trim(), "^[A-Z]$")));   // cortes "A".."D" ou "CORTE A"
+    if (nCortes > 0) log.AppendLine("cortes: " + nCortes + " já existem (mantidos)");
+    else Rodar("05_propor_cortes.cs", new[] { "", "VZ-CORTE EXECUTIVO", "", "75", "" });
+    if (Comeca("FACHADA") > 0) Rodar("05_perspectivas.cs", new[] { "", "auto", "", "" });
+    else log.AppendLine("perspectivas: precisam das fachadas — crie a folha das fachadas e rode de novo");
+    Rodar("05_terra_cortes.cs", new[] { "", "", "refazer" });
+}
+if (folha == "fachadas") {
+    if (Comeca("FACHADA") > 0) log.AppendLine("fachadas: " + Comeca("FACHADA") + " já existem (mantidas)");
+    else Rodar("05_criar_fachadas.cs", new[] { "", "VZ-ELEVAÇÃO FACHADA", pavBase != null ? pavBase.Name : "", "75", "" });
+    Rodar("05_perspectivas.cs", new[] { "", "auto", "", "" });   // laterais (precisam só da FACHADA FRONTAL); as dos cortes, se houver cortes
+}
+Func<string, List<string>> Lista = s => s.Split(',').Select(x => x.Trim()).Where(x => x != "").ToList();
+Func<string, string> Exib = item => item.Contains("=") ? item.Split('=')[1].Trim() : item.Trim();
+if (folha == "forro") {
+    var faltam = Lista(D("amb_ilum")).Where(a => !Existe(Exib(a))).ToList();
+    if (D("amb_ilum") == "") log.AppendLine("vistas de iluminação: nenhum ambiente informado (campo \"Ambientes com vista de iluminação\")");
+    else if (faltam.Count == 0) log.AppendLine("vistas de iluminação: todas já existem");
+    else Rodar("05_vistas_ambientes.cs", new[] { "iluminacao", "", string.Join(";", faltam), "", "", "VZ-" });
+}
+if (folha == "paginacao") {
+    var faltam = Lista(D("amb_pag")).Where(a => !Existe("PAGINAÇÃO DE PISO " + Exib(a))).ToList();
+    if (D("amb_pag") == "") log.AppendLine("paginação ampliada: nenhum ambiente informado (campo \"Ambientes com paginação ampliada\")");
+    else if (faltam.Count == 0) log.AppendLine("paginação ampliada: todas já existem");
+    else Rodar("05_vistas_ambientes.cs", new[] { "paginacao", "", string.Join(";", faltam), "", "", "VZ-" });
+}
+if (!plantas.Contains(folha) && folha != "cortes" && folha != "fachadas") return "ERRO: folha desconhecida: " + folha;
+return log.ToString();

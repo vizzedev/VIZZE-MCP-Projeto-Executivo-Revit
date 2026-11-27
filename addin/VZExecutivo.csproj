@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Suplemento "VZ Executivo" para Revit 2025 (.NET 8): menu de rotinas que roda os scripts .cs da skill executivo-revit. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AssemblyName>VZExecutivo</AssemblyName>
+    <RootNamespace>VZExecutivo</RootNamespace>
+    <Version>0.2.0</Version>
+    <!-- Pasta do Revit 2025 neste computador; sem ela (ex.: GitHub Actions) usa os pacotes de referência do NuGet -->
+    <RevitDir Condition="'$(RevitDir)' == '' And Exists('D:\Arquivos e Programas\Autodesk\Revit 2025\RevitAPI.dll')">D:\Arquivos e Programas\Autodesk\Revit 2025</RevitDir>
+    <RevitDir Condition="'$(RevitDir)' == '' And Exists('C:\Program Files\Autodesk\Revit 2025\RevitAPI.dll')">C:\Program Files\Autodesk\Revit 2025</RevitDir>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(RevitDir)' != ''">
+    <Reference Include="RevitAPI"><HintPath>$(RevitDir)\RevitAPI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="RevitAPIUI"><HintPath>$(RevitDir)\RevitAPIUI.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(RevitDir)' == ''">
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2025.*" ExcludeAssets="runtime" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2025.*" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <!-- Compilador C# (Roslyn 4.8, o mesmo que o MCP do Revit carrega): de lib\ quando existe (computador de desenvolvimento,
+       sem internet); senão do NuGet (GitHub Actions). -->
+  <ItemGroup Condition="Exists('lib\Microsoft.CodeAnalysis.CSharp.dll')">
+    <Reference Include="Microsoft.CodeAnalysis"><HintPath>lib\Microsoft.CodeAnalysis.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="Microsoft.CodeAnalysis.CSharp"><HintPath>lib\Microsoft.CodeAnalysis.CSharp.dll</HintPath><Private>true</Private></Reference>
+  </ItemGroup>
+  <ItemGroup Condition="!Exists('lib\Microsoft.CodeAnalysis.CSharp.dll')">
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="menu.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="VZExecutivo.addin" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
