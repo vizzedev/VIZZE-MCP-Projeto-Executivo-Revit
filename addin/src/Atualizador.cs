@@ -83,7 +83,7 @@ namespace VZExecutivo
                     var sha = j.RootElement.GetProperty("sha").GetString();
                     est.etagCommit = resp.Headers.ETag?.ToString();
                     if (!forcar && sha == est.shaRotinas && Directory.Exists(PastaRotinas)) { Gravar(est); return null; }
-                    // pacote do commit: só addin/menu.json e skill/scripts/*.cs
+                    // pacote do commit: só addin/menu.json e as rotinas (skill/scripts/*.cs ou scripts/*.cs)
                     var zip = c.GetByteArrayAsync("https://codeload.github.com/" + Repo + "/zip/" + sha).GetAwaiter().GetResult();
                     var tmp = PastaRotinas + ".novo";
                     if (Directory.Exists(tmp)) Directory.Delete(tmp, true);
@@ -96,7 +96,8 @@ namespace VZExecutivo
                             if (partes.Length < 2 || e.Name == "") continue;
                             var rel = string.Join("/", partes.Skip(1));            // tira a pasta-raiz do zip
                             if (rel == "addin/menu.json") e.ExtractToFile(Path.Combine(tmp, "menu.json"), true);
-                            else if (rel.StartsWith("skill/scripts/") && rel.EndsWith(".cs") && partes.Length == 4) { e.ExtractToFile(Path.Combine(tmp, "scripts", e.Name), true); n++; }
+                            else if (rel.EndsWith(".cs") && ((rel.StartsWith("skill/scripts/") && partes.Length == 4) || (rel.StartsWith("scripts/") && partes.Length == 3)))
+                            { e.ExtractToFile(Path.Combine(tmp, "scripts", e.Name), true); n++; }   // rotinas em skill/scripts/ ou scripts/
                         }
                     if (!File.Exists(Path.Combine(tmp, "menu.json")) || n == 0) { Log("rotinas: pacote sem menu.json ou scripts (" + sha + ")"); return null; }
                     var velho = PastaRotinas + ".velho";
