@@ -284,16 +284,50 @@ Rotina: `07_tabelas_esquadrias.cs` ["refazer" sobrescreve o que já estiver pree
 - **Folhas só nos grupos do Navegador** (regra do arquiteto, 27/11/2026): o template organiza as folhas pelo parâmetro de folha
   **VISTAS** = EXECUTIVO (i/N), DETALHAMENTO (i/4) ou PROPOSTA (1/1). Nunca crie folha solta (VISTAS vazio cai em "???").
   No menu, o número da folha é `auto:<chave>` e `05_folha_destino.cs` acha a folha do grupo EXECUTIVO pela ordem do caderno:
-  1 executivo · 2 cobertura + situação · 3 cortes · 4 fachadas · 5 iluminação e tomadas · forro de cada pavimento ·
+  1 executivo · 2 cobertura + situação · cortes (2 por folha) · fachadas (2 por folha) · iluminação e tomadas · forro de cada pavimento ·
   paginação de cada pavimento · ar (só com planta "AR CONDICIONADO") · hidro (só com planta "HIDRO E GÁS"; as
   "HIDROSSANITÁRIO" do template não contam). N = total; o grupo é renumerado k/N; folha que falta é criada já no grupo
   (VISTAS, ETAPA DO PROJETO e carimbo copiados). Item 7.7 (`05_limpar_folhas.cs`) apaga as folhas fora dos grupos que
   ficaram vazias (legendas e tabelas não contam; folha aberta numa aba é pulada com aviso).
+- **Região de recorte sempre oculta** em todas as vistas (regra do arquiteto, 30/11/2026); o recorte continua valendo. O Revit
+  cria cortes e elevações com ela visível: `05_criar_vistas_folha.cs` oculta em todas antes de montar as folhas.
+- **Caixa de corte invisível nas perspectivas** (30/11/2026): categoria "Caixas de corte" oculta no modelo de vista
+  VZ-MODELAGEM FACHADA (ele controla V/G; a vista sozinha não aceita).
+- **Cortes** (30/11/2026, `06_anotar_cortes.cs` — menu 5.2 cotas, 5.3 identificação, 5.5 ambientes e níveis):
+  cotas internas INTEGRAIS (uma cadeia por alinhamento, do piso do térreo até a cobertura, sem quebrar por pavimento; sob
+  telhado inclinado termina no nível COBERTURA); cotas externas piso → topo do muro → alvenaria mais alta (platibanda),
+  4 mm depois do muro/divisa e ANTES dos símbolos dos níveis (as pontas das linhas de nível da vista vão para fora o bastante
+  para o texto do nível não cruzar as cotas); todos os níveis com símbolo do MESMO lado (nível desenhado ao contrário, como a
+  CALÇADA, ficava do lado oposto); níveis a menos de 4 mm um do outro: só um mostra o nome (N.A > pavimento > demais);
+  ambientes: "VZ-Identificador de Ambiente Corte" e nível "VZ-Nível Corte" CENTRALIZADOS, um embaixo do outro; "PISO …"
+  junto da parede esquerda; materiais com IDENTIFICADOR DE MATERIAL ("VZ-Identificador de Material Corte", mostra a
+  Descrição do material — preencha a Descrição) — o Revit só resolve o texto na vista ABERTA e conforme onde o
+  identificador nasce: a rotina abre cada corte e testa posições até o texto ser a Descrição esperada; calha usa o
+  identificador de calha (ela é presa ao telhado); laje da calçada não entra. Muro = parede cortada que não delimita
+  ambiente interno e tem até 3 m. Cortes podem se chamar só "A".."D".
+- **Fachadas** (30/11/2026, `06_anotar_fachadas.cs` — menu 5.6 níveis e cotas, 5.4 identificação dos materiais): mesmas
+  regras dos cortes. Níveis: se não aparecem na fachada, a extensão 3D não alcança o plano da elevação (no modelo do
+  escritório os níveis vêm presos à caixa de escopo "Limite do Terreno"): a rotina solta o nível da caixa (só os níveis a
+  usam), trava as pontas nos cortes onde já aparecia e estende a extensão 3D até as fachadas; nível que não aparece em corte
+  nenhum (ex.: RESPALDO) fica fora. Linha do nível de ponta a ponta; símbolo e nome TODOS à esquerda; N.O sem símbolo;
+  coincidentes só um (N.A > pavimento > demais). Cotas verticais externas dos dois lados, 4 mm depois do desenho: piso do
+  térreo → topo do muro (se houver) → piso de cada pavimento (N.A) → alvenaria mais alta; linha total à esquerda 8 mm
+  depois; depois dela o símbolo do nível. Materiais: um "VZ-Identificador de Material Corte" por material VISÍVEL (raio a
+  partir do plano da fachada: face escondida não conta) em paredes, muros, platibanda, telhado, borda de laje/beiral,
+  pingadeira, rufo, guarda-corpo, caixa d'água/boiler; calha com o identificador de calha; coluna à direita, 15 mm depois
+  da cadeia da direita, na ordem da altura. Na ELEVAÇÃO o identificador lê o material no ponto onde nasce SÓ se nascer sem
+  linha de chamada (com ela, o Revit lê em outro ponto e sai vazio ou o material errado): a rotina cria sem linha, confere
+  o texto (ponto visível, depois grade 5 × 5 sobre o elemento) e só então põe a linha presa nesse ponto. Portas e janelas
+  não (quadro de esquadrias). Contrapiso, grama e calçada não entram. Substitui as chamadas em texto do `06_textos.cs`
+  modo fachada no menu.
 - **Plantas de folha recortadas no lote** (27/11/2026): planta sem recorte mostra tudo o que há no modelo e um elemento
   distante a deixa com 40–60 m (iluminação do superior com 660 mm a 1:50). `05_recortar_plantas.cs` [margem; "refazer"]
   liga o recorte no lote + 1 m (recorte de anotação a 10 mm) nas plantas gerais de iluminação, tomadas, forro, paginação,
   ar e hidro que estão SEM recorte; as que o arquiteto recortou ficam. Roda sozinho antes de montar essas folhas.
-- **Quando não cabe empilhado, grade** (27/11/2026): cortes (3/9) e fachadas (4/9) a 1:50 em grade 2 × 2 com as
+- **Cortes e fachadas: 2 vistas por folha** (30/11/2026, `05_folhas_cortes_fachadas.cs`, menu 7.2b/7.2c): anotados, cada
+  um tem ~360 × 195 mm a 1:50 e 4 não cabem com o carimbo. Folhas do EXECUTIVO cortes:1, cortes:2, fachadas:1, fachadas:2
+  (A+B, C+D; frontal+posterior, laterais); vistas empilhadas à esquerda, perspectiva do par à direita acima do carimbo.
+- **Quando não cabe empilhado, grade** (27/11/2026): vistas a 1:50 em grade 2 × 2 com as
   perspectivas na coluna acima do carimbo (x 666–832, y 302–584); folhas gerais com 3+ plantas (iluminação e tomadas de
   dois pavimentos) em 2 colunas, uma linha por pavimento, legendas na coluna acima do carimbo e na faixa ao lado.
 - **Nomes que o projeto usa:** cortes podem se chamar só "A".."D" (sem "CORTE"); o campo de pavimentos aceita
