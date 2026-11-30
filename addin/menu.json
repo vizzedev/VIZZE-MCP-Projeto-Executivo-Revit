@@ -1,5 +1,5 @@
 {
-  "versao": "0.1.5",
+  "versao": "0.1.7",
   "observacao": "Cada item roda um ou mais scripts .cs da skill (pasta skill\\scripts da pasta-base). Tokens: {campo:x} = valor do campo x da janela; {vistas:FILTRO} = nomes das vistas que batem com o filtro, separados por ';'; {vista} = uma vista por vez (use com porVista). FILTRO: termos separados por '|' (qualquer um), '!TERMO' exclui, '^TERMO' = começa com. Sem acento e sem diferença de maiúsculas.",
   "campos": [
     {
@@ -578,13 +578,13 @@
         },
         {
           "id": "5.2",
-          "titulo": "COTAS DOS CORTES",
+          "titulo": "COTAS VERTICAIS DOS CORTES (INTERNAS: PISO → FORRO → LAJE → COBERTURA; EXTERNAS: PISO → MURO → PLATIBANDA)",
           "execucoes": [
             {
-              "script": "06_cotar_pranchas.cs",
+              "script": "06_anotar_cortes.cs",
               "parametros": [
-                "{vistas:^CORTE}",
-                "corte",
+                "",
+                "cotas",
                 "refazer"
               ]
             }
@@ -592,13 +592,13 @@
         },
         {
           "id": "5.3",
-          "titulo": "TEXTOS DOS CORTES",
+          "titulo": "IDENTIFICAÇÃO NOS CORTES (LAJE, FORRO, PINGADEIRA, TELHA, CAIXA D'ÁGUA, BOILER, REVEST., PISO)",
           "execucoes": [
             {
-              "script": "06_textos.cs",
+              "script": "06_anotar_cortes.cs",
               "parametros": [
-                "{vistas:^CORTE}",
-                "corte",
+                "",
+                "elementos",
                 "refazer"
               ]
             }
@@ -606,13 +606,41 @@
         },
         {
           "id": "5.4",
-          "titulo": "TEXTOS DAS FACHADAS",
+          "titulo": "IDENTIFICAÇÃO DOS MATERIAIS NAS FACHADAS (REVESTIMENTOS, PINTURAS, CALHA, PINGADEIRA, TELHA)",
           "execucoes": [
             {
-              "script": "06_textos.cs",
+              "script": "06_anotar_fachadas.cs",
               "parametros": [
-                "{vistas:^FACHADA}",
-                "fachada",
+                "",
+                "elementos",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "5.5",
+          "titulo": "AMBIENTES E NÍVEIS NOS CORTES",
+          "execucoes": [
+            {
+              "script": "06_anotar_cortes.cs",
+              "parametros": [
+                "",
+                "ambientes",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "5.6",
+          "titulo": "NÍVEIS E COTAS VERTICAIS DAS FACHADAS (PISO → MURO → PAVIMENTOS → PLATIBANDA)",
+          "execucoes": [
+            {
+              "script": "06_anotar_fachadas.cs",
+              "parametros": [
+                "",
+                "cotas",
                 "refazer"
               ]
             }
@@ -843,7 +871,7 @@
         },
         {
           "id": "7.2b",
-          "titulo": "FOLHA DOS CORTES",
+          "titulo": "FOLHAS DOS CORTES (2 POR FOLHA)",
           "execucoes": [
             {
               "script": "05_criar_vistas_folha.cs",
@@ -853,18 +881,16 @@
               ]
             },
             {
-              "script": "05_montar_folhas.cs",
+              "script": "05_folhas_cortes_fachadas.cs",
               "parametros": [
-                "3/7",
-                "auto:cortes",
-                ""
+                "cortes"
               ]
             }
           ]
         },
         {
           "id": "7.2c",
-          "titulo": "FOLHA DAS FACHADAS",
+          "titulo": "FOLHAS DAS FACHADAS (2 POR FOLHA)",
           "execucoes": [
             {
               "script": "05_criar_vistas_folha.cs",
@@ -874,11 +900,9 @@
               ]
             },
             {
-              "script": "05_montar_folhas.cs",
+              "script": "05_folhas_cortes_fachadas.cs",
               "parametros": [
-                "4/7",
-                "auto:fachadas",
-                ""
+                "fachadas"
               ]
             }
           ]
