@@ -1,15 +1,22 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Markup;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
+using System.Windows.Shell;
 using System.Windows.Threading;
 
 namespace VZExecutivo
 {
-    /// <summary>Janela "Rotinas Revit executivo": menu com caixas de seleção, campos de dados, Simular e Aplicar.</summary>
+    /// <summary>Janela "Rotinas Revit executivo": menu com caixas de seleção, campos de dados, Simular e Aplicar.
+    /// Visual em vidro (glassmorphism) cinza e preto (30/11/2026): no Windows 11 o fundo é o acrílico do sistema (o que está
+    /// atrás aparece desfocado) com uma tinta fumê por cima; no Windows 10 o fundo é grafite sólido.</summary>
     public class Janela : Window
     {
         readonly Autodesk.Revit.UI.UIDocument uidoc;
@@ -22,10 +29,122 @@ namespace VZExecutivo
         TextBox log;
         TextBlock contador;
 
-        static readonly Brush Grafite = new SolidColorBrush(Color.FromRgb(0x33, 0x33, 0x33));
-        static readonly Brush Cinza = new SolidColorBrush(Color.FromRgb(0x88, 0x88, 0x88));
-        static readonly Brush Linha = new SolidColorBrush(Color.FromRgb(0xDD, 0xDD, 0xDD));
-        static readonly Brush Alerta = new SolidColorBrush(Color.FromRgb(0xC0, 0x39, 0x2B));
+        static Brush Cor(string h) { var b = (Brush)new BrushConverter().ConvertFromString(h); b.Freeze(); return b; }
+        static readonly Brush Texto = Cor("#F4F4F5");
+        static readonly Brush Texto2 = Cor("#A6A6A6");
+        static readonly Brush Linha = Cor("#33FFFFFF");
+        static readonly Brush Alerta = Cor("#FF6B6B");
+        static readonly bool Vidro = Environment.OSVersion.Version.Build >= 22621;   // Windows 11 22H2+: fundo acrílico do sistema
+
+        // ---------- estilo (vidro cinza e preto) ----------
+        const string Estilos = @"
+<ResourceDictionary xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'>
+  <SolidColorBrush x:Key='Txt' Color='#F4F4F5'/>
+  <SolidColorBrush x:Key='Txt2' Color='#A6A6A6'/>
+  <Style TargetType='ScrollBar'>
+    <Setter Property='Width' Value='6'/><Setter Property='MinWidth' Value='6'/><Setter Property='Height' Value='6'/><Setter Property='MinHeight' Value='6'/>
+    <Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ScrollBar'>
+      <Track x:Name='PART_Track' IsDirectionReversed='True'>
+        <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType='Thumb'><Border CornerRadius='3' Background='#55FFFFFF'/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+      </Track></ControlTemplate></Setter.Value></Setter>
+    <Style.Triggers>
+      <Trigger Property='Orientation' Value='Horizontal'>
+        <Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ScrollBar'>
+          <Track x:Name='PART_Track'>
+            <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType='Thumb'><Border CornerRadius='3' Background='#55FFFFFF'/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+          </Track></ControlTemplate></Setter.Value></Setter>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType='CheckBox'>
+    <Setter Property='Foreground' Value='{StaticResource Txt}'/>
+    <Setter Property='Cursor' Value='Hand'/>
+    <Setter Property='Template'><Setter.Value><ControlTemplate TargetType='CheckBox'>
+      <Border x:Name='fundo' Background='Transparent' CornerRadius='8' Padding='6,4'>
+      <Grid><Grid.ColumnDefinitions><ColumnDefinition Width='Auto'/><ColumnDefinition Width='*'/></Grid.ColumnDefinitions>
+        <Border x:Name='caixa' Width='17' Height='17' CornerRadius='5' BorderThickness='1' BorderBrush='#66FFFFFF' Background='#14FFFFFF' VerticalAlignment='Top' Margin='0,1,0,0'>
+          <Path x:Name='marca' Data='M 3.5 8.5 L 7 12 L 13.5 4.5' Stroke='#111111' StrokeThickness='2' StrokeStartLineCap='Round' StrokeEndLineCap='Round' Visibility='Collapsed'/>
+        </Border>
+        <ContentPresenter Grid.Column='1' Margin='9,0,0,0' VerticalAlignment='Center'/>
+      </Grid></Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property='IsMouseOver' Value='True'><Setter TargetName='fundo' Property='Background' Value='#14FFFFFF'/></Trigger>
+        <Trigger Property='IsChecked' Value='True'>
+          <Setter TargetName='marca' Property='Visibility' Value='Visible'/>
+          <Setter TargetName='caixa' Property='BorderBrush' Value='#00000000'/>
+          <Setter TargetName='caixa' Property='Background'><Setter.Value><LinearGradientBrush StartPoint='0,0' EndPoint='1,1'><GradientStop Color='#F5F5F5' Offset='0'/><GradientStop Color='#BDBDBD' Offset='1'/></LinearGradientBrush></Setter.Value></Setter>
+        </Trigger>
+        <Trigger Property='IsEnabled' Value='False'><Setter Property='Opacity' Value='0.45'/></Trigger>
+      </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType='TextBox'>
+    <Setter Property='Foreground' Value='{StaticResource Txt}'/><Setter Property='CaretBrush' Value='White'/><Setter Property='SelectionBrush' Value='#88FFFFFF'/>
+    <Setter Property='BorderBrush' Value='#33FFFFFF'/>
+    <Setter Property='Template'><Setter.Value><ControlTemplate TargetType='TextBox'>
+      <Border x:Name='b' CornerRadius='9' Background='#1AFFFFFF' BorderBrush='{TemplateBinding BorderBrush}' BorderThickness='1' Padding='8,5'>
+        <ScrollViewer x:Name='PART_ContentHost'/></Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property='IsKeyboardFocused' Value='True'><Setter TargetName='b' Property='Background' Value='#26FFFFFF'/></Trigger>
+      </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key='Bt' TargetType='Button'>
+    <Setter Property='Foreground' Value='{StaticResource Txt}'/><Setter Property='Cursor' Value='Hand'/><Setter Property='FontWeight' Value='SemiBold'/><Setter Property='MinWidth' Value='90'/>
+    <Setter Property='Template'><Setter.Value><ControlTemplate TargetType='Button'>
+      <Border x:Name='b' CornerRadius='18' Background='#1FFFFFFF' BorderBrush='#40FFFFFF' BorderThickness='1' Padding='20,8'>
+        <ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/></Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property='IsMouseOver' Value='True'><Setter TargetName='b' Property='Background' Value='#33FFFFFF'/></Trigger>
+        <Trigger Property='IsPressed' Value='True'><Setter TargetName='b' Property='Background' Value='#14FFFFFF'/></Trigger>
+        <Trigger Property='IsKeyboardFocused' Value='True'><Setter TargetName='b' Property='BorderBrush' Value='#99FFFFFF'/></Trigger>
+      </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key='BtP' TargetType='Button' BasedOn='{StaticResource Bt}'>
+    <Setter Property='Foreground' Value='#111111'/>
+    <Setter Property='Template'><Setter.Value><ControlTemplate TargetType='Button'>
+      <Border x:Name='b' CornerRadius='18' BorderThickness='1' BorderBrush='#66FFFFFF' Padding='22,8'>
+        <Border.Background><LinearGradientBrush StartPoint='0,0' EndPoint='1,1'><GradientStop Color='#F2FFFFFF' Offset='0'/><GradientStop Color='#E0CFCFCF' Offset='1'/></LinearGradientBrush></Border.Background>
+        <Border.Effect><DropShadowEffect Color='#FFFFFF' BlurRadius='16' ShadowDepth='0' Opacity='0.22'/></Border.Effect>
+        <ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/></Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property='IsMouseOver' Value='True'><Setter TargetName='b' Property='Opacity' Value='0.9'/></Trigger>
+      </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+  </Style>
+</ResourceDictionary>";
+        static ResourceDictionary estilos;
+        static ResourceDictionary Recursos() => estilos ?? (estilos = (ResourceDictionary)XamlReader.Parse(Estilos));
+
+        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+
+        /// <summary>Aplica o vidro (Windows 11) ou o fundo grafite sólido (Windows 10) a uma janela do suplemento.</summary>
+        static void AplicarVidro(Window w, double alturaTitulo)
+        {
+            w.Resources.MergedDictionaries.Add(Recursos());
+            w.Foreground = Texto;
+            w.FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI");
+            if (!Vidro) { w.Background = Cor("#1E1E20"); w.SourceInitialized += (s, e) => Dwm(w, 20, 1); return; }
+            w.Background = Brushes.Transparent;
+            WindowChrome.SetWindowChrome(w, new WindowChrome { GlassFrameThickness = new Thickness(-1), CaptionHeight = alturaTitulo, ResizeBorderThickness = new Thickness(6), CornerRadius = new CornerRadius(0), UseAeroCaptionButtons = true });
+            w.SourceInitialized += (s, e) =>
+            {
+                var h = new WindowInteropHelper(w).Handle;
+                HwndSource.FromHwnd(h).CompositionTarget.BackgroundColor = Colors.Transparent;
+                Dwm(w, 20, 1);   // barra de título escura
+                Dwm(w, 33, 2);   // cantos arredondados
+                Dwm(w, 38, 3);   // fundo acrílico
+            };
+        }
+        static void Dwm(Window w, int attr, int v) { try { DwmSetWindowAttribute(new WindowInteropHelper(w).Handle, attr, ref v, 4); } catch { } }
+
+        /// <summary>Tinta fumê sobre o vidro: preto que clareia para grafite.</summary>
+        static Brush Tinta() => Vidro
+            ? new LinearGradientBrush(new GradientStopCollection { new GradientStop(Color.FromArgb(0xA6, 0x0A, 0x0A, 0x0B), 0), new GradientStop(Color.FromArgb(0x94, 0x1A, 0x1A, 0x1C), 0.55), new GradientStop(Color.FromArgb(0x99, 0x2B, 0x2B, 0x2E), 1) }, 35)
+            : (Brush)Brushes.Transparent;
+
+        static Border Cartao(UIElement filho, Thickness padding) => new Border
+        {
+            Background = Cor("#14FFFFFF"), BorderBrush = Linha, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16), Padding = padding,
+            Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 24, ShadowDepth = 4, Opacity = 0.25 }, Child = filho
+        };
 
         public Janela(Autodesk.Revit.UI.UIDocument uidoc, Catalogo cat, string origemMenu)
         {
@@ -37,53 +156,69 @@ namespace VZExecutivo
             MinWidth = Math.Min(820, area.Width - 20); MinHeight = Math.Min(480, area.Height - 10);
             MaxHeight = area.Height;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            FontFamily = new FontFamily("Segoe UI"); FontSize = 12.5;
+            FontSize = 12.5;
+            AplicarVidro(this, 44);
             Montar();
         }
 
         void Montar()
         {
-            var raiz = new Grid { Margin = new Thickness(14) };
+            var raiz = new Grid { Margin = new Thickness(18, 0, 18, 16) };
+            raiz.RowDefinitions.Add(new RowDefinition { Height = new GridLength(Vidro ? 44 : 10) });   // barra de título (no vidro ela é desenhada aqui)
             raiz.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             raiz.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
             raiz.RowDefinitions.Add(new RowDefinition { Height = new GridLength(150) });
             raiz.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
+            // barra de título: marca + nome (os botões minimizar/maximizar/fechar são os do Windows)
+            if (Vidro)
+            {
+                var barra = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+                barra.Children.Add(new Border
+                {
+                    Width = 22, Height = 22, CornerRadius = new CornerRadius(7),
+                    Background = new LinearGradientBrush(Color.FromRgb(0xF2, 0xF2, 0xF2), Color.FromRgb(0x8C, 0x8C, 0x8C), 45),
+                    Child = new TextBlock { Text = "V", Foreground = Cor("#111111"), FontWeight = FontWeights.Bold, FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+                });
+                barra.Children.Add(new TextBlock { Text = "VZ Executivo", Foreground = Texto2, Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
+                raiz.Children.Add(barra);
+            }
+
             // cabeçalho
-            var cab = new StackPanel { Margin = new Thickness(0, 0, 0, 10) };
-            cab.Children.Add(new TextBlock { Text = "ROTINAS REVIT EXECUTIVO", FontSize = 16, FontWeight = FontWeights.SemiBold, Foreground = Grafite });
-            cab.Children.Add(new TextBlock { Text = uidoc.Document.Title + "   ·   suplemento " + typeof(Janela).Assembly.GetName().Version.ToString(3) + "   ·   menu " + (cat.versao ?? "?") + " (" + origemMenu + ")", Foreground = Cinza, TextTrimming = TextTrimming.CharacterEllipsis });
-            Grid.SetRow(cab, 0); raiz.Children.Add(cab);
+            var cab = new StackPanel { Margin = new Thickness(2, 4, 0, 14) };
+            cab.Children.Add(new TextBlock { Text = "Rotinas Revit executivo", FontSize = 22, FontWeight = FontWeights.SemiBold, Foreground = Texto });
+            cab.Children.Add(new TextBlock { Text = uidoc.Document.Title + "   ·   suplemento " + typeof(Janela).Assembly.GetName().Version.ToString(3) + "   ·   menu " + (cat.versao ?? "?") + " (" + origemMenu + ")", Foreground = Texto2, Margin = new Thickness(0, 2, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis });
+            Grid.SetRow(cab, 1); raiz.Children.Add(cab);
 
             // corpo: menu | campos
             var corpo = new Grid();
             corpo.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.35, GridUnitType.Star) });
-            corpo.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(12) });
+            corpo.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(14) });
             corpo.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             painelMenu = new StackPanel();
             var scMenu = new ScrollViewer { Content = painelMenu, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
             corpo.Children.Add(Moldura("MENU", scMenu, 0));
-            painelCampos = new StackPanel();
+            painelCampos = new StackPanel { Margin = new Thickness(0, 0, 6, 0) };
             var scCampos = new ScrollViewer { Content = painelCampos, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-            corpo.Children.Add(Moldura("DADOS DO PROJETO  (* obrigatório para o que está marcado)", scCampos, 2));
-            Grid.SetRow(corpo, 1); raiz.Children.Add(corpo);
+            corpo.Children.Add(Moldura("DADOS DO PROJETO   (* obrigatório para o que está marcado)", scCampos, 2));
+            Grid.SetRow(corpo, 2); raiz.Children.Add(corpo);
 
             // relatório
-            log = new TextBox { IsReadOnly = true, FontFamily = new FontFamily("Consolas"), FontSize = 11.5, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, TextWrapping = TextWrapping.NoWrap, Margin = new Thickness(0, 10, 0, 0), BorderBrush = Linha };
-            Grid.SetRow(log, 2); raiz.Children.Add(log);
+            log = new TextBox { IsReadOnly = true, FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 11.5, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, TextWrapping = TextWrapping.NoWrap, Margin = new Thickness(0, 14, 0, 0) };
+            Grid.SetRow(log, 3); raiz.Children.Add(log);
 
             // rodapé
-            var rod = new DockPanel { Margin = new Thickness(0, 10, 0, 0), LastChildFill = false };
-            contador = new TextBlock { Foreground = Cinza, VerticalAlignment = VerticalAlignment.Center };
+            var rod = new DockPanel { Margin = new Thickness(0, 14, 0, 0), LastChildFill = false };
+            contador = new TextBlock { Foreground = Texto2, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
             DockPanel.SetDock(contador, Dock.Left); rod.Children.Add(contador);
             var bFechar = Botao("Fechar", false); bFechar.Click += (s, e) => Close();
             var bAplicar = Botao("Aplicar", true); bAplicar.Click += (s, e) => Rodar(false);
             var bSimular = Botao("Simular", false); bSimular.Click += (s, e) => Rodar(true);
             var bRecarregar = Botao("Recarregar menu", false); bRecarregar.Click += (s, e) => Recarregar();
             foreach (var b in new[] { bFechar, bAplicar, bSimular, bRecarregar }) { DockPanel.SetDock(b, Dock.Right); rod.Children.Add(b); }
-            Grid.SetRow(rod, 3); raiz.Children.Add(rod);
+            Grid.SetRow(rod, 4); raiz.Children.Add(rod);
 
-            Content = raiz;
+            Content = new Border { Background = Tinta(), Child = raiz };
             PreencherMenu();
             PreencherCampos();
             Atualizar();
@@ -92,31 +227,25 @@ namespace VZExecutivo
         Border Moldura(string titulo, UIElement conteudo, int coluna)
         {
             var sp = new DockPanel();
-            var t = new TextBlock { Text = titulo, FontWeight = FontWeights.SemiBold, Foreground = Cinza, FontSize = 11, Margin = new Thickness(0, 0, 0, 6) };
+            var t = new TextBlock { Text = titulo, FontWeight = FontWeights.SemiBold, Foreground = Texto2, FontSize = 11, Margin = new Thickness(4, 0, 0, 8) };
             DockPanel.SetDock(t, Dock.Top); sp.Children.Add(t); sp.Children.Add(conteudo);
-            var b = new Border { BorderBrush = Linha, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(10), Child = sp };
+            var b = Cartao(sp, new Thickness(12));
             Grid.SetColumn(b, coluna);
             return b;
         }
 
-        Button Botao(string texto, bool principal)
-        {
-            var b = new Button { Content = texto, Padding = new Thickness(16, 6, 16, 6), Margin = new Thickness(8, 0, 0, 0), MinWidth = 90 };
-            if (principal) { b.Background = Grafite; b.Foreground = Brushes.White; b.BorderBrush = Grafite; b.FontWeight = FontWeights.SemiBold; }
-            return b;
-        }
+        static Button Botao(string texto, bool principal) => new Button { Content = texto, Margin = new Thickness(10, 0, 0, 0), Style = (Style)Recursos()[principal ? "BtP" : "Bt"] };
 
         void PreencherMenu()
         {
             painelMenu.Children.Clear(); caixasItens.Clear();
             foreach (var menu in cat.menus)
             {
-                var filhos = new StackPanel { Margin = new Thickness(22, 2, 0, 6) };
-                var grupo = new CheckBox { Content = menu.id + "  " + menu.titulo, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 6, 0, 2), IsThreeState = false };
+                var filhos = new StackPanel { Margin = new Thickness(22, 0, 0, 6) };
+                var grupo = new CheckBox { Content = menu.id + "   " + menu.titulo, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4, 0, 0), IsThreeState = false };
                 foreach (var it in menu.itens)
                 {
-                    var cb = new CheckBox { Content = it.id + "  " + it.titulo + (it.emBreve ? "   (em breve)" : ""), Margin = new Thickness(0, 2, 0, 2), IsEnabled = !it.emBreve, Tag = it };
-                    if (it.emBreve) cb.Foreground = Cinza;
+                    var cb = new CheckBox { Content = new TextBlock { Text = it.id + "   " + it.titulo + (it.emBreve ? "   (em breve)" : ""), TextWrapping = TextWrapping.Wrap }, IsEnabled = !it.emBreve, Tag = it };
                     cb.Checked += (s, e) => Atualizar(); cb.Unchecked += (s, e) => Atualizar();
                     caixasItens[it.id] = cb; filhos.Children.Add(cb);
                 }
@@ -132,8 +261,8 @@ namespace VZExecutivo
             painelCampos.Children.Clear(); caixasCampos.Clear(); rotulosCampos.Clear();
             foreach (var c in cat.campos)
             {
-                var r = new TextBlock { Text = c.rotulo, Margin = new Thickness(0, 6, 0, 2), Foreground = Grafite };
-                var tb = new TextBox { Text = valores.TryGetValue(c.chave, out var v) ? v : "", Padding = new Thickness(4, 3, 4, 3), ToolTip = "Exemplo: " + c.exemplo, BorderBrush = Linha };
+                var r = new TextBlock { Text = c.rotulo, Margin = new Thickness(2, 8, 0, 4), Foreground = Texto2 };
+                var tb = new TextBox { Text = valores.TryGetValue(c.chave, out var v) ? v : "", ToolTip = "Exemplo: " + c.exemplo, BorderBrush = Linha };
                 tb.TextChanged += (s, e) => { tb.BorderBrush = Linha; };
                 caixasCampos[c.chave] = tb; rotulosCampos[c.chave] = r;
                 painelCampos.Children.Add(r); painelCampos.Children.Add(tb);
@@ -150,10 +279,12 @@ namespace VZExecutivo
             foreach (var kv in rotulosCampos)
             {
                 var c = cat.CampoPorChave(kv.Key);
-                kv.Value.Text = c.rotulo + (obrig.Contains(kv.Key) ? "  *" : "");
-                kv.Value.FontWeight = obrig.Contains(kv.Key) ? FontWeights.SemiBold : FontWeights.Normal;
+                bool o = obrig.Contains(kv.Key);
+                kv.Value.Text = c.rotulo + (o ? "  *" : "");
+                kv.Value.FontWeight = o ? FontWeights.SemiBold : FontWeights.Normal;
+                kv.Value.Foreground = o ? Texto : Texto2;
             }
-            contador.Text = esc.Count + " rotina(s) marcada(s) · todas as vistas de cada rotina · ordem automática · um Ctrl+Z desfaz tudo";
+            contador.Text = esc.Count + " rotina(s) marcada(s) · ordem automática · um Ctrl+Z desfaz tudo";
         }
 
         void Recarregar()
@@ -173,7 +304,7 @@ namespace VZExecutivo
         void Rodar(bool simular)
         {
             var esc = Escolhidos();
-            if (esc.Count == 0) { MessageBox.Show(this, "Marque pelo menos uma rotina.", Title, MessageBoxButton.OK, MessageBoxImage.Information); return; }
+            if (esc.Count == 0) { Dialogo("Marque pelo menos uma rotina.", new string[0], null, "OK", null); return; }
             var valores = Valores();
             // pergunta SEMPRE antes de aplicar se faltar dado
             var faltam = esc.SelectMany(i => i.campos ?? new List<string>()).Distinct().Where(k => string.IsNullOrWhiteSpace(valores.TryGetValue(k, out var v) ? v : "")).ToList();
@@ -198,34 +329,39 @@ namespace VZExecutivo
             finally { Mouse.OverrideCursor = null; }
         }
 
-        // caixa de diálogo do suplemento: lista com rolagem e botões sempre visíveis (a MessageBox do Windows cresce
-        // com a lista e, com muitas rotinas marcadas, os botões saíam da tela)
+        // caixa de diálogo do suplemento, no mesmo vidro: lista com rolagem e botões sempre visíveis (a MessageBox do Windows
+        // cresce com a lista e, com muitas rotinas marcadas, os botões saíam da tela)
         bool Dialogo(string pergunta, IEnumerable<string> linhas, string rodape, string ok, string cancelar)
         {
             var area = SystemParameters.WorkArea;
             var d = new Window { Title = Title, Owner = this, Width = Math.Min(620, area.Width - 40), SizeToContent = SizeToContent.Height,
                 MaxHeight = area.Height * 0.85, ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner,
-                ShowInTaskbar = false, FontFamily = FontFamily, FontSize = FontSize };
-            var g = new Grid { Margin = new Thickness(16) };
+                ShowInTaskbar = false, FontSize = FontSize };
+            AplicarVidro(d, 32);
+            var g = new Grid { Margin = new Thickness(20, Vidro ? 34 : 18, 20, 18) };
             g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             g.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
             g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            var t = new TextBlock { Text = pergunta, FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = Grafite, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) };
+            var t = new TextBlock { Text = pergunta, FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = Texto, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) };
             Grid.SetRow(t, 0); g.Children.Add(t);
-            var lista = new TextBlock { Text = string.Join(Environment.NewLine, linhas), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8, 6, 8, 6) };
-            var sc = new ScrollViewer { Content = lista, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, BorderBrush = Brushes.LightGray, BorderThickness = new Thickness(1) };
-            var borda = new Border { Child = sc, BorderBrush = Brushes.Gainsboro, BorderThickness = new Thickness(1) };
-            Grid.SetRow(borda, 1); g.Children.Add(borda);
-            if (!string.IsNullOrEmpty(rodape)) { var r = new TextBlock { Text = rodape, TextWrapping = TextWrapping.Wrap, Foreground = Brushes.DimGray, Margin = new Thickness(0, 10, 0, 0) }; Grid.SetRow(r, 2); g.Children.Add(r); }
-            var bt = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
+            var itens = linhas.ToList();
+            if (itens.Count > 0)
+            {
+                var lista = new TextBlock { Text = string.Join(Environment.NewLine, itens), TextWrapping = TextWrapping.Wrap, Foreground = Texto, LineHeight = 20 };
+                var sc = new ScrollViewer { Content = lista, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+                var borda = Cartao(sc, new Thickness(12, 8, 12, 8)); borda.Effect = null;
+                Grid.SetRow(borda, 1); g.Children.Add(borda);
+            }
+            if (!string.IsNullOrEmpty(rodape)) { var r = new TextBlock { Text = rodape, TextWrapping = TextWrapping.Wrap, Foreground = Texto2, Margin = new Thickness(0, 12, 0, 0) }; Grid.SetRow(r, 2); g.Children.Add(r); }
+            var bt = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
             bool resp = false;
-            var bOk = new Button { Content = ok, Padding = new Thickness(16, 6, 16, 6), MinWidth = 90, IsDefault = true };
+            var bOk = Botao(ok, true); bOk.IsDefault = true;
             bOk.Click += (s, e) => { resp = true; d.Close(); };
+            if (cancelar != null) { var bC = Botao(cancelar, false); bC.IsCancel = true; bC.Click += (s, e) => d.Close(); bt.Children.Add(bC); }
             bt.Children.Add(bOk);
-            if (cancelar != null) { var bC = new Button { Content = cancelar, Padding = new Thickness(16, 6, 16, 6), MinWidth = 90, Margin = new Thickness(8, 0, 0, 0), IsCancel = true }; bC.Click += (s, e) => d.Close(); bt.Children.Add(bC); }
             Grid.SetRow(bt, 3); g.Children.Add(bt);
-            d.Content = g;
+            d.Content = new Border { Background = Tinta(), Child = g };
             d.ShowDialog();
             return resp;
         }
