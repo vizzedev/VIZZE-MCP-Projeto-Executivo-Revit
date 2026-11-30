@@ -8,7 +8,8 @@
 //                 limite da parede → eixo da peça → eixo da peça → limite da parede (planta de hidro e gás ou executivo)
 //   iluminacao  — por ambiente, eixo e fileira: parede → luminária → luminária → parede, com a linha passando pela fileira; linear pelas pontas
 //   cobertura   — por fora, nas 4 faces: contorno do telhado com corpo × beiral (faces externas da edificação) + total
-//   corte       — só na vertical: uma cadeia por ambiente cortado (piso acabado → forro → laje acima dele, com a espessura)
+//   corte       — só na vertical, cotas INTEGRAIS: uma cadeia por alinhamento, do piso acabado do ambiente mais baixo até a
+//                 cobertura (piso → forro → laje → piso de cima → … ; sob telhado inclinado, até o nível COBERTURA)
 //                 + linha à esquerda com o piso acabado de cada pavimento e o topo (pé-direito por pavimento + total)
 // parameters[0] = vistas separadas por ";" (obrigatório)
 // parameters[1] = modo: auto (padrão) | layout | tomadas | hidro | iluminacao | cobertura | corte
@@ -259,7 +260,11 @@ using (var t = new Transaction(document, "Skill: cotar pranchas")) {
                         faces.Add(Tuple.Create(pf, pf.Reference, cat, el.Id)); } }
             }
             int nAmb = 0; var pendentes = new List<Tuple<List<Reference>, Line>>(); var pisosPav = new List<Tuple<double, Reference>>();
-            foreach (var amb in todosAmb) {
+            // COTAS INTEGRAIS (regra do arquiteto, 30/11/2026): uma cadeia por alinhamento, do piso acabado do ambiente mais baixo
+            // até a cobertura, sem quebrar por pavimento: piso → forro → laje → piso de cima → forro → … → cobertura (sob telhado
+            // inclinado, o nível COBERTURA). O ambiente de cima que já está no alinhamento de uma cadeia de baixo não ganha outra.
+            var alinhamentos = new List<double>();
+            foreach (var amb in todosAmb.OrderBy(r => r.get_BoundingBox(null)?.Min.Z ?? 0)) {
                 var bbA = amb.get_BoundingBox(null); if (bbA == null) continue;
                 double hA = Math.Min(bbA.Min.DotProduct(dirH), bbA.Max.DotProduct(dirH)), hB = Math.Max(bbA.Min.DotProduct(dirH), bbA.Max.DotProduct(dirH));
                 double zl = bbA.Min.Z; XYZ pt = null; double hUsado = 0;
@@ -272,15 +277,20 @@ using (var t = new Transaction(document, "Skill: cotar pranchas")) {
                     if (fz <= zl + F(0.30)) { if (f.Item3 == BuiltInCategory.OST_Floors && f.Item1.FaceNormal.Z > 0 && fz > pisoTopo) { pisoTopo = fz; pisoRef = f.Item2; } continue; }   // abaixo: só o piso acabado
                     acima.Add(Tuple.Create(fz, f.Item2, f.Item3, f.Item4)); }
                 if (pisoRef == null) continue;
-                // vários pavimentos: a cadeia do ambiente para na laje (ou telhado) logo acima dele, incluindo a espessura dela;
-                // o que fica acima pertence à cadeia do ambiente do pavimento de cima
+                pisosPav.Add(Tuple.Create(pisoTopo, pisoRef));
+                if (alinhamentos.Any(h0 => h0 > hA && h0 < hB)) continue;   // já coberto pela cadeia integral de um ambiente de baixo
                 acima = acima.OrderBy(q => q.Item1).ToList();
-                var laje = acima.FirstOrDefault(q => q.Item3 == BuiltInCategory.OST_Floors || q.Item3 == BuiltInCategory.OST_Roofs);
-                double zCorte = laje != null ? acima.Where(q => q.Item4 == laje.Item4).Max(q => q.Item1) : double.MaxValue;
-                foreach (var qa in acima) if (qa.Item1 <= zCorte + F(0.002)) lst.Add(Tuple.Create(qa.Item1, qa.Item2));
-                lst.Add(Tuple.Create(pisoTopo, pisoRef)); pisosPav.Add(Tuple.Create(pisoTopo, pisoRef));
+                if (!acima.Any(q => q.Item3 == BuiltInCategory.OST_Roofs)) {   // telhado inclinado (sem face horizontal) acima: termina no nível da cobertura
+                    bool cobAcima = new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_Roofs).WhereElementIsNotElementType().Any(rf => { var b = rf.get_BoundingBox(null); return b != null && pt.X >= b.Min.X && pt.X <= b.Max.X && pt.Y >= b.Min.Y && pt.Y <= b.Max.Y && b.Max.Z > zl; });
+                    double zMin = Math.Max(zl + F(1.0), acima.Count > 0 ? acima.Max(q => q.Item1) + F(0.5) : zl);
+                    var nvCob = cobAcima ? new FilteredElementCollector(document).OfClass(typeof(Level)).Cast<Level>().Where(lv => lv.Elevation > zMin).OrderBy(lv => SemAcento(lv.Name).ToUpper().Contains("COBERTURA") ? 0 : 1).ThenBy(lv => lv.Elevation).FirstOrDefault() : null;
+                    if (nvCob != null) lst.Add(Tuple.Create(nvCob.Elevation, new Reference(nvCob)));
+                }
+                foreach (var qa in acima) lst.Add(Tuple.Create(qa.Item1, qa.Item2));
+                lst.Add(Tuple.Create(pisoTopo, pisoRef));
                 var cad = Limpa(lst); if (cad.Count < 2) continue;
                 var bse = PtH(hUsado); pendentes.Add(Tuple.Create(cad.Select(q => q.Item2).ToList(), Line.CreateBound(new XYZ(bse.X, bse.Y, cad[0].Item1), new XYZ(bse.X, bse.Y, cad[cad.Count - 1].Item1)))); nAmb++;
+                alinhamentos.Add(hUsado);
             }
             // as faces ficam inválidas depois que o documento muda: primeiro calcula todas as cadeias, depois cria as cotas
             foreach (var pd in pendentes) Cotar(pd.Item1, pd.Item2);

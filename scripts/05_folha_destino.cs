@@ -1,4 +1,4 @@
-// SKILL EXECUTIVO REVIT — Fase 5: folha de destino no grupo EXECUTIVO (regra do arquiteto, 27/11/2026)
+﻿// SKILL EXECUTIVO REVIT — Fase 5: folha de destino no grupo EXECUTIVO (regra do arquiteto, 27/11/2026)
 // send_code_to_revit · transactionMode "none" · chamado pelos scripts de montagem quando o número da folha é "auto:<chave>".
 // As folhas do caderno ficam nos grupos do Navegador (parâmetro de folha VISTAS = EXECUTIVO, DETALHAMENTO ou PROPOSTA).
 // Nunca cria folha solta: usa a folha do grupo EXECUTIVO na posição da chave; se faltar, cria já no grupo (VISTAS =
@@ -20,7 +20,16 @@ var pavs = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Room
     .OrderBy(l => l.Elevation).ToList();
 Func<Level, string> Tag = l => Sem(l.Name).Replace("PAV.", "").Replace("PAVIMENTO", "").Replace("N.A", "").Trim();
 var vistas = new FilteredElementCollector(doc).OfClass(typeof(ViewPlan)).Cast<View>().Where(v => !v.IsTemplate).Select(v => Sem(v.Name)).ToList();
-var ordem = new List<string> { "executivo", "cobertura", "cortes", "fachadas", "iluminacao" };
+// cortes e fachadas: 2 vistas por folha (regra 30/11/2026, 05_folhas_cortes_fachadas.cs) — chaves cortes:1, cortes:2 …
+var todasV = new FilteredElementCollector(doc).OfClass(typeof(ViewSection)).Cast<ViewSection>().Where(v => !v.IsTemplate).ToList();
+int nCortes = todasV.Count(v => v.ViewType == ViewType.Section && (Sem(v.Name).StartsWith("CORTE") || System.Text.RegularExpressions.Regex.IsMatch(v.Name.Trim(), "^[A-Z]$")));
+var nomesFach = todasV.Where(v => v.ViewType == ViewType.Elevation && Sem(v.Name).StartsWith("FACHADA")).Select(v => Sem(v.Name)).ToList();
+int nFrente = nomesFach.Count(n => n.Contains("FRONTAL") || n.Contains("POSTERIOR"));
+int fCortes = Math.Max(1, (nCortes + 1) / 2), fFach = Math.Max(1, (nFrente > 0 ? 1 : 0) + (nomesFach.Count - nFrente + 1) / 2);
+var ordem = new List<string> { "executivo", "cobertura" };
+for (int q = 1; q <= fCortes; q++) ordem.Add("cortes:" + q);
+for (int q = 1; q <= fFach; q++) ordem.Add("fachadas:" + q);
+ordem.Add("iluminacao");
 foreach (var p in pavs) ordem.Add("forro:" + Tag(p));
 foreach (var p in pavs) ordem.Add("paginacao:" + Tag(p));
 if (vistas.Any(n => n.Contains("AR CONDICIONADO"))) ordem.Add("ar");
@@ -28,7 +37,7 @@ if (vistas.Any(n => n.Contains("HIDRO E GAS"))) ordem.Add("hidro");   // HIDROSS
 int idx = -1;
 for (int k = 0; k < ordem.Count && idx < 0; k++) {
     var o = ordem[k];
-    if (o == chave) idx = k;
+    if (o == chave || o == chave + ":1") idx = k;   // "cortes" sem número = a primeira folha dos cortes
     else if (o.Contains(":") && chave.Contains(":") && o.Split(':')[0] == chave.Split(':')[0].ToLower()) {
         var a = o.Split(':')[1]; var b = chave.Split(':')[1].ToUpper();
         if (a.Contains(b) || b.Contains(a)) idx = k;

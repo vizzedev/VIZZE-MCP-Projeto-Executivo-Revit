@@ -17,6 +17,7 @@
 //   fachadas  → 05_criar_fachadas.cs se não houver nenhuma FACHADA; 05_perspectivas.cs
 //   forro     → 05_vistas_ambientes.cs "iluminacao" só para os ambientes de amb_ilum sem vista
 //   paginacao → 05_vistas_ambientes.cs "paginacao" só para os ambientes de amb_pag sem "PAGINAÇÃO DE PISO <nome>"
+// No fim: região de recorte oculta em todas as vistas (o recorte continua valendo).
 // Cada script chamado tem a sua transação (Ctrl+Z desfaz; no menu tudo vira uma ação só). Não salva.
 Func<int, string> P = i => parameters != null && parameters.Length > i ? ((parameters[i] as string) ?? "").Trim() : "";
 var doc = document;
@@ -95,4 +96,15 @@ if (folha == "paginacao") {
     else Rodar("05_vistas_ambientes.cs", new[] { "paginacao", "", string.Join(";", faltam), "", "", "VZ-" });
 }
 if (!plantas.Contains(folha) && folha != "cortes" && folha != "fachadas") return "ERRO: folha desconhecida: " + folha;
+// região de recorte sempre OCULTA em todas as vistas (regra do arquiteto, 30/11/2026) — o recorte continua valendo; o Revit
+// cria cortes e elevações com a região visível
+int nRec = 0;
+using (var tRec = new Transaction(doc, "Skill: região de recorte oculta")) { tRec.Start();
+    foreach (var vr in new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>()) {
+        if (vr.ViewType == ViewType.DrawingSheet || vr.ViewType == ViewType.Schedule || vr.ViewType == ViewType.Legend || vr.ViewType == ViewType.ProjectBrowser || vr.ViewType == ViewType.SystemBrowser || vr.ViewType == ViewType.Internal) continue;
+        var pr = vr.get_Parameter(BuiltInParameter.VIEWER_CROP_REGION_VISIBLE); if (pr == null || pr.IsReadOnly || pr.AsInteger() == 0) continue;
+        try { pr.Set(0); nRec++; } catch { }
+    }
+    tRec.Commit(); }
+if (nRec > 0) log.AppendLine("região de recorte ocultada em " + nRec + " vista(s)");
 return log.ToString();

@@ -5,7 +5,7 @@
 //                nome da projeção nos pergolados e beirais); X tracejado nos vazios de volumetria (ambientes "VAZIO",
 //                "PÉ DIREITO DUPLO", "POÇO") com linha de detalhe tracejada
 //   cobertura  — tipo da telha + inclinação ("TELHA METÁLICA  i = 10%") no centro de cada água; "PROJEÇÃO EDIFICAÇÃO"
-//   corte      — chamadas com linha de chamada (vermelho) dos elementos cortados: telha, laje, forro, pingadeira (nome do
+//   corte      — chamadas com linha de chamada (vermelho) dos elementos cortados: telha, laje, forro, pingadeira, caixa d'água, boiler (nome do
 //                tipo); em cada ambiente cortado: "REVEST. <acabamento da parede>" e "PISO <acabamento do piso>"
 //   fachada    — chamadas dos materiais de acabamento externo das paredes vistas e do telhado
 //   forro      — "FORRO= 2,80m" sob o nome de cada ambiente (altura do forro sobre o piso)
@@ -29,6 +29,7 @@
 // parameters[0] = vistas separadas por ";" ("BANCADAS" = elevações de todas as montagens de bancada)
 // parameters[1] = modo (padrão "auto": pelo nome da vista/modelo de vista)
 // Chamadas de corte/fachada ficam numa coluna à direita do desenho, escalonadas de 4 mm (à esquerda ficam os níveis).
+// parameters[3] = "sem chamadas" (corte): só REVEST./PISO — telha, laje etc. ganham identificador de material (06_anotar_cortes)
 // parameters[2] = "refazer" apaga antes os textos do tipo de chamada da skill (vermelho) e os de "FORRO=" nessa vista
 // Tipos de texto: chamada = tipo vermelho de ~1,8 mm ("ARIAL 1,8 mm VERMELHO"); nota = preto de ~1,8 mm.
 // Uma transação "Skill: textos" (Ctrl+Z desfaz). Não salva.
@@ -264,9 +265,18 @@ using (var t = new Transaction(document, "Skill: textos")) {
             foreach (var r in visiveis(BuiltInCategory.OST_Roofs)) { var c = Centro(r); if (c != null) alvos.Add(Tuple.Create(Limpo(document.GetElement(r.GetTypeId()).Name), c)); }
             foreach (var f in visiveis(BuiltInCategory.OST_Floors).Where(x => SemAcento(document.GetElement(x.GetTypeId())?.Name).Contains("LAJE"))) { var c = Centro(f); if (c != null) alvos.Add(Tuple.Create(NomeLaje(document.GetElement(f.GetTypeId()).Name), c)); }
             if (modo == "corte") foreach (var c0 in visiveis(BuiltInCategory.OST_Ceilings)) { var c = Centro(c0); if (c != null) alvos.Add(Tuple.Create(Limpo(document.GetElement(c0.GetTypeId()).Name), c)); }
-            foreach (var g in visiveis(BuiltInCategory.OST_GenericModel).Concat(visiveis(BuiltInCategory.OST_Gutter)).Concat(visiveis(BuiltInCategory.OST_Fascia))) {
+            foreach (var g in visiveis(BuiltInCategory.OST_GenericModel).Concat(visiveis(BuiltInCategory.OST_Gutter)).Concat(visiveis(BuiltInCategory.OST_Fascia)).Concat(visiveis(BuiltInCategory.OST_Cornices))) {   // + molduras de parede (pingadeira)
                 var nm = SemAcento(document.GetElement(g.GetTypeId())?.Name + " " + (g as FamilyInstance)?.Symbol.FamilyName);
                 if (nm.Contains("PINGADEIRA") || nm.Contains("CALHA") || nm.Contains("RUFO")) { var c = Centro(g); if (c != null) alvos.Add(Tuple.Create(Limpo(document.GetElement(g.GetTypeId()).Name), c)); } }
+            // caixa d'água e boiler (30/11/2026): qualquer categoria, pelo nome da família/tipo (CAIXA D, RESERVATÓRIO, BOILER, AQUECEDOR)
+            if (modo == "corte") foreach (var cxE in visiveis(BuiltInCategory.OST_PlumbingFixtures).Concat(visiveis(BuiltInCategory.OST_MechanicalEquipment)).Concat(visiveis(BuiltInCategory.OST_GenericModel)).Concat(visiveis(BuiltInCategory.OST_SpecialityEquipment))) {
+                var cxFam = (cxE as FamilyInstance)?.Symbol.FamilyName ?? ""; var cxTp = document.GetElement(cxE.GetTypeId())?.Name ?? "";
+                var cxNm = SemAcento(cxFam + " " + cxTp).ToUpper();
+                if (!(cxNm.Contains("CAIXA D") || cxNm.Contains("RESERVATORIO") || cxNm.Contains("BOILER") || cxNm.Contains("AQUECEDOR"))) continue;
+                var cxC = Centro(cxE); if (cxC == null) continue;
+                var cxRot = Limpo(cxFam); if (!SemAcento(cxRot).ToUpper().Contains(SemAcento(Limpo(cxTp)).ToUpper())) cxRot += " " + Limpo(cxTp);
+                alvos.Add(Tuple.Create(cxRot.Trim(), cxC));
+            }
             if (modo == "fachada") {
                 // acabamento externo das paredes vistas: material da 1ª camada (externa) do tipo
                 foreach (var grp in paredesV.OfType<Wall>().GroupBy(w => { var cs = w.WallType.GetCompoundStructure(); var cam = cs?.GetLayers(); return cam != null && cam.Count > 0 ? cam.First().MaterialId : ElementId.InvalidElementId; })) {
@@ -278,6 +288,7 @@ using (var t = new Transaction(document, "Skill: textos")) {
             // uma chamada por texto (o elemento mais alto de cada nome), escalonadas a no mínimo 4 mm no papel
             var unicos = alvos.GroupBy(a => a.Item1).Select(g => g.OrderByDescending(a => a.Item2.Z).First()).OrderByDescending(a => a.Item2.Z).ToList();
             double zAnt = double.MaxValue;
+            if (modo == "corte" && P(3).ToLower() == "sem chamadas") unicos.Clear();   // elementos viram identificador de material (06_anotar_cortes)
             foreach (var a in unicos) {
                 double zt = Math.Min(a.Item2.Z, zAnt - Pap(4)); zAnt = zt;
                 var p = dirH.Multiply(xTxt) + dirV.Multiply(prof); var pos = new XYZ(p.X, p.Y, zt + Pap(1));
@@ -296,7 +307,11 @@ using (var t = new Transaction(document, "Skill: textos")) {
                     var mid = dirH.Multiply((hs + he) / 2) + dirV.Multiply(prof);
                     var ap = AcabParede(r); var pp = AcabPiso(r);
                     if (ap != null) Texto("REVEST. " + ap, new XYZ(mid.X, mid.Y, bb.Min.Z + F(1.6)), optC); else avisos.Add(NomeAmb(r) + ": sem acabamento de parede (preencha \"Acabamento da parede\" no ambiente)");
-                    if (pp != null) Texto((pp.StartsWith("PISO") ? "" : "PISO ") + pp, new XYZ(mid.X, mid.Y, bb.Min.Z + Pap(3)), optC); else avisos.Add(NomeAmb(r) + ": sem acabamento de piso");
+                    // "PISO …" junto da parede esquerda: no eixo central ficam o identificador e o nível (06_anotar_cortes)
+                    // alinhado à esquerda, junto da parede esquerda do ambiente
+                    var qPiso = dirH.Multiply(hs + F(0.10)) + dirV.Multiply(prof);
+                    var optEsq = new TextNoteOptions(optC.TypeId) { HorizontalAlignment = HorizontalTextAlignment.Left };
+                    if (pp != null) Texto((pp.StartsWith("PISO") ? "" : "PISO ") + pp, new XYZ(qPiso.X, qPiso.Y, bb.Min.Z + Pap(3)), optEsq); else avisos.Add(NomeAmb(r) + ": sem acabamento de piso");
                 }
             }
         }
