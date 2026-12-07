@@ -12,6 +12,8 @@ namespace VZExecutivo
         public string rotulo { get; set; }
         public string json { get; set; }
         public string exemplo { get; set; }
+        /// <summary>Opcional: seção da coluna "Dados do projeto" (ex.: "Recuos"). Sem grupo, o campo fica em "Outros".</summary>
+        public string grupo { get; set; }
     }
 
     public class Execucao
@@ -26,6 +28,10 @@ namespace VZExecutivo
         public string id { get; set; }
         public string titulo { get; set; }
         public bool emBreve { get; set; }
+        /// <summary>Opcional: subtítulo dentro do grupo (ex.: "Folhas gerais"). Só muda o visual, não a ordem de execução.</summary>
+        public string secao { get; set; }
+        /// <summary>Opcional: linha de detalhe abaixo do título. Sem ela, o texto entre parênteses no fim do título vira o detalhe.</summary>
+        public string descricao { get; set; }
         public List<string> campos { get; set; } = new List<string>();
         public List<Execucao> execucoes { get; set; } = new List<Execucao>();
     }
@@ -34,6 +40,10 @@ namespace VZExecutivo
     {
         public string id { get; set; }
         public string titulo { get; set; }
+        /// <summary>Opcional: etapa maior que agrupa menus na navegação lateral (ex.: "Anotação das plantas").</summary>
+        public string fase { get; set; }
+        /// <summary>Opcional: frase curta abaixo do título do grupo.</summary>
+        public string descricao { get; set; }
         public List<Item> itens { get; set; } = new List<Item>();
     }
 

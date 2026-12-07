@@ -1,168 +1,196 @@
 {
-  "versao": "0.1.7",
-  "observacao": "Cada item roda um ou mais scripts .cs da skill (pasta skill\\scripts da pasta-base). Tokens: {campo:x} = valor do campo x da janela; {vistas:FILTRO} = nomes das vistas que batem com o filtro, separados por ';'; {vista} = uma vista por vez (use com porVista). FILTRO: termos separados por '|' (qualquer um), '!TERMO' exclui, '^TERMO' = começa com. Sem acento e sem diferença de maiúsculas.",
+  "versao": "0.1.8",
+  "observacao": "Cada item roda um ou mais scripts .cs da skill (pasta skill\\scripts da pasta-base). Tokens: {campo:x} = valor do campo x da janela; {vistas:FILTRO} = nomes das vistas que batem com o filtro, separados por ';'; {vista} = uma vista por vez (use com porVista). FILTRO: termos separados por '|' (qualquer um), '!TERMO' exclui, '^TERMO' = começa com. Sem acento e sem diferença de maiúsculas. Visual (opcional, só muda a janela): menus[].fase agrupa menus na navegação lateral; menus[].descricao é a frase abaixo do título do grupo; itens[].secao cria subtítulos dentro do grupo; itens[].descricao substitui o detalhe (sem ela, o texto entre parênteses no fim do título vira a linha de detalhe); campos[].grupo separa os dados do projeto em seções.",
   "campos": [
     {
       "chave": "rua",
       "rotulo": "Nome da rua da frente",
       "json": "questionario.situacao.rua_frente",
-      "exemplo": "RUA DAS FLORES"
+      "exemplo": "RUA DAS FLORES",
+      "grupo": "Rua e lote"
     },
     {
       "chave": "largura_rua",
       "rotulo": "Largura da rua (m)",
       "json": "questionario.situacao.largura_rua_m",
-      "exemplo": "12"
+      "exemplo": "12",
+      "grupo": "Rua e lote"
     },
     {
       "chave": "asfalto",
       "rotulo": "Rua asfaltada (sim/nao)",
       "json": "questionario.situacao.asfalto",
-      "exemplo": "sim"
+      "exemplo": "sim",
+      "grupo": "Rua e lote"
     },
     {
       "chave": "numero",
       "rotulo": "Número predial",
       "json": "questionario.situacao.numero_predial",
-      "exemplo": "123"
-    },
-    {
-      "chave": "lote_esq",
-      "rotulo": "Lote vizinho à esquerda (olhando da rua)",
-      "json": "questionario.situacao.vizinho_esquerda",
-      "exemplo": "11"
-    },
-    {
-      "chave": "lote_dir",
-      "rotulo": "Lote vizinho à direita (olhando da rua)",
-      "json": "questionario.situacao.vizinho_direita",
-      "exemplo": "13"
-    },
-    {
-      "chave": "lote_fundo",
-      "rotulo": "Lote dos fundos",
-      "json": "questionario.situacao.lote_fundo",
-      "exemplo": "25"
-    },
-    {
-      "chave": "cardeal",
-      "rotulo": "Frente voltada para (N/S/L/O)",
-      "json": "questionario.situacao.cardeal",
-      "exemplo": "N"
-    },
-    {
-      "chave": "recuo_frente",
-      "rotulo": "Recuo de frente (m)",
-      "json": "questionario.recuos.frente",
-      "exemplo": "0"
-    },
-    {
-      "chave": "recuo_esq",
-      "rotulo": "Recuo lateral esquerdo (m)",
-      "json": "questionario.recuos.esquerda",
-      "exemplo": "0"
-    },
-    {
-      "chave": "recuo_dir",
-      "rotulo": "Recuo lateral direito (m)",
-      "json": "questionario.recuos.direita",
-      "exemplo": "0"
-    },
-    {
-      "chave": "recuo_fundo",
-      "rotulo": "Recuo de fundo (m)",
-      "json": "questionario.recuos.fundo",
-      "exemplo": "0"
-    },
-    {
-      "chave": "cota_calcada",
-      "rotulo": "Cota da calçada em relação ao térreo (m)",
-      "json": "menu.cota_calcada",
-      "exemplo": "-0,30"
-    },
-    {
-      "chave": "rebaixo",
-      "rotulo": "Rebaixo de veículos (início:pleno, m)",
-      "json": "menu.rebaixo",
-      "exemplo": "0,80:3,00"
-    },
-    {
-      "chave": "pavimentos_folha",
-      "rotulo": "Pavimentos na folha (TERREO;SUPERIOR)",
-      "json": "menu.pavimentos_folha",
-      "exemplo": "TERREO;SUPERIOR"
-    },
-    {
-      "chave": "acessos",
-      "rotulo": "Acessos (veiculos=m;pedestres=m da divisa esquerda)",
-      "json": "menu.acessos",
-      "exemplo": "veiculos=5,84;pedestres=2,10"
-    },
-    {
-      "chave": "qrcode_png",
-      "rotulo": "Imagem do QR code (caminho do PNG)",
-      "json": "menu.qrcode_png",
-      "exemplo": "C:\\Projetos\\Cliente\\qrcode.png"
+      "exemplo": "123",
+      "grupo": "Rua e lote"
     },
     {
       "chave": "lote",
       "rotulo": "Lote",
       "json": "questionario.situacao.lote",
-      "exemplo": "A"
+      "exemplo": "A",
+      "grupo": "Rua e lote"
     },
     {
       "chave": "quadra",
       "rotulo": "Quadra",
       "json": "questionario.situacao.quadra",
-      "exemplo": "B"
+      "exemplo": "B",
+      "grupo": "Rua e lote"
+    },
+    {
+      "chave": "cardeal",
+      "rotulo": "Frente voltada para (N/S/L/O)",
+      "json": "questionario.situacao.cardeal",
+      "exemplo": "N",
+      "grupo": "Rua e lote"
+    },
+    {
+      "chave": "lote_esq",
+      "rotulo": "Lote vizinho à esquerda (olhando da rua)",
+      "json": "questionario.situacao.vizinho_esquerda",
+      "exemplo": "11",
+      "grupo": "Rua e lote"
+    },
+    {
+      "chave": "lote_dir",
+      "rotulo": "Lote vizinho à direita (olhando da rua)",
+      "json": "questionario.situacao.vizinho_direita",
+      "exemplo": "13",
+      "grupo": "Rua e lote"
+    },
+    {
+      "chave": "lote_fundo",
+      "rotulo": "Lote dos fundos",
+      "json": "questionario.situacao.lote_fundo",
+      "exemplo": "25",
+      "grupo": "Rua e lote"
     },
     {
       "chave": "dist_esquina",
-      "rotulo": "Situação: distância da divisa até a esquina (m)",
+      "rotulo": "Distância da divisa até a esquina (m)",
       "json": "questionario.situacao.distancia_esquina_m",
-      "exemplo": "20"
+      "exemplo": "20",
+      "grupo": "Situação"
     },
     {
       "chave": "rua_esquina",
-      "rotulo": "Situação: rua da esquina",
+      "rotulo": "Rua da esquina",
       "json": "questionario.situacao.rua_esquina",
-      "exemplo": "AVENIDA TESTE"
+      "exemplo": "AVENIDA TESTE",
+      "grupo": "Situação"
     },
     {
       "chave": "lado_esquina",
-      "rotulo": "Situação: esquina à direita ou esquerda (D/E, olhando da rua)",
+      "rotulo": "Esquina à direita ou esquerda (D/E, olhando da rua)",
       "json": "questionario.situacao.lado_esquina",
-      "exemplo": "D"
+      "exemplo": "D",
+      "grupo": "Situação"
     },
     {
       "chave": "viz_esq",
-      "rotulo": "Situação: lotes à esquerda (mais próximo primeiro, com vírgula)",
+      "rotulo": "Lotes à esquerda (mais próximo primeiro, com vírgula)",
       "json": "menu.viz_esq",
-      "exemplo": "1,2"
+      "exemplo": "1,2",
+      "grupo": "Situação"
     },
     {
       "chave": "viz_dir",
-      "rotulo": "Situação: lotes à direita (mais próximo primeiro, com vírgula)",
+      "rotulo": "Lotes à direita (mais próximo primeiro, com vírgula)",
       "json": "menu.viz_dir",
-      "exemplo": "4,5"
+      "exemplo": "4,5",
+      "grupo": "Situação"
+    },
+    {
+      "chave": "recuo_frente",
+      "rotulo": "Recuo de frente (m)",
+      "json": "questionario.recuos.frente",
+      "exemplo": "0",
+      "grupo": "Recuos"
+    },
+    {
+      "chave": "recuo_esq",
+      "rotulo": "Recuo lateral esquerdo (m)",
+      "json": "questionario.recuos.esquerda",
+      "exemplo": "0",
+      "grupo": "Recuos"
+    },
+    {
+      "chave": "recuo_dir",
+      "rotulo": "Recuo lateral direito (m)",
+      "json": "questionario.recuos.direita",
+      "exemplo": "0",
+      "grupo": "Recuos"
+    },
+    {
+      "chave": "recuo_fundo",
+      "rotulo": "Recuo de fundo (m)",
+      "json": "questionario.recuos.fundo",
+      "exemplo": "0",
+      "grupo": "Recuos"
+    },
+    {
+      "chave": "cota_calcada",
+      "rotulo": "Cota da calçada em relação ao térreo (m)",
+      "json": "menu.cota_calcada",
+      "exemplo": "-0,30",
+      "grupo": "Níveis e acessos"
+    },
+    {
+      "chave": "rebaixo",
+      "rotulo": "Rebaixo de veículos (início:pleno, m)",
+      "json": "menu.rebaixo",
+      "exemplo": "0,80:3,00",
+      "grupo": "Níveis e acessos"
+    },
+    {
+      "chave": "acessos",
+      "rotulo": "Acessos (veiculos=m;pedestres=m da divisa esquerda)",
+      "json": "menu.acessos",
+      "exemplo": "veiculos=5,84;pedestres=2,10",
+      "grupo": "Níveis e acessos"
+    },
+    {
+      "chave": "pavimentos_folha",
+      "rotulo": "Pavimentos na folha (TERREO;SUPERIOR)",
+      "json": "menu.pavimentos_folha",
+      "exemplo": "TERREO;SUPERIOR",
+      "grupo": "Folhas e ambientes"
     },
     {
       "chave": "amb_ilum",
       "rotulo": "Ambientes com vista de iluminação (com vírgula)",
       "json": "menu.amb_ilum",
-      "exemplo": "COZINHA 01,SUÍTE 03"
+      "exemplo": "COZINHA 01,SUÍTE 03",
+      "grupo": "Folhas e ambientes"
     },
     {
       "chave": "amb_pag",
       "rotulo": "Ambientes com paginação ampliada (com vírgula)",
       "json": "menu.amb_pag",
-      "exemplo": "BANHEIRO 05"
+      "exemplo": "BANHEIRO 05",
+      "grupo": "Folhas e ambientes"
+    },
+    {
+      "chave": "qrcode_png",
+      "rotulo": "Imagem do QR code (caminho do PNG)",
+      "json": "menu.qrcode_png",
+      "exemplo": "C:\\Projetos\\Cliente\\qrcode.png",
+      "grupo": "Folhas e ambientes"
     }
   ],
   "menus": [
     {
       "id": "1",
       "titulo": "LAYOUT",
+      "fase": "Anotação das plantas",
+      "descricao": "Cotas, ambientes, níveis, recuo, projeções e norte nas plantas de layout",
       "itens": [
         {
           "id": "1.1",
@@ -274,6 +302,8 @@
     {
       "id": "2",
       "titulo": "IMPLANTAÇÃO",
+      "fase": "Anotação das plantas",
+      "descricao": "Hachuras, rua, lotes vizinhos, recuos e norte da implantação",
       "itens": [
         {
           "id": "2.1",
@@ -363,6 +393,8 @@
     {
       "id": "3",
       "titulo": "EXECUTIVO",
+      "fase": "Anotação das plantas",
+      "descricao": "Portas, janelas, textos, meio-fio, acessos e tabelas da planta executiva",
       "itens": [
         {
           "id": "3.1",
@@ -480,6 +512,8 @@
     {
       "id": "4",
       "titulo": "COBERTURA",
+      "fase": "Anotação das plantas",
+      "descricao": "Cotas, águas, calhas e inclinação do telhado",
       "itens": [
         {
           "id": "4.1",
@@ -558,6 +592,8 @@
     {
       "id": "5",
       "titulo": "CORTES E FACHADAS",
+      "fase": "Cortes, fachadas e complementares",
+      "descricao": "Terra, cotas verticais, níveis e identificação de materiais",
       "itens": [
         {
           "id": "5.1",
@@ -651,6 +687,8 @@
     {
       "id": "6",
       "titulo": "ELÉTRICA, FORRO E PAGINAÇÃO",
+      "fase": "Cortes, fachadas e complementares",
+      "descricao": "Cotas e textos de tomadas, iluminação, forro e paginação",
       "itens": [
         {
           "id": "6.1",
@@ -727,10 +765,13 @@
     {
       "id": "7",
       "titulo": "FOLHAS E CARIMBO",
+      "fase": "Folhas e emissão",
+      "descricao": "Monta as pranchas com vistas, tabelas, carimbo e QR code",
       "itens": [
         {
           "id": "7.0",
           "titulo": "FOLHA DA PROPOSTA (PAVIMENTOS NUMA FOLHA SÓ, SE COUBER)",
+          "secao": "Folhas gerais",
           "execucoes": [
             {
               "script": "02_proposta_folha_unica.cs",
@@ -743,6 +784,7 @@
         {
           "id": "7.1",
           "titulo": "FOLHA DO EXECUTIVO (PLANTAS, IMPLANTAÇÃO E TABELAS)",
+          "secao": "Folhas gerais",
           "campos": [
             "pavimentos_folha"
           ],
@@ -768,6 +810,7 @@
         {
           "id": "7.2",
           "titulo": "FOLHA COBERTURA + SITUAÇÃO",
+          "secao": "Folhas gerais",
           "execucoes": [
             {
               "script": "05_criar_vistas_folha.cs",
@@ -797,6 +840,7 @@
         {
           "id": "7.3",
           "titulo": "FOLHA ILUMINAÇÃO E TOMADAS",
+          "secao": "Folhas gerais",
           "campos": [
             "pavimentos_folha"
           ],
@@ -822,6 +866,7 @@
         {
           "id": "7.4",
           "titulo": "FOLHA AR-CONDICIONADO",
+          "secao": "Folhas gerais",
           "campos": [
             "pavimentos_folha"
           ],
@@ -847,6 +892,7 @@
         {
           "id": "7.5",
           "titulo": "FOLHA HIDRO E GÁS",
+          "secao": "Folhas gerais",
           "campos": [
             "pavimentos_folha"
           ],
@@ -872,6 +918,7 @@
         {
           "id": "7.2b",
           "titulo": "FOLHAS DOS CORTES (2 POR FOLHA)",
+          "secao": "Cortes e fachadas",
           "execucoes": [
             {
               "script": "05_criar_vistas_folha.cs",
@@ -891,6 +938,7 @@
         {
           "id": "7.2c",
           "titulo": "FOLHAS DAS FACHADAS (2 POR FOLHA)",
+          "secao": "Cortes e fachadas",
           "execucoes": [
             {
               "script": "05_criar_vistas_folha.cs",
@@ -910,6 +958,7 @@
         {
           "id": "7.3b",
           "titulo": "FOLHA FORRO + ILUMINAÇÃO - TÉRREO",
+          "secao": "Forro e paginação",
           "execucoes": [
             {
               "script": "05_criar_vistas_folha.cs",
@@ -933,6 +982,7 @@
         {
           "id": "7.3c",
           "titulo": "FOLHA FORRO + ILUMINAÇÃO - SUPERIOR",
+          "secao": "Forro e paginação",
           "execucoes": [
             {
               "script": "05_criar_vistas_folha.cs",
@@ -956,6 +1006,7 @@
         {
           "id": "7.3d",
           "titulo": "FOLHA PAGINAÇÃO - TÉRREO",
+          "secao": "Forro e paginação",
           "execucoes": [
             {
               "script": "05_criar_vistas_folha.cs",
@@ -979,6 +1030,7 @@
         {
           "id": "7.3e",
           "titulo": "FOLHA PAGINAÇÃO - SUPERIOR",
+          "secao": "Forro e paginação",
           "execucoes": [
             {
               "script": "05_criar_vistas_folha.cs",
@@ -1002,6 +1054,7 @@
         {
           "id": "7.6",
           "titulo": "QR CODE NAS FOLHAS",
+          "secao": "Acabamento",
           "campos": [
             "qrcode_png"
           ],
@@ -1021,6 +1074,7 @@
         {
           "id": "7.7",
           "titulo": "APAGAR FOLHAS VAZIAS FORA DOS GRUPOS (\"???\")",
+          "secao": "Acabamento",
           "execucoes": [
             {
               "script": "05_limpar_folhas.cs",
@@ -1033,6 +1087,8 @@
     {
       "id": "8",
       "titulo": "CONFERÊNCIA E EMISSÃO",
+      "fase": "Folhas e emissão",
+      "descricao": "Relatório final antes de emitir",
       "itens": [
         {
           "id": "8.1",
