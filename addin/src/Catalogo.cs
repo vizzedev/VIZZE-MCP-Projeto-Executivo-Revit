@@ -42,6 +42,8 @@ namespace VZExecutivo
         public string titulo { get; set; }
         /// <summary>Opcional: etapa maior que agrupa menus na navegação lateral (ex.: "Anotação das plantas").</summary>
         public string fase { get; set; }
+        /// <summary>Opcional: ícone da etapa (planta, implantacao, executivo, cobertura, corte, eletrica, folhas, conferencia).</summary>
+        public string icone { get; set; }
         /// <summary>Opcional: frase curta abaixo do título do grupo.</summary>
         public string descricao { get; set; }
         public List<Item> itens { get; set; } = new List<Item>();

@@ -1,6 +1,6 @@
 {
   "versao": "0.1.8",
-  "observacao": "Cada item roda um ou mais scripts .cs da skill (pasta skill\\scripts da pasta-base). Tokens: {campo:x} = valor do campo x da janela; {vistas:FILTRO} = nomes das vistas que batem com o filtro, separados por ';'; {vista} = uma vista por vez (use com porVista). FILTRO: termos separados por '|' (qualquer um), '!TERMO' exclui, '^TERMO' = começa com. Sem acento e sem diferença de maiúsculas. Visual (opcional, só muda a janela): menus[].fase agrupa menus na navegação lateral; menus[].descricao é a frase abaixo do título do grupo; itens[].secao cria subtítulos dentro do grupo; itens[].descricao substitui o detalhe (sem ela, o texto entre parênteses no fim do título vira a linha de detalhe); campos[].grupo separa os dados do projeto em seções.",
+  "observacao": "Cada item roda um ou mais scripts .cs da skill (pasta skill\\scripts da pasta-base). Tokens: {campo:x} = valor do campo x da janela; {vistas:FILTRO} = nomes das vistas que batem com o filtro, separados por ';'; {vista} = uma vista por vez (use com porVista). FILTRO: termos separados por '|' (qualquer um), '!TERMO' exclui, '^TERMO' = começa com. Sem acento e sem diferença de maiúsculas. Visual (opcional, só muda a janela): menus[].fase agrupa menus na navegação lateral; menus[].icone escolhe o ícone (planta, implantacao, executivo, cobertura, corte, eletrica, folhas, conferencia); menus[].descricao é a frase abaixo do título do grupo; itens[].secao cria subtítulos dentro do grupo; itens[].descricao substitui o detalhe (sem ela, o texto entre parênteses no fim do título vira a linha de detalhe); campos[].grupo separa os dados do projeto em seções.",
   "campos": [
     {
       "chave": "rua",
@@ -190,6 +190,7 @@
       "id": "1",
       "titulo": "LAYOUT",
       "fase": "Anotação das plantas",
+      "icone": "planta",
       "descricao": "Cotas, ambientes, níveis, recuo, projeções e norte nas plantas de layout",
       "itens": [
         {
@@ -303,6 +304,7 @@
       "id": "2",
       "titulo": "IMPLANTAÇÃO",
       "fase": "Anotação das plantas",
+      "icone": "implantacao",
       "descricao": "Hachuras, rua, lotes vizinhos, recuos e norte da implantação",
       "itens": [
         {
@@ -394,6 +396,7 @@
       "id": "3",
       "titulo": "EXECUTIVO",
       "fase": "Anotação das plantas",
+      "icone": "executivo",
       "descricao": "Portas, janelas, textos, meio-fio, acessos e tabelas da planta executiva",
       "itens": [
         {
@@ -513,6 +516,7 @@
       "id": "4",
       "titulo": "COBERTURA",
       "fase": "Anotação das plantas",
+      "icone": "cobertura",
       "descricao": "Cotas, águas, calhas e inclinação do telhado",
       "itens": [
         {
@@ -593,6 +597,7 @@
       "id": "5",
       "titulo": "CORTES E FACHADAS",
       "fase": "Cortes, fachadas e complementares",
+      "icone": "corte",
       "descricao": "Terra, cotas verticais, níveis e identificação de materiais",
       "itens": [
         {
@@ -688,6 +693,7 @@
       "id": "6",
       "titulo": "ELÉTRICA, FORRO E PAGINAÇÃO",
       "fase": "Cortes, fachadas e complementares",
+      "icone": "eletrica",
       "descricao": "Cotas e textos de tomadas, iluminação, forro e paginação",
       "itens": [
         {
@@ -766,6 +772,7 @@
       "id": "7",
       "titulo": "FOLHAS E CARIMBO",
       "fase": "Folhas e emissão",
+      "icone": "folhas",
       "descricao": "Monta as pranchas com vistas, tabelas, carimbo e QR code",
       "itens": [
         {
@@ -1088,6 +1095,7 @@
       "id": "8",
       "titulo": "CONFERÊNCIA E EMISSÃO",
       "fase": "Folhas e emissão",
+      "icone": "conferencia",
       "descricao": "Relatório final antes de emitir",
       "itens": [
         {
