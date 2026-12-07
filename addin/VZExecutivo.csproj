@@ -12,7 +12,7 @@
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <AssemblyName>VZExecutivo</AssemblyName>
     <RootNamespace>VZExecutivo</RootNamespace>
-    <Version>0.2.1</Version>
+    <Version>0.3.0</Version>
     <!-- Pasta do Revit 2025 neste computador; sem ela (ex.: GitHub Actions) usa os pacotes de referência do NuGet -->
     <RevitDir Condition="'$(RevitDir)' == '' And Exists('D:\Arquivos e Programas\Autodesk\Revit 2025\RevitAPI.dll')">D:\Arquivos e Programas\Autodesk\Revit 2025</RevitDir>
     <RevitDir Condition="'$(RevitDir)' == '' And Exists('C:\Program Files\Autodesk\Revit 2025\RevitAPI.dll')">C:\Program Files\Autodesk\Revit 2025</RevitDir>
