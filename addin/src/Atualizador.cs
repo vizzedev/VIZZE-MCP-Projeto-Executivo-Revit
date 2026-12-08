@@ -15,7 +15,9 @@ namespace VZExecutivo
     ///  • Suplemento (núcleo): conferido ao abrir o Revit; versão nova do release é baixada para
     ///    %LOCALAPPDATA%\VZExecutivo\versoes\&lt;versão&gt; e o lançador carrega na próxima abertura do Revit.
     /// Consultas sem novidade usam ETag (resposta 304 não conta no limite de 60 consultas/hora do GitHub).
-    /// No computador de desenvolvimento (config.json com pastaBase) nada é baixado: menu e scripts vêm da pasta-base.
+    /// Só o computador de desenvolvimento (suplemento compilado e copiado à mão, fora de versoes\, e config.json com pastaBase)
+    /// não baixa nada: menu e scripts vêm da pasta-base. Instalado pelo instalador (lançador + versoes\) sempre se atualiza,
+    /// mesmo com o config.json da skill no computador.
     /// </summary>
     public static class Atualizador
     {
@@ -37,7 +39,45 @@ namespace VZExecutivo
         static string ArquivoEstado => Path.Combine(PastaLocal, "estado.json");
         static string ArquivoLog => Path.Combine(PastaLocal, "atualizacao.log");
 
-        public static bool Desenvolvimento => Catalogo.PastaBase() != null;
+        /// <summary>O suplemento em uso foi instalado pelo instalador (roda de %LOCALAPPDATA%\VZExecutivo\versoes\&lt;versão&gt;, via lançador).</summary>
+        public static bool InstaladoPeloLancador
+        {
+            get
+            {
+                try
+                {
+                    var dll = Path.GetFullPath(Catalogo.PastaDll).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
+                    var vers = Path.GetFullPath(PastaVersoes).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
+                    return dll.StartsWith(vers, StringComparison.OrdinalIgnoreCase);
+                }
+                catch { return false; }
+            }
+        }
+
+        /// <summary>Computador de desenvolvimento: suplemento copiado à mão (COMPILAR_E_INSTALAR) e pasta-base configurada.
+        /// Antes bastava o config.json da skill para desligar toda atualização — e ele existe em todo computador com a skill.</summary>
+        public static bool Desenvolvimento => !InstaladoPeloLancador && Catalogo.PastaBase() != null;
+
+        public static Version VersaoAtual => Normalizar(typeof(Atualizador).Assembly.GetName().Version);
+
+        /// <summary>Versão mais nova já baixada e ainda não carregada (entra quando o Revit for reaberto), ou null.</summary>
+        public static Version VersaoPronta
+        {
+            get
+            {
+                try
+                {
+                    if (!Directory.Exists(PastaVersoes)) return null;
+                    var atual = VersaoAtual;
+                    return Directory.GetDirectories(PastaVersoes)
+                        .Select(d => Version.TryParse(Path.GetFileName(d), out var v) && File.Exists(Path.Combine(d, "VZExecutivo.dll")) ? v : null)
+                        .Where(v => v != null && Normalizar(v) > atual).OrderByDescending(v => v).FirstOrDefault();
+                }
+                catch { return null; }
+            }
+        }
+
+        static string AvisoPronta(Version v) => "Versão " + v.ToString(3) + " do suplemento já está baixada: feche e abra o Revit para usar (em uso: " + VersaoAtual.ToString(3) + ").";
 
         static readonly object trava = new object();
         static DateTime ultimaRotinas = DateTime.MinValue;
@@ -113,54 +153,78 @@ namespace VZExecutivo
             }
         }
 
-        /// <summary>Baixa a versão nova do suplemento (release mais recente) para a próxima abertura do Revit.</summary>
-        public static void AtualizarNucleo()
+        /// <summary>Baixa a versão nova do suplemento (release mais recente) para a próxima abertura do Revit.
+        /// Retorna uma linha para o usuário (ou null quando não há novidade e não foi pedido). forcar: ignora o ETag (botão Atualizar).</summary>
+        public static string AtualizarNucleo(bool forcar = false)
         {
-            if (Desenvolvimento) return;
+            if (!InstaladoPeloLancador)
+            {
+                Log("núcleo: não confere versão nova — suplemento em " + Catalogo.PastaDll + " não foi instalado pelo instalador (rode VZExecutivo-Instalador)");
+                return forcar ? "O suplemento deste computador foi copiado à mão e não se atualiza sozinho. Rode o instalador VZExecutivo-Instalador mais novo (Revit fechado)." : null;
+            }
+            lock (travaNucleo)
             try
             {
-                var atual = typeof(Atualizador).Assembly.GetName().Version;
+                var atual = VersaoAtual;
                 var est = Ler();
-                using var c = Cliente(20);
+                using var c = Cliente(forcar ? 60 : 30);
                 var req = new HttpRequestMessage(HttpMethod.Get, "https://api.github.com/repos/" + Repo + "/releases/latest");
-                if (!string.IsNullOrEmpty(est.etagRelease)) req.Headers.TryAddWithoutValidation("If-None-Match", est.etagRelease);
+                if (!forcar && !string.IsNullOrEmpty(est.etagRelease)) req.Headers.TryAddWithoutValidation("If-None-Match", est.etagRelease);
                 var resp = c.SendAsync(req).GetAwaiter().GetResult();
-                if (resp.StatusCode == System.Net.HttpStatusCode.NotModified) return;
-                if (!resp.IsSuccessStatusCode) { Log("núcleo: GitHub respondeu " + (int)resp.StatusCode); return; }
+                if (resp.StatusCode == System.Net.HttpStatusCode.NotModified) { var p = VersaoPronta; return p != null ? AvisoPronta(p) : null; }
+                if (!resp.IsSuccessStatusCode)
+                {
+                    Log("núcleo: GitHub respondeu " + (int)resp.StatusCode);
+                    return forcar ? "Não consegui consultar a versão nova no GitHub (resposta " + (int)resp.StatusCode + "). Tente de novo mais tarde." : null;
+                }
                 using var j = JsonDocument.Parse(resp.Content.ReadAsStringAsync().GetAwaiter().GetResult());
-                est.etagRelease = resp.Headers.ETag?.ToString();
+                var etag = resp.Headers.ETag?.ToString();
                 var tag = (j.RootElement.GetProperty("tag_name").GetString() ?? "").TrimStart('v', 'V');
-                if (!Version.TryParse(tag, out var nova) || nova <= Normalizar(atual)) { Gravar(est); return; }
+                if (!Version.TryParse(tag, out var nova) || Normalizar(nova) <= atual)
+                {
+                    est.etagRelease = etag; Gravar(est);
+                    return forcar ? "O suplemento já está na versão mais nova (" + atual.ToString(3) + ")." : null;
+                }
                 var destino = Path.Combine(PastaVersoes, nova.ToString());
-                if (File.Exists(Path.Combine(destino, "VZExecutivo.dll"))) { Gravar(est); return; }
+                if (File.Exists(Path.Combine(destino, "VZExecutivo.dll"))) { est.etagRelease = etag; Gravar(est); return AvisoPronta(nova); }
                 var asset = j.RootElement.GetProperty("assets").EnumerateArray()
                     .FirstOrDefault(a => (a.GetProperty("name").GetString() ?? "").StartsWith("VZExecutivo-nucleo") && a.GetProperty("name").GetString().EndsWith(".zip"));
-                if (asset.ValueKind == JsonValueKind.Undefined) { Log("núcleo " + nova + ": release sem VZExecutivo-nucleo*.zip"); return; }
+                if (asset.ValueKind == JsonValueKind.Undefined) { Log("núcleo " + nova + ": release sem VZExecutivo-nucleo*.zip"); return forcar ? "A versão " + nova + " ainda não tem o pacote do suplemento no GitHub." : null; }
                 var zip = c.GetByteArrayAsync(asset.GetProperty("browser_download_url").GetString()).GetAwaiter().GetResult();
                 var tmp = destino + ".baixando";
                 if (Directory.Exists(tmp)) Directory.Delete(tmp, true);
                 Directory.CreateDirectory(tmp);
                 using (var z = new ZipArchive(new MemoryStream(zip))) z.ExtractToDirectory(tmp, true);
-                if (!File.Exists(Path.Combine(tmp, "VZExecutivo.dll"))) { Log("núcleo " + nova + ": zip sem VZExecutivo.dll"); return; }
+                if (!File.Exists(Path.Combine(tmp, "VZExecutivo.dll"))) { Log("núcleo " + nova + ": zip sem VZExecutivo.dll"); return forcar ? "O pacote da versão " + nova + " veio incompleto." : null; }
+                if (Directory.Exists(destino)) Directory.Delete(destino, true);   // sobra de download interrompido
                 Directory.Move(tmp, destino);
-                est.versaoBaixada = nova.ToString(); Gravar(est);
+                // o ETag só é gravado depois do download: se o Revit fechar no meio, a próxima abertura tenta de novo
+                est.etagRelease = etag; est.versaoBaixada = nova.ToString(); Gravar(est);
                 Log("núcleo " + nova + " baixado (atual " + atual + "); entra na próxima abertura do Revit");
                 // mantém só a versão em uso e a nova
                 var emUso = Path.GetDirectoryName(typeof(Atualizador).Assembly.Location);
                 foreach (var d in Directory.GetDirectories(PastaVersoes))
                     if (!string.Equals(d, destino, StringComparison.OrdinalIgnoreCase) && !string.Equals(d, emUso, StringComparison.OrdinalIgnoreCase))
                         try { Directory.Delete(d, true); } catch { }
+                return AvisoPronta(nova);
             }
-            catch (Exception ex) { Log("núcleo: " + ex.Message); }
+            catch (Exception ex)
+            {
+                Log("núcleo: " + ex.Message);
+                return forcar ? "Não consegui baixar a versão nova do suplemento: " + ex.Message : null;
+            }
         }
+
+        static readonly object travaNucleo = new object();
 
         static Version Normalizar(Version v) => new Version(v.Major, v.Minor, Math.Max(0, v.Build));
 
         /// <summary>Ao abrir o Revit: confere núcleo e rotinas em segundo plano (não atrasa a abertura).</summary>
         public static void IniciarEmSegundoPlano()
         {
-            if (Desenvolvimento) return;
-            Task.Run(() => { AtualizarRotinas(15); AtualizarNucleo(); });
+            Log("início: suplemento " + VersaoAtual.ToString(3) + " em " + Catalogo.PastaDll + (InstaladoPeloLancador ? " (instalador)" : " (cópia manual)")
+                + (Desenvolvimento ? ", desenvolvimento: menu e scripts da pasta-base" : "") + ", repositório " + Repo);
+            Task.Run(() => { AtualizarNucleo(); if (!Desenvolvimento) AtualizarRotinas(15); });   // núcleo primeiro: é o que o usuário espera ver mudar
         }
     }
 }
