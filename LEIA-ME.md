@@ -2,8 +2,14 @@
 
 Suplemento do Revit 2025 com o menu **Rotinas do executivo** (aba *VZ Executivo*): o usuário marca o que quer fazer,
 preenche os dados do projeto e clica em **Simular** ou **Aplicar**.
+As rotinas ficam organizadas por **disciplina** (Layout, Implantação, Plantas de pavimento, Cobertura, Cortes, Fachadas,
+Pontos elétricos e iluminação, Forro, Bancadas, Esquadrias, Paginação de piso, Folhas e Conferência). O menu lateral pode
+ser retraído para só os ícones, e os **Dados do projeto** ficam recolhidos num item da lateral (com o número de dados que
+faltam), abrindo sozinhos quando Simular/Aplicar precisa deles.
 A janela não trava o Revit: pode ficar aberta ao lado do modelo ou ser recolhida (botão ⤡ ou minimizar) num ícone
-flutuante preto sobre o Revit, que dá para arrastar; um clique no ícone abre a janela de novo.
+flutuante sobre o Revit, que dá para arrastar; um clique no ícone abre a janela de novo. No ícone mora o **Esquadro**,
+o personagem em pixel art do VZ Executivo: ele muda de cara quando falta dado, enquanto as rotinas rodam, ao concluir
+ou quando dá erro, e fala uma frase curta só nesses momentos.
 
 ## Para os usuários
 1. Baixe o instalador mais recente em **Releases** (`VZExecutivo-Instalador-<versão>.exe`).

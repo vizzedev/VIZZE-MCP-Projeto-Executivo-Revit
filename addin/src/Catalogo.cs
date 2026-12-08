@@ -116,7 +116,8 @@ namespace VZExecutivo
         public List<Item> ItensPorIds(string ids)
         {
             var set = new HashSet<string>((ids ?? "").Split(new[] { ';', ',', ' ' }, StringSplitOptions.RemoveEmptyEntries));
-            return Todos().Where(i => set.Contains(i.id) || set.Contains(i.id.Split('.')[0])).Where(i => !i.emBreve).ToList();
+            var porMenu = new HashSet<Item>(menus.Where(m => set.Contains(m.id)).SelectMany(m => m.itens));   // aceita também o id da disciplina (ex.: "cortes")
+            return Todos().Where(i => set.Contains(i.id) || set.Contains(i.id.Split('.')[0]) || porMenu.Contains(i)).Where(i => !i.emBreve).ToList();
         }
 
         public Campo CampoPorChave(string chave) => campos.FirstOrDefault(c => c.chave == chave);
