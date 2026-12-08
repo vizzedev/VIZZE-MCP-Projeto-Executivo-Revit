@@ -418,7 +418,7 @@ namespace VZExecutivo
             busca.TextChanged += (s, e) => { dica.Visibility = busca.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed; Filtrar(); };
             var caixaBusca = new Grid(); caixaBusca.Children.Add(busca); caixaBusca.Children.Add(lupa); caixaBusca.Children.Add(dica);
             barra.Children.Add(caixaBusca);
-            DockPanel.SetDock(barra, Dock.Top); dp.Children.Add(barra);
+            DockPanel.SetDock(barra, Dock.Top); dp.Children.Add(barra); barraBusca = barra;
 
             // relatório recolhível
             var rel = new StackPanel();
@@ -432,7 +432,7 @@ namespace VZExecutivo
             seta.RenderTransformOrigin = new Point(0.5, 0.5); seta.RenderTransform = new RotateTransform(-90);
             abrir.Children.Add(seta);
             abrir.Children.Add(new TextBlock { Text = "Relatório", FontWeight = FontWeights.SemiBold, Margin = new Thickness(8, 0, 0, 0) });
-            bAbrir.Content = abrir; bAbrir.Click += (s, e) => MostrarLog(caixaLog.Visibility != Visibility.Visible);
+            bAbrir.Content = abrir; bAbrir.Click += (s, e) => { if (resultado != null && !ResultadoVisivel) MostrarResultado(true); else MostrarLog(caixaLog.Visibility != Visibility.Visible); };
             cabRel.Children.Add(bAbrir);
             rel.Children.Add(cabRel);
             log = new TextBox { IsReadOnly = true, Style = (Style)Recursos()["TxLog"], FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 11.5, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, TextWrapping = TextWrapping.NoWrap };
@@ -444,7 +444,7 @@ namespace VZExecutivo
             semResultado = new TextBlock { Text = "Nenhuma rotina encontrada.", Foreground = Texto2, Margin = new Thickness(6, 12, 0, 0), Visibility = Visibility.Collapsed };
             var lista = new StackPanel(); lista.Children.Add(painelMenu); lista.Children.Add(semResultado);
             scMenu = new ScrollViewer { Content = lista, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-            dp.Children.Add(scMenu);
+            dp.Children.Add(MontarCentro(scMenu));
             return Cartao(dp, new Thickness(24, 22, 14, 14));
         }
 
@@ -640,6 +640,7 @@ namespace VZExecutivo
             g.nav.MouseLeftButtonUp += (s, e) =>
             {
                 if (busca.Text.Length > 0) busca.Text = "";
+                MostrarResultado(false);
                 Ativar(g);
                 int n = g.linhas.Count(l => l.cb.IsEnabled);
                 Comentar(n == 0 ? Frase(g.menu.titulo) + " ainda não tem rotinas. Estão chegando!"
@@ -1042,7 +1043,8 @@ namespace VZExecutivo
         void Escrever(string s)
         {
             if (s != null && (s.StartsWith("Concluído:") || s.StartsWith("✗"))) resumoExecucao = s;
-            if (caixaLog.Visibility != Visibility.Visible) MostrarLog(true);
+            Anotar(s);
+            if (!anotando && caixaLog.Visibility != Visibility.Visible) MostrarLog(true);
             log.AppendText(s + Environment.NewLine); log.ScrollToEnd();
             Dispatcher.Invoke(DispatcherPriority.Background, new Action(() => { }));   // deixa a janela redesenhar durante a execução
         }
@@ -1069,7 +1071,8 @@ namespace VZExecutivo
             }
             if (!simular && !Dialogo("Aplicar " + esc.Count + " rotina(s) em " + uidoc.Document.Title + "?", esc.Select(i => i.id + "   " + i.titulo),
                     "Tudo fica numa única ação \"Skill: rotinas do menu\" (Ctrl+Z desfaz). O projeto não é salvo.", "Aplicar", "Cancelar")) return;
-            log.Clear(); MostrarLog(true);
+            log.Clear(); MostrarLog(false);
+            IniciarRelatorio(simular);
             rodando = true;
             Escrever(simular ? "Simulando… (aguardando o Revit ficar livre)" : "Aplicando… (aguardando o Revit ficar livre)");
             var doc = uidoc.Document;
@@ -1083,10 +1086,10 @@ namespace VZExecutivo
                     Executor.Executar(doc, cat, esc, valores, simular, Escrever);
                 }
                 catch (Exception ex) { Escrever("✗ " + ex.Message); }
-                finally { Mouse.OverrideCursor = null; rodando = false; Reagir(esc.Count, simular); }
+                finally { Mouse.OverrideCursor = null; rodando = false; TerminarRelatorio(); Reagir(esc.Count, simular); }
             };
             var r = evento.Raise();
-            if (r != Autodesk.Revit.UI.ExternalEventRequest.Accepted) { rodando = false; pedido.Acao = null; Escrever("✗ O Revit não aceitou o pedido (" + r + "). Saia do comando em andamento no Revit e tente de novo."); }
+            if (r != Autodesk.Revit.UI.ExternalEventRequest.Accepted) { rodando = false; pedido.Acao = null; Escrever("✗ O Revit não aceitou o pedido (" + r + "). Saia do comando em andamento no Revit e tente de novo."); TerminarRelatorio(); }
             else
             {
                 resumoExecucao = null;
@@ -1103,7 +1106,9 @@ namespace VZExecutivo
             var m = Regex.Match(resumoExecucao ?? "", @"Concluído: (\d+) .*?, (\d+) com erro");
             int erros = m.Success ? int.Parse(m.Groups[2].Value) : (resumoExecucao ?? "").StartsWith("✗") ? 1 : 0;
             Humor(erros > 0 ? "erro" : "concluido", true);
-            if (erros > 0) Comentar(erros == 1 ? "Ih! Uma rotina deu erro. Olha o relatório." : "Ih! " + erros + " rotinas deram erro. Olha o relatório.");
+            var qual = RotinaComErro();
+            if (erros > 0) Comentar(qual == null ? (erros == 1 ? "Ih! Deu um erro. Olha o relatório." : "Ih! Deram " + erros + " erros. Olha o relatório.")
+                : erros == 1 ? "Ih! " + qual + " deu erro. Deixei aberto no relatório." : "Ih! " + erros + " erros. Começa pela " + qual + ", está aberta no relatório.");
             else if (simular) Comentar("Simulação pronta! Nada mudou no modelo. Veja o relatório.");
             else Comentar("Feito! " + (n == 1 ? "1 rotina" : n + " rotinas") + " no modelo. Ctrl+Z desfaz tudo.");
         }

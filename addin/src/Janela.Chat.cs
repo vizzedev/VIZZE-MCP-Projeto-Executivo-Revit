@@ -151,7 +151,7 @@ namespace VZExecutivo
         static string Contar(int n, string um, string varios) => n == 1 ? "1 " + um : n + " " + varios;
 
         string Ajuda() => "Eu sei: marcar ou desmarcar (\"marcar cortes\", \"marcar 1.3 e 1.5\", \"limpar\"), abrir uma disciplina (\"abrir fachadas\"), "
-            + "preencher dado (\"rua = Rua das Flores\"), \"o que falta?\", \"simular\", \"aplicar\", \"buscar recuo\", \"o que faz a 1.5?\", \"retrair menu\" e \"recolher\".";
+            + "preencher dado (\"rua = Rua das Flores\"), \"o que falta?\", \"simular\", \"aplicar\", \"buscar recuo\", \"o que faz a 1.5?\", \"o que deu errado?\", \"retrair menu\" e \"recolher\".";
 
         /// <summary>Entende a frase e faz o que foi pedido. Devolve a resposta, ou null se não entendeu.</summary>
         string Entender(string frase)
@@ -230,7 +230,17 @@ namespace VZExecutivo
             if (Tem(m, "fechar dados", "esconder dados")) { MostrarDados(false); return "Recolhi os dados do projeto."; }
             if (Tem(m, "dados")) { MostrarDados(true); return "Abri os dados do projeto." + (faltamDados > 0 ? " " + (faltamDados == 1 ? "Falta 1." : "Faltam " + faltamDados + ".") : ""); }
             if (Tem(m, "recolh", "minimiz", "esconde")) { Dispatcher.BeginInvoke(new Action(Recolher)); return "Vou para o cantinho. Clique em mim para voltar."; }
-            if (Tem(m, "relatorio", "log")) { MostrarLog(true); return "Abri o relatório."; }
+            if (Tem(m, "deu errado", "falhou", "qual erro", "que erro", "por que erro", "deu erro"))
+            {
+                if (resultado == null) return "Ainda não rodei nada nesta janela.";
+                var comErro = resultado.itens.Where(i => i.St == "er").ToList();
+                MostrarResultado(true);
+                if (comErro.Count == 0 && resultado.falhaGeral == null) return "Nada deu errado na última vez. Tudo no esquadro!";
+                if (resultado.falhaGeral != null) return "Deu erro antes das rotinas: " + resultado.falhaGeral;
+                var p0 = comErro[0].passos.First(x => x.st == "er");
+                return comErro[0].id + " " + comErro[0].titulo + ": " + p0.msg + (p0.fazer != null ? " " + p0.fazer : "") + (comErro.Count > 1 ? " (e mais " + (comErro.Count - 1) + " com erro no relatório)" : "");
+            }
+            if (Tem(m, "relatorio", "log")) { if (resultado != null) { MostrarResultado(true); return "Abri o relatório da última execução."; } MostrarLog(true); return "Abri o relatório."; }
             if (disc != null && (Tem(m, "abr", "mostr", "ver", "ir", "vai") || Normalizar(disc.menu.titulo).StartsWith(m) || m.Split(' ').Length <= 3))
             {
                 Ativar(disc);

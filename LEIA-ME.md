@@ -11,7 +11,10 @@ flutuante sobre o Revit, que dá para arrastar; um clique no ícone abre a janel
 pixel art do VZ Executivo, fica no rodapé da janela (com um balão de comentários e o resumo da seleção) e no ícone
 flutuante quando ela está recolhida. Ele está sempre se mexendo (respira, pisca, olha para os lados, dá pulinhos),
 muda de jeito quando falta dado, enquanto as rotinas rodam, ao concluir e quando dá erro, e comenta a disciplina
-escolhida e cada um desses momentos. Clicar nele mostra uma dica.
+escolhida e cada um desses momentos. Clicar nele mostra uma dica. No rodapé há também um chat com o **Esquadrinho**
+(sem IA, funciona offline): "marcar cortes", "rua = Rua das Flores", "o que falta?", "simular", "o que deu errado?", "ajuda".
+Depois de Simular/Aplicar, o **relatório** aparece no centro: resultado em destaque, passos feitos/com erro/pulados,
+um cartão por rotina (as com erro já abertas, com a mensagem e "O que fazer") e o texto completo para copiar.
 
 ## Para os usuários
 1. Baixe o instalador mais recente em **Releases** (`VZExecutivo-Instalador-<versão>.exe`).
