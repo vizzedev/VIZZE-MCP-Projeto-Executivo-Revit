@@ -25,6 +25,13 @@ namespace VZExecutivo
     public class Janela : Window
     {
         readonly Autodesk.Revit.UI.UIDocument uidoc;
+        readonly Autodesk.Revit.UI.ExternalEvent evento;
+        readonly Pedido pedido;
+        readonly IntPtr donoRevit;
+        Bolha bolha;
+        bool rodando;
+        /// <summary>A janela aberta (é não-modal: o botão da faixa traz de volta a mesma em vez de abrir outra).</summary>
+        public static Janela Aberta { get; private set; }
         Catalogo cat;
         string origemMenu;
         readonly Dictionary<string, CheckBox> caixasItens = new Dictionary<string, CheckBox>();
@@ -84,6 +91,7 @@ namespace VZExecutivo
             ["busca"] = "M4 10.5a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0z M15.5 15.5L20 20",
             ["recarregar"] = "M19.5 12a7.5 7.5 0 1 1 -2.2 -5.3 M19.5 4.5v4h-4",
             ["seta"] = "M6 9l6 6 6-6",
+            ["recolher"] = "M4 14h6v6 M10 14l-6.5 6.5 M20 10h-6V4 M14 10l6.5-6.5",
             ["padrao"] = "M4.5 4.5h15v15h-15z",
         };
         static readonly string[] IconesPorOrdem = { "planta", "implantacao", "executivo", "cobertura", "corte", "eletrica", "folhas", "conferencia" };
@@ -259,9 +267,14 @@ namespace VZExecutivo
             Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 30, ShadowDepth = 6, Opacity = 0.08 }, Child = filho
         };
 
-        public Janela(Autodesk.Revit.UI.UIDocument uidoc, Catalogo cat, string origemMenu)
+        /// <summary>Janela não-modal: o Revit continua livre com ela aberta ou recolhida. As rotinas rodam por um ExternalEvent
+        /// (o único jeito de alterar o modelo fora de um comando); a janela só monta o pedido e mostra o relatório.</summary>
+        public Janela(Autodesk.Revit.UI.UIDocument uidoc, Catalogo cat, string origemMenu, Autodesk.Revit.UI.ExternalEvent evento, Pedido pedido, IntPtr donoRevit)
         {
             this.uidoc = uidoc; this.cat = cat; this.origemMenu = origemMenu;
+            this.evento = evento; this.pedido = pedido; this.donoRevit = donoRevit;
+            Aberta = this;
+            ShowInTaskbar = false;
             Title = "VZ Executivo · Rotinas do executivo";
             // cabe sempre na área útil da tela (telas de 768 px de altura, barra de tarefas)
             var area = SystemParameters.WorkArea;
@@ -271,6 +284,9 @@ namespace VZExecutivo
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             FontSize = 13;
             AplicarVidro(this, 40);
+            // o botão minimizar do Windows também recolhe para o ícone flutuante
+            StateChanged += (s, e) => { if (WindowState == WindowState.Minimized) Dispatcher.BeginInvoke(new Action(() => { WindowState = WindowState.Normal; Recolher(); })); };
+            Closed += (s, e) => { if (Aberta == this) Aberta = null; bolha?.Close(); try { evento?.Dispose(); } catch { } };
             Montar();
             PreviewKeyDown += (s, e) => { if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control) { busca.Focus(); busca.SelectAll(); e.Handled = true; } };
         }
@@ -320,8 +336,12 @@ namespace VZExecutivo
             var marca = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 4, 0, 0) };
             marca.Children.Add(Marca(22));
             marca.Children.Add(new TextBlock { Text = "VZ Executivo", FontSize = 18, FontWeight = FontWeights.Bold, Foreground = Texto, Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
+            var bRecolher = new Button { Style = (Style)Recursos()["Lk"], Content = Icone("recolher", 16, Texto2), Padding = new Thickness(0), ToolTip = "Recolher para um ícone flutuante (clique no ícone para abrir de novo)", HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+            bRecolher.Click += (s, e) => Recolher();
+            var linhaMarca = new DockPanel();
+            DockPanel.SetDock(bRecolher, Dock.Right); linhaMarca.Children.Add(bRecolher); linhaMarca.Children.Add(marca);
             var topo = new StackPanel();
-            topo.Children.Add(marca);
+            topo.Children.Add(linhaMarca);
             topo.Children.Add(new TextBlock { Text = uidoc.Document.Title, Foreground = Texto2, FontSize = 12, Margin = new Thickness(8, 6, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = uidoc.Document.PathName });
             topo.Children.Add(Divisoria(new Thickness(0, 18, 0, 8)));
             DockPanel.SetDock(topo, Dock.Top); dp.Children.Add(topo);
@@ -759,6 +779,27 @@ namespace VZExecutivo
                 + (obrig.Count == 0 ? "" : faltam == 0 ? "   ·   dados completos" : faltam == 1 ? "   ·   falta 1 dado" : "   ·   faltam " + faltam + " dados")
                 + "   ·   roda na ordem do menu   ·   um Ctrl+Z desfaz tudo";
             contador.Foreground = faltam > 0 ? Texto : Texto2;
+            bolha?.Contar(esc.Count);
+        }
+
+        /// <summary>A janela é deste projeto e ele continua aberto?</summary>
+        public bool DocumentoValido(Autodesk.Revit.DB.Document doc) => uidoc.Document.IsValidObject && uidoc.Document.Equals(doc);
+
+        /// <summary>Esconde a janela e mostra o ícone flutuante sobre o Revit.</summary>
+        public void Recolher()
+        {
+            if (bolha == null) { bolha = new Bolha(this, donoRevit); bolha.Contar(Escolhidos().Count); bolha.Ocupada(rodando); }
+            bolha.Mostrar(this);
+            Hide();
+        }
+
+        /// <summary>Volta a janela (clique no ícone flutuante ou no botão da faixa).</summary>
+        public void Expandir()
+        {
+            bolha?.Hide();
+            if (!IsVisible) Show();
+            if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+            Activate();
         }
 
         void MostrarLog(bool abrir)
@@ -784,6 +825,8 @@ namespace VZExecutivo
 
         void Rodar(bool simular)
         {
+            if (rodando) { Escrever("Aguarde: as rotinas anteriores ainda estão na fila do Revit."); return; }
+            if (!uidoc.Document.IsValidObject) { Dialogo("O projeto desta janela foi fechado.", new string[0], "Feche a janela e abra as rotinas de novo no projeto desejado.", "OK", null); return; }
             var esc = Escolhidos();
             if (esc.Count == 0) { Dialogo("Marque pelo menos uma rotina.", new string[0], null, "OK", null); return; }
             var valores = Valores();
@@ -799,15 +842,25 @@ namespace VZExecutivo
             }
             if (!simular && !Dialogo("Aplicar " + esc.Count + " rotina(s) em " + uidoc.Document.Title + "?", esc.Select(i => i.id + "   " + i.titulo),
                     "Tudo fica numa única ação \"Skill: rotinas do menu\" (Ctrl+Z desfaz). O projeto não é salvo.", "Aplicar", "Cancelar")) return;
-            log.Clear();
-            Mouse.OverrideCursor = Cursors.Wait;
-            try
+            log.Clear(); MostrarLog(true);
+            rodando = true;
+            Escrever(simular ? "Simulando… (aguardando o Revit ficar livre)" : "Aplicando… (aguardando o Revit ficar livre)");
+            var doc = uidoc.Document;
+            pedido.Acao = app =>
             {
-                if (!simular) Escrever(Dados.Gravar(uidoc.Document, cat, valores));
-                Executor.Executar(uidoc.Document, cat, esc, valores, simular, Escrever);
-            }
-            catch (Exception ex) { Escrever("✗ " + ex.Message); }
-            finally { Mouse.OverrideCursor = null; }
+                Mouse.OverrideCursor = Cursors.Wait;
+                try
+                {
+                    if (!doc.IsValidObject) { Escrever("✗ O projeto desta janela foi fechado. Feche a janela e abra as rotinas de novo."); return; }
+                    if (!simular) Escrever(Dados.Gravar(doc, cat, valores));
+                    Executor.Executar(doc, cat, esc, valores, simular, Escrever);
+                }
+                catch (Exception ex) { Escrever("✗ " + ex.Message); }
+                finally { Mouse.OverrideCursor = null; rodando = false; bolha?.Ocupada(false); }
+            };
+            var r = evento.Raise();
+            if (r != Autodesk.Revit.UI.ExternalEventRequest.Accepted) { rodando = false; pedido.Acao = null; Escrever("✗ O Revit não aceitou o pedido (" + r + "). Saia do comando em andamento no Revit e tente de novo."); }
+            else bolha?.Ocupada(true);
         }
 
         // caixa de diálogo do suplemento, no mesmo vidro: lista com rolagem e botões sempre visíveis (a MessageBox do Windows
@@ -845,6 +898,94 @@ namespace VZExecutivo
             d.Content = new Border { Background = Tinta(), Child = g };
             d.ShowDialog();
             return resp;
+        }
+    }
+
+    /// <summary>Pedido para o Revit: roda a ação da janela quando o Revit estiver livre (contexto válido da API).</summary>
+    public class Pedido : Autodesk.Revit.UI.IExternalEventHandler
+    {
+        public Action<Autodesk.Revit.UI.UIApplication> Acao;
+        public void Execute(Autodesk.Revit.UI.UIApplication app) { var a = Acao; Acao = null; a?.Invoke(app); }
+        public string GetName() => "VZ Executivo: rotinas do menu";
+    }
+
+    /// <summary>Ícone flutuante da janela recolhida: círculo preto com a marca, arrastável, com o número de rotinas marcadas.
+    /// Fica sobre o Revit (dono = janela principal do Revit) e lembra a posição; um clique expande a janela.</summary>
+    public class Bolha : Window
+    {
+        static double? posX, posY;   // última posição (vale enquanto o Revit estiver aberto)
+        readonly Janela janela;
+        readonly Border badge, circulo;
+        readonly TextBlock badgeTexto;
+        readonly ScaleTransform escala = new ScaleTransform(1, 1);
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+        struct RECT { public int Left, Top, Right, Bottom; }
+
+        public Bolha(Janela janela, IntPtr dono)
+        {
+            this.janela = janela;
+            WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; ResizeMode = ResizeMode.NoResize;
+            ShowInTaskbar = false; ShowActivated = false; Width = 76; Height = 76; Title = "VZ Executivo";
+            ToolTip = "Rotinas do executivo: clique para abrir, arraste para mudar de lugar";
+            if (dono != IntPtr.Zero) new System.Windows.Interop.WindowInteropHelper(this) { Owner = dono };
+
+            var estrela = new System.Windows.Shapes.Path { Data = Geometry.Parse("M12 2C12.8 8 16 11.2 22 12C16 12.8 12.8 16 12 22C11.2 16 8 12.8 2 12C8 11.2 11.2 8 12 2z"), Fill = Brushes.White };
+            var cv = new Canvas { Width = 24, Height = 24 }; cv.Children.Add(estrela);
+            circulo = new Border
+            {
+                Width = 56, Height = 56, CornerRadius = new CornerRadius(28), Background = new SolidColorBrush(Color.FromRgb(0x16, 0x17, 0x1A)),
+                BorderBrush = Brushes.White, BorderThickness = new Thickness(2), Cursor = Cursors.Hand,
+                Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Black, BlurRadius = 18, ShadowDepth = 4, Opacity = 0.30 },
+                Child = new Viewbox { Width = 24, Height = 24, Child = cv }, RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = escala
+            };
+            badgeTexto = new TextBlock { FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(0x16, 0x17, 0x1A)), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            badge = new Border { MinWidth = 22, Height = 22, CornerRadius = new CornerRadius(11), Background = Brushes.White, BorderBrush = new SolidColorBrush(Color.FromRgb(0x16, 0x17, 0x1A)), BorderThickness = new Thickness(1.5), Padding = new Thickness(5, 0, 5, 0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 4, 4, 0), Child = badgeTexto, Visibility = Visibility.Collapsed, IsHitTestVisible = false };
+            var g = new Grid(); g.Children.Add(circulo); g.Children.Add(badge);
+            Content = g;
+
+            circulo.MouseEnter += (s, e) => { escala.ScaleX = escala.ScaleY = 1.06; };
+            circulo.MouseLeave += (s, e) => { escala.ScaleX = escala.ScaleY = 1; };
+            circulo.MouseLeftButtonDown += (s, e) =>
+            {
+                double x = Left, y = Top;
+                try { DragMove(); } catch { }
+                posX = Left; posY = Top;
+                if (Math.Abs(Left - x) < 4 && Math.Abs(Top - y) < 4) janela.Expandir();   // não arrastou: foi um clique
+            };
+        }
+
+        /// <summary>Na primeira vez, no canto superior direito da área de desenho do Revit; depois, onde o usuário deixou.</summary>
+        public void Mostrar(Window origem)
+        {
+            if (posX == null)
+            {
+                var area = SystemParameters.WorkArea;
+                double x = area.Right - Width - 40, y = area.Top + 150;
+                var dono = new System.Windows.Interop.WindowInteropHelper(this).Owner;
+                if (dono != IntPtr.Zero && GetWindowRect(dono, out var r))
+                {
+                    var src = PresentationSource.FromVisual(origem);
+                    double k = src?.CompositionTarget?.TransformFromDevice.M11 ?? 1.0;   // pixels → unidades do WPF (escala do Windows)
+                    x = r.Right * k - Width - 40; y = r.Top * k + 150;
+                }
+                posX = x; posY = y;
+            }
+            Left = posX.Value; Top = posY.Value;
+            Show();
+        }
+
+        public void Contar(int n)
+        {
+            badgeTexto.Text = n.ToString();
+            badge.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        /// <summary>Enquanto as rotinas rodam, o círculo fica cinza.</summary>
+        public void Ocupada(bool sim)
+        {
+            circulo.Background = new SolidColorBrush(sim ? Color.FromRgb(0x6B, 0x6F, 0x78) : Color.FromRgb(0x16, 0x17, 0x1A));
+            ToolTip = sim ? "Rotinas do executivo: rodando… clique para ver o relatório" : "Rotinas do executivo: clique para abrir, arraste para mudar de lugar";
         }
     }
 }

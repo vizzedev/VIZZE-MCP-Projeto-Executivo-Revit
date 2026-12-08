@@ -6,7 +6,7 @@ using Autodesk.Revit.UI;
 
 namespace VZExecutivo
 {
-    /// <summary>Botão "Rotinas do executivo": abre a janela (modal, dentro do contexto do comando, para poder alterar o modelo).</summary>
+    /// <summary>Botão "Rotinas do executivo": abre a janela não-modal (ou traz de volta a que já está aberta/recolhida).</summary>
     [Transaction(TransactionMode.Manual)]
     public class Comando : IExternalCommand
     {
@@ -18,14 +18,23 @@ namespace VZExecutivo
                 TaskDialog.Show(App.Aba, "Abra um projeto (.rvt) antes de usar as rotinas.");
                 return Result.Cancelled;
             }
+            // a janela é não-modal: se já está aberta (ou recolhida no ícone), só traz de volta
+            if (Janela.Aberta != null)
+            {
+                if (Janela.Aberta.DocumentoValido(uidoc.Document)) { Janela.Aberta.Expandir(); return Result.Succeeded; }
+                Janela.Aberta.Close();   // outro projeto: abre de novo para o projeto ativo
+            }
             try
             {
                 var aviso = Atualizador.AtualizarRotinas(6);   // rotinas novas valem na hora (sem internet: usa a cópia local)
                 var catalogo = Catalogo.Carregar(out var origem);
-                var janela = new Janela(uidoc, catalogo, origem);
+                var pedido = new Pedido();
+                var evento = ExternalEvent.Create(pedido);     // as rotinas rodam por aqui (a janela não segura o Revit)
+                var dono = data.Application.MainWindowHandle;
+                var janela = new Janela(uidoc, catalogo, origem, evento, pedido, dono);
                 if (aviso != null) janela.Loaded += (s, e) => janela.Avisar(aviso);
-                new WindowInteropHelper(janela) { Owner = data.Application.MainWindowHandle };
-                janela.ShowDialog();
+                new WindowInteropHelper(janela) { Owner = dono };
+                janela.Show();
                 return Result.Succeeded;
             }
             catch (Exception ex)
