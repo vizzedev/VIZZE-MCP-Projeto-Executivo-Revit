@@ -470,7 +470,7 @@ namespace VZExecutivo
         /// <summary>Rodapé: o Esquadro com o balão de comentários (a fala em cima, o resumo da seleção embaixo).</summary>
         FrameworkElement MontarEsquadro()
         {
-            esquadro = new EsquadroVivo(44) { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 2), Cursor = Cursors.Hand, ToolTip = "Esquadro, seu ajudante nas rotinas" };
+            esquadro = new EsquadroVivo(44) { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(20, 0, 0, 2), Cursor = Cursors.Hand, ToolTip = "Esquadro, seu ajudante nas rotinas" };
             esquadro.MouseLeftButtonUp += (s, e) => { esquadro.Pular(); Comentar(Dica()); };
             fala = new TextBlock { Foreground = Texto, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 58 };
             contador = new TextBlock { Foreground = Texto2, FontSize = 12, Margin = new Thickness(0, 2, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
