@@ -23,7 +23,7 @@ namespace VZExecutivo
     /// Esquerda: etapas com ícones de traço fino, a ativa em pílula preta e as seções dela em árvore com linha-guia.
     /// Centro: rotinas da etapa (título + subtítulo cinza), busca e relatório recolhível. Direita: dados do projeto em seções
     /// com contadores. No Windows 11 o fundo é o acrílico claro do sistema; no Windows 10, um degradê cinza sólido.</summary>
-    public class Janela : Window
+    public partial class Janela : Window
     {
         readonly Autodesk.Revit.UI.UIDocument uidoc;
         readonly Autodesk.Revit.UI.ExternalEvent evento;
@@ -472,9 +472,9 @@ namespace VZExecutivo
         {
             esquadro = new EsquadroVivo(44) { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 2), Cursor = Cursors.Hand, ToolTip = "Esquadro, seu ajudante nas rotinas" };
             esquadro.MouseLeftButtonUp += (s, e) => { esquadro.Pular(); Comentar(Dica()); };
-            fala = new TextBlock { Foreground = Texto, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
+            fala = new TextBlock { Foreground = Texto, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 58 };
             contador = new TextBlock { Foreground = Texto2, FontSize = 12, Margin = new Thickness(0, 2, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
-            var textos = new StackPanel(); textos.Children.Add(fala); textos.Children.Add(contador);
+            var textos = new StackPanel(); textos.Children.Add(fala); textos.Children.Add(contador); textos.Children.Add(MontarChat());
             var balao = new Border { Background = Branco, BorderBrush = Texto, BorderThickness = new Thickness(1.5), CornerRadius = new CornerRadius(14), Padding = new Thickness(14, 7, 14, 8), Child = textos, VerticalAlignment = VerticalAlignment.Center };
             // biquinho do balão apontando para o Esquadro
             var bico = new Path { Data = Geometry.Parse("M9 0 L0 7 L9 14"), Fill = Branco, Stroke = Texto, StrokeThickness = 1.5, StrokeLineJoin = PenLineJoin.Round, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, -1.5, 0) };
@@ -517,14 +517,14 @@ namespace VZExecutivo
         }
 
         /// <summary>Comentário do Esquadro: no balão do rodapé com a janela aberta, ou no balão do ícone flutuante com ela recolhida.</summary>
-        void Comentar(string texto)
+        void Comentar(string texto, int segundos = 7)
         {
             if (string.IsNullOrWhiteSpace(texto)) return;
             if (IsVisible && fala != null)
             {
                 fala.Text = texto;
                 esquadro.Pular();
-                falaTempo.Stop(); falaTempo.Start();
+                falaTempo.Stop(); falaTempo.Interval = TimeSpan.FromSeconds(segundos); falaTempo.Start();
             }
             else bolha?.Falar(texto);
         }
