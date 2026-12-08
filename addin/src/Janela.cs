@@ -1195,7 +1195,7 @@ namespace VZExecutivo
                 BorderBrush = new SolidColorBrush(Color.FromRgb(0x16, 0x17, 0x1A)), BorderThickness = new Thickness(2), Cursor = Cursors.Hand,
                 Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Black, BlurRadius = 18, ShadowDepth = 4, Opacity = 0.30 },
                 // o Esquadro fica dentro do círculo, com respiro, e nunca passa da borda quando pula ou balança
-                Child = new Grid { Width = 62, Height = 62, ClipToBounds = true, Clip = new EllipseGeometry(new Point(31, 31), 29, 29), Children = { figura } }, RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = escala
+                Child = new Grid { Width = 62, Height = 62, ClipToBounds = true, Clip = new EllipseGeometry(new Point(31, 31), 31, 31), Children = { figura } }, RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = escala
             };
             badgeTexto = new TextBlock { FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             badge = new Border { MinWidth = 22, Height = 22, CornerRadius = new CornerRadius(11), Background = new SolidColorBrush(Color.FromRgb(0x16, 0x17, 0x1A)), BorderBrush = Brushes.White, BorderThickness = new Thickness(1.5), Padding = new Thickness(5, 0, 5, 0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 3, 3, 0), Child = badgeTexto, Visibility = Visibility.Collapsed, IsHitTestVisible = false };
