@@ -12,6 +12,7 @@ using System.Windows.Interop;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Shell;
 using System.Windows.Threading;
@@ -49,6 +50,19 @@ namespace VZExecutivo
         CheckBox soNecessarios;
         Grupo ativo;
         bool sincronizando;
+        // menu lateral retrátil (só ícones) e gaveta "Dados do projeto"
+        static bool mini;   // lembra enquanto o Revit estiver aberto
+        ColumnDefinition colNav, colEsp2, colDados;
+        Border cartaoDados, navDados, badgeDados;
+        TextBlock navDadosTexto, badgeDadosTexto;
+        Path iconeDados, iconeRetrair;
+        bool dadosAbertos;
+        readonly List<FrameworkElement> soComMenuAberto = new List<FrameworkElement>();
+        Button bRecolherJanela;
+        Border navCartao;
+        // personagem do ícone flutuante
+        string resumoExecucao;
+        int faltamDados, marcadas;
 
         /// <summary>Uma etapa (menu do menu.json): item da navegação, bloco de rotinas no centro, caixa "Todas" e contagens.</summary>
         class Grupo
@@ -92,6 +106,15 @@ namespace VZExecutivo
             ["recarregar"] = "M19.5 12a7.5 7.5 0 1 1 -2.2 -5.3 M19.5 4.5v4h-4",
             ["seta"] = "M6 9l6 6 6-6",
             ["recolher"] = "M4 14h6v6 M10 14l-6.5 6.5 M20 10h-6V4 M14 10l6.5-6.5",
+            ["fachada"] = "M3 20.5h18 M5 20.5V8h14v12.5 M8 11h3v3H8z M13 11h3v3h-3z M10 20.5v-4h4v4",
+            ["forro"] = "M3 5.5h18 M6 5.5v13 M18 5.5v13 M6 10h12 M6 14.5h12 M12 5.5v13",
+            ["bancada"] = "M3 10h18v3H3z M5 13v7.5 M19 13v7.5 M8 6.5h3",
+            ["esquadria"] = "M5 3.5h14v17H5z M12 3.5v17 M5 12h14",
+            ["paginacao"] = "M3.5 3.5h17v17h-17z M3.5 9.5h17 M3.5 15h17 M9.5 3.5v6 M14.5 9.5v5.5 M9.5 15v5.5",
+            ["dados"] = "M8 3.5h8v3H8z M8 5H5.5v15.5h13V5H16 M8.5 11h7 M8.5 14.5h7 M8.5 18h4",
+            ["retrair"] = "M3.5 4.5h17v15h-17z M9 4.5v15 M15.5 9.5L13 12l2.5 2.5",
+            ["expandir"] = "M3.5 4.5h17v15h-17z M9 4.5v15 M13 9.5l2.5 2.5L13 14.5",
+            ["fechar"] = "M6 6l12 12 M18 6L6 18",
             ["padrao"] = "M4.5 4.5h15v15h-15z",
         };
         static readonly string[] IconesPorOrdem = { "planta", "implantacao", "executivo", "cobertura", "corte", "eletrica", "folhas", "conferencia" };
@@ -299,14 +322,17 @@ namespace VZExecutivo
             raiz.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
             var corpo = new Grid();
-            corpo.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(262) });
+            colNav = new ColumnDefinition { Width = new GridLength(262) };
+            colEsp2 = new ColumnDefinition { Width = new GridLength(0) };
+            colDados = new ColumnDefinition { Width = new GridLength(0) };
+            corpo.ColumnDefinitions.Add(colNav);
             corpo.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(16) });
             corpo.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 400 });
-            corpo.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(16) });
-            corpo.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(318) });
+            corpo.ColumnDefinitions.Add(colEsp2);
+            corpo.ColumnDefinitions.Add(colDados);
             var pNav = MontarNavegacao(); Grid.SetColumn(pNav, 0); corpo.Children.Add(pNav);
             var pRot = MontarRotinas(); Grid.SetColumn(pRot, 2); corpo.Children.Add(pRot);
-            var pDad = MontarDados(); Grid.SetColumn(pDad, 4); corpo.Children.Add(pDad);
+            cartaoDados = MontarDados(); cartaoDados.Visibility = Visibility.Collapsed; Grid.SetColumn(cartaoDados, 4); corpo.Children.Add(cartaoDados);
             Grid.SetRow(corpo, 1); raiz.Children.Add(corpo);
 
             // rodapé: resumo | Fechar  Simular  [Aplicar]
@@ -325,6 +351,7 @@ namespace VZExecutivo
             PreencherMenu();
             PreencherCampos();
             Atualizar();
+            AplicarMini();
         }
 
         // ---------- painéis ----------
@@ -335,14 +362,17 @@ namespace VZExecutivo
             // marca
             var marca = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 4, 0, 0) };
             marca.Children.Add(Marca(22));
-            marca.Children.Add(new TextBlock { Text = "VZ Executivo", FontSize = 18, FontWeight = FontWeights.Bold, Foreground = Texto, Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
+            var nomeMarca = new TextBlock { Text = "VZ Executivo", FontSize = 18, FontWeight = FontWeights.Bold, Foreground = Texto, Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            marca.Children.Add(nomeMarca); soComMenuAberto.Add(nomeMarca);
             var bRecolher = new Button { Style = (Style)Recursos()["Lk"], Content = Icone("recolher", 16, Texto2), Padding = new Thickness(0), ToolTip = "Recolher para um ícone flutuante (clique no ícone para abrir de novo)", HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
             bRecolher.Click += (s, e) => Recolher();
+            bRecolherJanela = bRecolher; soComMenuAberto.Add(bRecolher);
             var linhaMarca = new DockPanel();
             DockPanel.SetDock(bRecolher, Dock.Right); linhaMarca.Children.Add(bRecolher); linhaMarca.Children.Add(marca);
             var topo = new StackPanel();
             topo.Children.Add(linhaMarca);
-            topo.Children.Add(new TextBlock { Text = uidoc.Document.Title, Foreground = Texto2, FontSize = 12, Margin = new Thickness(8, 6, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = uidoc.Document.PathName });
+            var nomeDoc = new TextBlock { Text = uidoc.Document.Title, Foreground = Texto2, FontSize = 12, Margin = new Thickness(8, 6, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = uidoc.Document.PathName };
+            topo.Children.Add(nomeDoc); soComMenuAberto.Add(nomeDoc);
             topo.Children.Add(Divisoria(new Thickness(0, 18, 0, 8)));
             DockPanel.SetDock(topo, Dock.Top); dp.Children.Add(topo);
             // versões + recarregar
@@ -351,15 +381,25 @@ namespace VZExecutivo
             var bRec = new Button { Style = (Style)Recursos()["Lk"], HorizontalAlignment = HorizontalAlignment.Left, ToolTip = "Baixa a versão mais nova das rotinas e do menu e monta a janela de novo" };
             var conteudoRec = new StackPanel { Orientation = Orientation.Horizontal };
             conteudoRec.Children.Add(Icone("recarregar", 16, Texto2));
-            conteudoRec.Children.Add(new TextBlock { Text = "Recarregar menu", Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
+            var tRec = new TextBlock { Text = "Recarregar menu", Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            conteudoRec.Children.Add(tRec); soComMenuAberto.Add(tRec);
             bRec.Content = conteudoRec; bRec.Click += (s, e) => Recarregar();
+            // retrair o menu lateral: fica só a coluna de ícones
+            var bRetrair = new Button { Style = (Style)Recursos()["Lk"], HorizontalAlignment = HorizontalAlignment.Left };
+            var conteudoRet = new StackPanel { Orientation = Orientation.Horizontal };
+            conteudoRet.Children.Add(Icone("retrair", 16, Texto2, 1.5, out iconeRetrair));
+            var tRet = new TextBlock { Text = "Retrair menu", Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            conteudoRet.Children.Add(tRet); soComMenuAberto.Add(tRet);
+            bRetrair.Content = conteudoRet; bRetrair.Click += (s, e) => { mini = !mini; AplicarMini(); };
+            base_.Children.Add(bRetrair);
             base_.Children.Add(bRec);
             versoes = new TextBlock { Foreground = Texto3, FontSize = 11, Margin = new Thickness(10, 4, 0, 2) };
-            base_.Children.Add(versoes);
+            base_.Children.Add(versoes); soComMenuAberto.Add(versoes);
             DockPanel.SetDock(base_, Dock.Bottom); dp.Children.Add(base_);
             painelNav = new StackPanel { Margin = new Thickness(0, 0, 6, 0) };
             dp.Children.Add(new ScrollViewer { Content = painelNav, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
-            return Cartao(dp, new Thickness(14, 22, 10, 16));
+            navCartao = Cartao(dp, new Thickness(14, 22, 10, 16));
+            return navCartao;
         }
 
         Border MontarRotinas()
@@ -411,6 +451,9 @@ namespace VZExecutivo
             var cab = new DockPanel { Margin = new Thickness(6, 4, 0, 4) };
             soNecessarios = new CheckBox { Content = new TextBlock { Text = "Só os necessários", FontSize = 12, Foreground = Texto2 }, Padding = new Thickness(6, 4, 8, 4), ToolTip = "Mostra só os dados pedidos pelas rotinas marcadas", VerticalAlignment = VerticalAlignment.Center };
             soNecessarios.Checked += (s, e) => Atualizar(); soNecessarios.Unchecked += (s, e) => Atualizar();
+            var bFecharDados = new Button { Style = (Style)Recursos()["Lk"], Content = Icone("fechar", 14, Texto2), Padding = new Thickness(0), ToolTip = "Recolher os dados do projeto", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0) };
+            bFecharDados.Click += (s, e) => MostrarDados(false);
+            DockPanel.SetDock(bFecharDados, Dock.Right); cab.Children.Add(bFecharDados);
             DockPanel.SetDock(soNecessarios, Dock.Right); cab.Children.Add(soNecessarios);
             cab.Children.Add(new TextBlock { Text = "Dados do projeto", FontSize = 16, FontWeight = FontWeights.SemiBold, Foreground = Texto, VerticalAlignment = VerticalAlignment.Center });
             DockPanel.SetDock(cab, Dock.Top); dp.Children.Add(cab);
@@ -502,7 +545,10 @@ namespace VZExecutivo
                 grupos.Add(g);
                 Sincronizar(g);
             }
+            painelNav.Children.Add(RotuloSecao("Projeto", new Thickness(12, 20, 0, 8)));
+            MontarNavDados();
             Ativar(grupos.FirstOrDefault());
+            AplicarMini();
             Filtrar();
         }
 
@@ -579,6 +625,15 @@ namespace VZExecutivo
                 g.linhas.Add(l); sec?.linhas.Add(l);
                 g.bloco.Children.Add(l.cb);
             }
+            if (menu.itens.Count == 0)
+            {
+                dir.Visibility = Visibility.Collapsed;
+                g.bloco.Children.Add(new Border
+                {
+                    CornerRadius = new CornerRadius(18), Background = Branco, BorderBrush = Linha, BorderThickness = new Thickness(1), Padding = new Thickness(20, 18, 20, 18), Margin = new Thickness(4, 0, 0, 0),
+                    Child = new TextBlock { Text = "Ainda não há rotinas nesta disciplina. As ações dela aparecem aqui assim que entrarem no menu.", Foreground = Texto2, TextWrapping = TextWrapping.Wrap }
+                });
+            }
             painelMenu.Children.Add(g.bloco);
         }
 
@@ -627,7 +682,7 @@ namespace VZExecutivo
                 x.icone.Stroke = a ? Branco : Texto;
                 x.badge.Background = a ? Branco : Texto;
                 x.badgeTexto.Foreground = a ? Texto : Branco;
-                ((Border)x.arvore.Tag).Visibility = a && x.secoes.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+                ((Border)x.arvore.Tag).Visibility = a && !mini && x.secoes.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             }
             Filtrar();
         }
@@ -666,7 +721,8 @@ namespace VZExecutivo
             g.contagem.Text = n + " de " + habil.Count;
             g.contagem.Foreground = n > 0 ? Texto : Texto2;
             g.badgeTexto.Text = n.ToString();
-            g.badge.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
+            g.badge.Visibility = n > 0 && !mini ? Visibility.Visible : Visibility.Collapsed;
+            g.nav.ToolTip = mini ? Frase(g.menu.titulo) + (n > 0 ? "  (" + n + " marcada" + (n > 1 ? "s" : "") + ")" : "") : null;
         }
 
         /// <summary>Sem busca: só a etapa ativa. Com busca: as rotinas que batem, de todas as etapas.</summary>
@@ -779,7 +835,70 @@ namespace VZExecutivo
                 + (obrig.Count == 0 ? "" : faltam == 0 ? "   ·   dados completos" : faltam == 1 ? "   ·   falta 1 dado" : "   ·   faltam " + faltam + " dados")
                 + "   ·   roda na ordem do menu   ·   um Ctrl+Z desfaz tudo";
             contador.Foreground = faltam > 0 ? Texto : Texto2;
+            faltamDados = faltam; marcadas = esc.Count;
+            if (badgeDados != null)
+            {
+                badgeDadosTexto.Text = faltam.ToString();
+                badgeDados.Visibility = faltam > 0 && !mini ? Visibility.Visible : Visibility.Collapsed;
+                badgeDados.ToolTip = faltam == 1 ? "Falta 1 dado pedido pelas rotinas marcadas" : "Faltam " + faltam + " dados pedidos pelas rotinas marcadas";
+                navDados.ToolTip = mini ? "Dados do projeto" + (faltam > 0 ? "  (faltam " + faltam + ")" : "") : null;
+            }
             bolha?.Contar(esc.Count);
+            bolha?.Base(faltam > 0 ? "faltando" : "ocioso");
+        }
+
+        // ---------- menu retrátil e gaveta de dados ----------
+
+        void MontarNavDados()
+        {
+            var grade = new Grid();
+            grade.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            grade.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grade.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            grade.Children.Add(Icone("dados", 20, Texto, 1.5, out iconeDados));
+            navDadosTexto = new TextBlock { Text = "Dados do projeto", Foreground = Texto, FontSize = 13.5, Margin = new Thickness(14, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+            Grid.SetColumn(navDadosTexto, 1); grade.Children.Add(navDadosTexto);
+            badgeDados = Badge(out badgeDadosTexto); badgeDados.Background = Alerta;
+            Grid.SetColumn(badgeDados, 2); grade.Children.Add(badgeDados);
+            navDados = new Border { CornerRadius = new CornerRadius(22), Padding = new Thickness(16, 11, 12, 11), Margin = new Thickness(0, 2, 0, 2), Background = Brushes.Transparent, Cursor = Cursors.Hand, Child = grade };
+            navDados.MouseEnter += (s, e) => { if (!dadosAbertos) navDados.Background = NavHover; };
+            navDados.MouseLeave += (s, e) => { if (!dadosAbertos) navDados.Background = Brushes.Transparent; };
+            navDados.MouseLeftButtonUp += (s, e) => MostrarDados(!dadosAbertos);
+            painelNav.Children.Add(navDados);
+            MostrarDados(dadosAbertos);
+        }
+
+        /// <summary>Abre ou recolhe a coluna "Dados do projeto" à direita (fica recolhida até ser preciso).</summary>
+        void MostrarDados(bool abrir)
+        {
+            dadosAbertos = abrir;
+            if (colDados != null)
+            {
+                colDados.Width = new GridLength(abrir ? 318 : 0);
+                colEsp2.Width = new GridLength(abrir ? 16 : 0);
+                cartaoDados.Visibility = abrir ? Visibility.Visible : Visibility.Collapsed;
+            }
+            if (navDados == null) return;
+            navDados.Background = abrir ? Cor("#DFE1E5") : Brushes.Transparent;
+            navDadosTexto.FontWeight = abrir ? FontWeights.SemiBold : FontWeights.Normal;
+        }
+
+        /// <summary>Menu lateral aberto (ícone + nome) ou retraído (só os ícones, nome na dica).</summary>
+        void AplicarMini()
+        {
+            if (colNav == null || painelNav == null) return;
+            var vis = mini ? Visibility.Collapsed : Visibility.Visible;
+            colNav.Width = new GridLength(mini ? 80 : 262);
+            navCartao.Padding = mini ? new Thickness(10, 22, 10, 16) : new Thickness(14, 22, 10, 16);
+            foreach (var e in soComMenuAberto) e.Visibility = vis;
+            foreach (var r in painelNav.Children.OfType<TextBlock>()) r.Visibility = vis;   // rótulos de seção
+            var pad = mini ? new Thickness(14, 11, 14, 11) : new Thickness(16, 11, 12, 11);
+            foreach (var g in grupos) { g.navTexto.Visibility = vis; g.nav.Padding = pad; Sincronizar(g); }
+            if (navDados != null) { navDadosTexto.Visibility = vis; navDados.Padding = pad; }
+            iconeRetrair.Data = Geometry.Parse(Icones[mini ? "expandir" : "retrair"]);
+            ((FrameworkElement)((Canvas)iconeRetrair.Parent).Parent).ToolTip = mini ? "Abrir o menu lateral" : "Retrair o menu lateral (só ícones)";
+            if (ativo != null) Ativar(ativo);
+            Atualizar();
         }
 
         /// <summary>A janela é deste projeto e ele continua aberto?</summary>
@@ -788,9 +907,10 @@ namespace VZExecutivo
         /// <summary>Esconde a janela e mostra o ícone flutuante sobre o Revit.</summary>
         public void Recolher()
         {
-            if (bolha == null) { bolha = new Bolha(this, donoRevit); bolha.Contar(Escolhidos().Count); bolha.Ocupada(rodando); }
+            if (bolha == null) { bolha = new Bolha(this, donoRevit); bolha.Contar(Escolhidos().Count); bolha.Base(faltamDados > 0 ? "faltando" : "ocioso"); if (rodando) bolha.Estado("rodando"); }
             bolha.Mostrar(this);
             Hide();
+            if (!rodando && faltamDados > 0) bolha.Falar(faltamDados == 1 ? "Opa! Falta 1 dado do projeto para as rotinas marcadas." : "Opa! Faltam " + faltamDados + " dados do projeto para as rotinas marcadas.");
         }
 
         /// <summary>Volta a janela (clique no ícone flutuante ou no botão da faixa).</summary>
@@ -818,6 +938,7 @@ namespace VZExecutivo
 
         void Escrever(string s)
         {
+            if (s != null && (s.StartsWith("Concluído:") || s.StartsWith("✗"))) resumoExecucao = s;
             if (caixaLog.Visibility != Visibility.Visible) MostrarLog(true);
             log.AppendText(s + Environment.NewLine); log.ScrollToEnd();
             Dispatcher.Invoke(DispatcherPriority.Background, new Action(() => { }));   // deixa a janela redesenhar durante a execução
@@ -834,6 +955,7 @@ namespace VZExecutivo
             var faltam = esc.SelectMany(i => i.campos ?? new List<string>()).Distinct().Where(k => string.IsNullOrWhiteSpace(valores.TryGetValue(k, out var v) ? v : "")).ToList();
             if (faltam.Count > 0)
             {
+                MostrarDados(true);
                 foreach (var k in faltam) if (caixasCampos.TryGetValue(k, out var tb)) tb.BorderBrush = Alerta;
                 Dialogo("Preencha antes de " + (simular ? "simular" : "aplicar") + ":", faltam.Select(k => "• " + (cat.CampoPorChave(k)?.rotulo ?? k)),
                     "Os campos que faltam estão marcados em vermelho.", "OK", null);
@@ -856,11 +978,29 @@ namespace VZExecutivo
                     Executor.Executar(doc, cat, esc, valores, simular, Escrever);
                 }
                 catch (Exception ex) { Escrever("✗ " + ex.Message); }
-                finally { Mouse.OverrideCursor = null; rodando = false; bolha?.Ocupada(false); }
+                finally { Mouse.OverrideCursor = null; rodando = false; Reagir(esc.Count, simular); }
             };
             var r = evento.Raise();
             if (r != Autodesk.Revit.UI.ExternalEventRequest.Accepted) { rodando = false; pedido.Acao = null; Escrever("✗ O Revit não aceitou o pedido (" + r + "). Saia do comando em andamento no Revit e tente de novo."); }
-            else bolha?.Ocupada(true);
+            else
+            {
+                resumoExecucao = null;
+                bolha?.Estado("rodando");
+                if (bolha != null && bolha.IsVisible) bolha.Falar((simular ? "Simulando " : "Desenhando ") + (esc.Count == 1 ? "1 rotina" : esc.Count + " rotinas") + "... pode seguir no Revit!");
+            }
+        }
+
+        /// <summary>Fim da execução: o Esquadro comemora ou avisa do erro (e fala só se a janela estiver recolhida).</summary>
+        void Reagir(int n, bool simular)
+        {
+            if (bolha == null) return;
+            var m = Regex.Match(resumoExecucao ?? "", @"Concluído: (\d+) .*?, (\d+) com erro");
+            int erros = m.Success ? int.Parse(m.Groups[2].Value) : (resumoExecucao ?? "").StartsWith("✗") ? 1 : 0;
+            bolha.Estado(erros > 0 ? "erro" : "concluido", true);
+            if (!bolha.IsVisible) return;
+            if (erros > 0) bolha.Falar(erros == 1 ? "Ih! Uma rotina deu erro. Olha o relatório." : "Ih! " + erros + " rotinas deram erro. Olha o relatório.");
+            else if (simular) bolha.Falar("Simulação pronta! Nada mudou no modelo. Veja o relatório.");
+            else bolha.Falar("Feito! " + (n == 1 ? "1 rotina" : n + " rotinas") + " no modelo. Ctrl+Z desfaz tudo.");
         }
 
         // caixa de diálogo do suplemento, no mesmo vidro: lista com rolagem e botões sempre visíveis (a MessageBox do Windows
@@ -909,38 +1049,56 @@ namespace VZExecutivo
         public string GetName() => "VZ Executivo: rotinas do menu";
     }
 
-    /// <summary>Ícone flutuante da janela recolhida: círculo preto com a marca, arrastável, com o número de rotinas marcadas.
-    /// Fica sobre o Revit (dono = janela principal do Revit) e lembra a posição; um clique expande a janela.</summary>
+    /// <summary>Ícone flutuante da janela recolhida: o Esquadro (personagem em pixel art de 16 bits) num círculo branco,
+    /// arrastável, com o número de rotinas marcadas. Reage ao que acontece (ocioso, faltando dado, rodando, concluído, erro)
+    /// e fala pouco: um balão curto só nos eventos importantes. Fica sobre o Revit (dono = janela principal do Revit)
+    /// e lembra a posição; um clique expande a janela.</summary>
     public class Bolha : Window
     {
         static double? posX, posY;   // última posição (vale enquanto o Revit estiver aberto)
         readonly Janela janela;
         readonly Border badge, circulo;
         readonly TextBlock badgeTexto;
+        readonly Image figura;
         readonly ScaleTransform escala = new ScaleTransform(1, 1);
+        readonly Dictionary<string, BitmapSource[]> quadros = new Dictionary<string, BitmapSource[]>();
+        readonly DispatcherTimer animacao, volta;
+        string estado = "ocioso", estadoBase = "ocioso";
+        int quadro;
+        Balao balao;
 
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
         struct RECT { public int Left, Top, Right, Bottom; }
+
+        static readonly Dictionary<string, string> Dicas = new Dictionary<string, string>
+        {
+            ["ocioso"] = "Esquadro: clique para abrir as rotinas, arraste para mudar de lugar",
+            ["faltando"] = "Esquadro: faltam dados do projeto para as rotinas marcadas (clique para abrir)",
+            ["rodando"] = "Esquadro: rodando as rotinas… clique para ver o relatório",
+            ["concluido"] = "Esquadro: rotinas concluídas (clique para ver o relatório)",
+            ["erro"] = "Esquadro: uma rotina deu erro (clique para ver o relatório)",
+        };
 
         public Bolha(Janela janela, IntPtr dono)
         {
             this.janela = janela;
             WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; ResizeMode = ResizeMode.NoResize;
-            ShowInTaskbar = false; ShowActivated = false; Width = 76; Height = 76; Title = "VZ Executivo";
-            ToolTip = "Rotinas do executivo: clique para abrir, arraste para mudar de lugar";
+            ShowInTaskbar = false; ShowActivated = false; Width = 84; Height = 84; Title = "VZ Executivo";
+            ToolTip = Dicas["ocioso"];
             if (dono != IntPtr.Zero) new System.Windows.Interop.WindowInteropHelper(this) { Owner = dono };
 
-            var estrela = new System.Windows.Shapes.Path { Data = Geometry.Parse("M12 2C12.8 8 16 11.2 22 12C16 12.8 12.8 16 12 22C11.2 16 8 12.8 2 12C8 11.2 11.2 8 12 2z"), Fill = Brushes.White };
-            var cv = new Canvas { Width = 24, Height = 24 }; cv.Children.Add(estrela);
+            foreach (var kv in EsquadroSprites.Quadros) quadros[kv.Key] = kv.Value.Select(Desenhar).ToArray();
+            figura = new Image { Width = 56, Height = 56, Source = quadros["ocioso"][0], Stretch = Stretch.Uniform };
+            RenderOptions.SetBitmapScalingMode(figura, BitmapScalingMode.NearestNeighbor);   // pixel nítido, sem borrar
             circulo = new Border
             {
-                Width = 56, Height = 56, CornerRadius = new CornerRadius(28), Background = new SolidColorBrush(Color.FromRgb(0x16, 0x17, 0x1A)),
-                BorderBrush = Brushes.White, BorderThickness = new Thickness(2), Cursor = Cursors.Hand,
+                Width = 66, Height = 66, CornerRadius = new CornerRadius(33), Background = Brushes.White,
+                BorderBrush = new SolidColorBrush(Color.FromRgb(0x16, 0x17, 0x1A)), BorderThickness = new Thickness(2), Cursor = Cursors.Hand,
                 Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Black, BlurRadius = 18, ShadowDepth = 4, Opacity = 0.30 },
-                Child = new Viewbox { Width = 24, Height = 24, Child = cv }, RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = escala
+                Child = figura, RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = escala
             };
-            badgeTexto = new TextBlock { FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(0x16, 0x17, 0x1A)), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-            badge = new Border { MinWidth = 22, Height = 22, CornerRadius = new CornerRadius(11), Background = Brushes.White, BorderBrush = new SolidColorBrush(Color.FromRgb(0x16, 0x17, 0x1A)), BorderThickness = new Thickness(1.5), Padding = new Thickness(5, 0, 5, 0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 4, 4, 0), Child = badgeTexto, Visibility = Visibility.Collapsed, IsHitTestVisible = false };
+            badgeTexto = new TextBlock { FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            badge = new Border { MinWidth = 22, Height = 22, CornerRadius = new CornerRadius(11), Background = new SolidColorBrush(Color.FromRgb(0x16, 0x17, 0x1A)), BorderBrush = Brushes.White, BorderThickness = new Thickness(1.5), Padding = new Thickness(5, 0, 5, 0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 3, 3, 0), Child = badgeTexto, Visibility = Visibility.Collapsed, IsHitTestVisible = false };
             var g = new Grid(); g.Children.Add(circulo); g.Children.Add(badge);
             Content = g;
 
@@ -951,8 +1109,29 @@ namespace VZExecutivo
                 double x = Left, y = Top;
                 try { DragMove(); } catch { }
                 posX = Left; posY = Top;
-                if (Math.Abs(Left - x) < 4 && Math.Abs(Top - y) < 4) janela.Expandir();   // não arrastou: foi um clique
+                balao?.Posicionar(this);
+                if (Math.Abs(Left - x) < 4 && Math.Abs(Top - y) < 4) { balao?.Hide(); janela.Expandir(); }   // não arrastou: foi um clique
             };
+
+            animacao = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(160) };
+            animacao.Tick += (s, e) => { var q = quadros[estado]; quadro = (quadro + 1) % q.Length; figura.Source = q[quadro]; };
+            volta = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
+            volta.Tick += (s, e) => { volta.Stop(); Estado(estadoBase); };
+            IsVisibleChanged += (s, e) => { if (IsVisible) animacao.Start(); else { animacao.Stop(); balao?.Hide(); } };
+            Closed += (s, e) => { animacao.Stop(); volta.Stop(); balao?.Close(); };
+        }
+
+        /// <summary>Um quadro do sprite (32 × 32, uma letra da paleta por pixel) em bitmap.</summary>
+        static BitmapSource Desenhar(string[] linhas)
+        {
+            int h = linhas.Length, w = linhas[0].Length;
+            var px = new uint[w * h];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w && x < linhas[y].Length; x++)
+                    px[y * w + x] = EsquadroSprites.Paleta.TryGetValue(linhas[y][x], out var c) ? c : 0u;
+            var bmp = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, px, w * 4);
+            bmp.Freeze();
+            return bmp;
         }
 
         /// <summary>Na primeira vez, no canto superior direito da área de desenho do Revit; depois, onde o usuário deixou.</summary>
@@ -981,11 +1160,73 @@ namespace VZExecutivo
             badge.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        /// <summary>Enquanto as rotinas rodam, o círculo fica cinza.</summary>
-        public void Ocupada(bool sim)
+        /// <summary>Humor de repouso (ocioso ou faltando dado): vale quando não há execução nem reação em curso.</summary>
+        public void Base(string e)
         {
-            circulo.Background = new SolidColorBrush(sim ? Color.FromRgb(0x6B, 0x6F, 0x78) : Color.FromRgb(0x16, 0x17, 0x1A));
-            ToolTip = sim ? "Rotinas do executivo: rodando… clique para ver o relatório" : "Rotinas do executivo: clique para abrir, arraste para mudar de lugar";
+            estadoBase = quadros.ContainsKey(e) ? e : "ocioso";
+            if (!volta.IsEnabled && estado != "rodando") Estado(estadoBase);
+        }
+
+        /// <summary>Troca o estado do Esquadro; temporario = volta ao humor de repouso depois de 8 s.</summary>
+        public void Estado(string e, bool temporario = false)
+        {
+            if (!quadros.ContainsKey(e)) e = "ocioso";
+            volta.Stop();
+            if (e != estado) { estado = e; quadro = 0; figura.Source = quadros[e][0]; }
+            ToolTip = Dicas.TryGetValue(e, out var d) ? d : Dicas["ocioso"];
+            if (temporario) volta.Start();
+        }
+
+        /// <summary>Balão curto ao lado do ícone, some sozinho em 5 s (só quando o ícone está na tela).</summary>
+        public void Falar(string texto)
+        {
+            if (!IsVisible || string.IsNullOrWhiteSpace(texto)) return;
+            if (balao == null) { balao = new Balao(); var h = new System.Windows.Interop.WindowInteropHelper(this).Owner; if (h != IntPtr.Zero) new System.Windows.Interop.WindowInteropHelper(balao) { Owner = h }; }
+            balao.Dizer(texto, this);
+        }
+    }
+
+    /// <summary>Balão de fala do Esquadro: branco, cantos arredondados, à esquerda do ícone flutuante.</summary>
+    public class Balao : Window
+    {
+        readonly TextBlock texto;
+        readonly DispatcherTimer some = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+
+        public Balao()
+        {
+            WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; ResizeMode = ResizeMode.NoResize;
+            ShowInTaskbar = false; ShowActivated = false; SizeToContent = SizeToContent.WidthAndHeight; Topmost = false; Title = "Esquadro";
+            texto = new TextBlock { FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI"), FontSize = 13, Foreground = new SolidColorBrush(Color.FromRgb(0x16, 0x17, 0x1A)), TextWrapping = TextWrapping.Wrap, MaxWidth = 230 };
+            Content = new Border
+            {
+                Margin = new Thickness(10), Padding = new Thickness(14, 10, 14, 11), CornerRadius = new CornerRadius(16), Background = Brushes.White,
+                BorderBrush = new SolidColorBrush(Color.FromRgb(0x16, 0x17, 0x1A)), BorderThickness = new Thickness(2), Cursor = Cursors.Hand,
+                Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Black, BlurRadius = 14, ShadowDepth = 3, Opacity = 0.22 },
+                Child = texto
+            };
+            MouseLeftButtonUp += (s, e) => Hide();
+            some.Tick += (s, e) => { some.Stop(); Hide(); };
+        }
+
+        public void Dizer(string s, Window icone)
+        {
+            texto.Text = s;
+            some.Stop();
+            Show();
+            UpdateLayout();
+            Posicionar(icone);
+            some.Start();
+        }
+
+        /// <summary>À esquerda do ícone; se não couber, à direita.</summary>
+        public void Posicionar(Window icone)
+        {
+            if (!IsVisible) return;
+            var area = SystemParameters.WorkArea;
+            double x = icone.Left - ActualWidth + 4;
+            if (x < area.Left) x = icone.Left + icone.Width - 4;
+            Left = x;
+            Top = Math.Max(area.Top, icone.Top + (icone.Height - ActualHeight) / 2);
         }
     }
 }
