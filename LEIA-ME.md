@@ -2,6 +2,8 @@
 
 Suplemento do Revit 2025 com o menu **Rotinas do executivo** (aba *VZ Executivo*): o usuário marca o que quer fazer,
 preenche os dados do projeto e clica em **Simular** ou **Aplicar**.
+A janela não trava o Revit: pode ficar aberta ao lado do modelo ou ser recolhida (botão ⤡ ou minimizar) num ícone
+flutuante preto sobre o Revit, que dá para arrastar; um clique no ícone abre a janela de novo.
 
 ## Para os usuários
 1. Baixe o instalador mais recente em **Releases** (`VZExecutivo-Instalador-<versão>.exe`).
