@@ -23,7 +23,7 @@ namespace VZExecutivo
     /// Esquerda: etapas com ícones de traço fino, a ativa em pílula preta e as seções dela em árvore com linha-guia.
     /// Centro: rotinas da etapa (título + subtítulo cinza), busca e relatório recolhível. Direita: dados do projeto em seções
     /// com contadores. No Windows 11 o fundo é o acrílico claro do sistema; no Windows 10, um degradê cinza sólido.</summary>
-    public class Janela : Window
+    public partial class Janela : Window
     {
         readonly Autodesk.Revit.UI.UIDocument uidoc;
         readonly Autodesk.Revit.UI.ExternalEvent evento;
@@ -63,6 +63,10 @@ namespace VZExecutivo
         // personagem do ícone flutuante
         string resumoExecucao;
         int faltamDados, marcadas;
+        EsquadroVivo esquadro;
+        TextBlock fala;
+        DispatcherTimer falaTempo;
+        string falaRodando;
 
         /// <summary>Uma etapa (menu do menu.json): item da navegação, bloco de rotinas no centro, caixa "Todas" e contagens.</summary>
         class Grupo
@@ -343,8 +347,7 @@ namespace VZExecutivo
             bSimular.ToolTip = "Mostra no relatório o que seria feito, sem alterar o modelo";
             var bFechar = Botao("Fechar", "BtFant"); bFechar.Click += (s, e) => Close();
             foreach (var b in new[] { bAplicar, bSimular, bFechar }) { DockPanel.SetDock(b, Dock.Right); rod.Children.Add(b); }
-            contador = new TextBlock { Foreground = Texto2, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-            rod.Children.Add(contador);
+            rod.Children.Add(MontarEsquadro());
             Grid.SetRow(rod, 2); raiz.Children.Add(rod);
 
             Content = new Border { Background = Tinta(), Child = raiz };
@@ -415,7 +418,7 @@ namespace VZExecutivo
             busca.TextChanged += (s, e) => { dica.Visibility = busca.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed; Filtrar(); };
             var caixaBusca = new Grid(); caixaBusca.Children.Add(busca); caixaBusca.Children.Add(lupa); caixaBusca.Children.Add(dica);
             barra.Children.Add(caixaBusca);
-            DockPanel.SetDock(barra, Dock.Top); dp.Children.Add(barra);
+            DockPanel.SetDock(barra, Dock.Top); dp.Children.Add(barra); barraBusca = barra;
 
             // relatório recolhível
             var rel = new StackPanel();
@@ -429,7 +432,7 @@ namespace VZExecutivo
             seta.RenderTransformOrigin = new Point(0.5, 0.5); seta.RenderTransform = new RotateTransform(-90);
             abrir.Children.Add(seta);
             abrir.Children.Add(new TextBlock { Text = "Relatório", FontWeight = FontWeights.SemiBold, Margin = new Thickness(8, 0, 0, 0) });
-            bAbrir.Content = abrir; bAbrir.Click += (s, e) => MostrarLog(caixaLog.Visibility != Visibility.Visible);
+            bAbrir.Content = abrir; bAbrir.Click += (s, e) => { if (resultado != null && !ResultadoVisivel) MostrarResultado(true); else MostrarLog(caixaLog.Visibility != Visibility.Visible); };
             cabRel.Children.Add(bAbrir);
             rel.Children.Add(cabRel);
             log = new TextBox { IsReadOnly = true, Style = (Style)Recursos()["TxLog"], FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 11.5, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, TextWrapping = TextWrapping.NoWrap };
@@ -441,7 +444,7 @@ namespace VZExecutivo
             semResultado = new TextBlock { Text = "Nenhuma rotina encontrada.", Foreground = Texto2, Margin = new Thickness(6, 12, 0, 0), Visibility = Visibility.Collapsed };
             var lista = new StackPanel(); lista.Children.Add(painelMenu); lista.Children.Add(semResultado);
             scMenu = new ScrollViewer { Content = lista, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-            dp.Children.Add(scMenu);
+            dp.Children.Add(MontarCentro(scMenu));
             return Cartao(dp, new Thickness(24, 22, 14, 14));
         }
 
@@ -462,6 +465,75 @@ namespace VZExecutivo
             var lista = new StackPanel(); lista.Children.Add(avisoCampos); lista.Children.Add(painelCampos);
             dp.Children.Add(new ScrollViewer { Content = lista, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
             return Cartao(dp, new Thickness(18, 22, 8, 14));
+        }
+
+        /// <summary>Rodapé: o Esquadro com o balão de comentários (a fala em cima, o resumo da seleção embaixo).</summary>
+        FrameworkElement MontarEsquadro()
+        {
+            esquadro = new EsquadroVivo(44) { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(20, 0, 0, 2), Cursor = Cursors.Hand, ToolTip = "Esquadro, seu ajudante nas rotinas" };
+            esquadro.MouseLeftButtonUp += (s, e) => { esquadro.Pular(); Comentar(Dica()); };
+            fala = new TextBlock { Foreground = Texto, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 58 };
+            contador = new TextBlock { Foreground = Texto2, FontSize = 12, Margin = new Thickness(0, 2, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
+            var textos = new StackPanel(); textos.Children.Add(fala); textos.Children.Add(contador); textos.Children.Add(MontarChat());
+            var balao = new Border { Background = Branco, BorderBrush = Texto, BorderThickness = new Thickness(1.5), CornerRadius = new CornerRadius(14), Padding = new Thickness(14, 7, 14, 8), Child = textos, VerticalAlignment = VerticalAlignment.Center };
+            // biquinho do balão apontando para o Esquadro
+            var bico = new Path { Data = Geometry.Parse("M9 0 L0 7 L9 14"), Fill = Branco, Stroke = Texto, StrokeThickness = 1.5, StrokeLineJoin = PenLineJoin.Round, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, -1.5, 0) };
+            var g = new Grid { HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 12, 0) };
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            g.Children.Add(esquadro);
+            var bicoBox = new Grid { Margin = new Thickness(8, 0, 0, 0) }; bicoBox.Children.Add(bico); Grid.SetColumn(bicoBox, 1); g.Children.Add(bicoBox);
+            Grid.SetColumn(balao, 2); g.Children.Add(balao);
+            Panel.SetZIndex(bicoBox, 1);
+            falaTempo = new DispatcherTimer { Interval = TimeSpan.FromSeconds(7) };
+            falaTempo.Tick += (s, e) => { falaTempo.Stop(); fala.Text = FalaPadrao(); };
+            fala.Text = "Tudo no esquadro! Escolha uma disciplina que eu ajudo.";
+            falaTempo.Start();
+            return g;
+        }
+
+        /// <summary>O que o Esquadro diz quando não há nada acontecendo.</summary>
+        string FalaPadrao()
+        {
+            if (rodando && falaRodando != null) return falaRodando;
+            if (marcadas == 0) return "Tudo no esquadro! Escolha uma disciplina e marque o que eu faço.";
+            if (faltamDados > 0) return faltamDados == 1 ? "Falta 1 dado do projeto. Está em Dados do projeto, na lateral." : "Faltam " + faltamDados + " dados do projeto. Estão em Dados do projeto, na lateral.";
+            return "Tudo pronto para " + (marcadas == 1 ? "1 rotina" : marcadas + " rotinas") + ". Simule ou aplique quando quiser.";
+        }
+
+        /// <summary>Dica ao clicar no Esquadro.</summary>
+        string Dica()
+        {
+            var dicas = new[]
+            {
+                "Ctrl+F procura rotina em todas as disciplinas.",
+                "Simular mostra o que eu faria, sem mexer no modelo.",
+                "Tudo que eu aplico vira uma ação só: um Ctrl+Z desfaz.",
+                "Dá para me recolher num ícone e seguir desenhando no Revit.",
+                "Retraia o menu lateral para ganhar espaço na tela.",
+            };
+            return dicas[(int)(DateTime.Now.Ticks / TimeSpan.TicksPerSecond) % dicas.Length];
+        }
+
+        /// <summary>Comentário do Esquadro: no balão do rodapé com a janela aberta, ou no balão do ícone flutuante com ela recolhida.</summary>
+        void Comentar(string texto, int segundos = 7)
+        {
+            if (string.IsNullOrWhiteSpace(texto)) return;
+            if (IsVisible && fala != null)
+            {
+                fala.Text = texto;
+                esquadro.Pular();
+                falaTempo.Stop(); falaTempo.Interval = TimeSpan.FromSeconds(segundos); falaTempo.Start();
+            }
+            else bolha?.Falar(texto);
+        }
+
+        /// <summary>Muda o humor do Esquadro nos dois lugares (rodapé e ícone flutuante).</summary>
+        void Humor(string estado, bool temporario = false)
+        {
+            esquadro?.Estado(estado, temporario);
+            bolha?.Estado(estado, temporario);
         }
 
         // ---------- peças ----------
@@ -565,7 +637,15 @@ namespace VZExecutivo
             g.nav = new Border { CornerRadius = new CornerRadius(22), Padding = new Thickness(16, 11, 12, 11), Margin = new Thickness(0, 2, 0, 2), Background = Brushes.Transparent, Cursor = Cursors.Hand, Child = grade };
             g.nav.MouseEnter += (s, e) => { if (ativo != g) g.nav.Background = NavHover; };
             g.nav.MouseLeave += (s, e) => { if (ativo != g) g.nav.Background = Brushes.Transparent; };
-            g.nav.MouseLeftButtonUp += (s, e) => { if (busca.Text.Length > 0) busca.Text = ""; Ativar(g); };
+            g.nav.MouseLeftButtonUp += (s, e) =>
+            {
+                if (busca.Text.Length > 0) busca.Text = "";
+                MostrarResultado(false);
+                Ativar(g);
+                int n = g.linhas.Count(l => l.cb.IsEnabled);
+                Comentar(n == 0 ? Frase(g.menu.titulo) + " ainda não tem rotinas. Estão chegando!"
+                    : Frase(g.menu.titulo) + ": " + (n == 1 ? "1 rotina" : n + " rotinas") + ". Marque as que quiser ou use Todas.");
+            };
             painelNav.Children.Add(g.nav);
 
             // seções da etapa em árvore, com linha-guia (aparecem quando a etapa está ativa)
@@ -843,7 +923,9 @@ namespace VZExecutivo
                 navDados.ToolTip = mini ? "Dados do projeto" + (faltam > 0 ? "  (faltam " + faltam + ")" : "") : null;
             }
             bolha?.Contar(esc.Count);
+            esquadro?.Base(faltam > 0 ? "faltando" : "ocioso");
             bolha?.Base(faltam > 0 ? "faltando" : "ocioso");
+            if (fala != null && !falaTempo.IsEnabled) fala.Text = FalaPadrao();
         }
 
         // ---------- menu retrátil e gaveta de dados ----------
@@ -909,7 +991,7 @@ namespace VZExecutivo
             if (bolha == null) { bolha = new Bolha(this, donoRevit); bolha.Contar(Escolhidos().Count); bolha.Base(faltamDados > 0 ? "faltando" : "ocioso"); if (rodando) bolha.Estado("rodando"); }
             bolha.Mostrar(this);
             Hide();
-            if (!rodando && faltamDados > 0) bolha.Falar(faltamDados == 1 ? "Opa! Falta 1 dado do projeto para as rotinas marcadas." : "Opa! Faltam " + faltamDados + " dados do projeto para as rotinas marcadas.");
+            if (!rodando && faltamDados > 0) Comentar(faltamDados == 1 ? "Opa! Falta 1 dado do projeto para as rotinas marcadas." : "Opa! Faltam " + faltamDados + " dados do projeto para as rotinas marcadas.");
         }
 
         /// <summary>Volta a janela (clique no ícone flutuante ou no botão da faixa).</summary>
@@ -961,7 +1043,8 @@ namespace VZExecutivo
         void Escrever(string s)
         {
             if (s != null && (s.StartsWith("Concluído:") || s.StartsWith("✗"))) resumoExecucao = s;
-            if (caixaLog.Visibility != Visibility.Visible) MostrarLog(true);
+            Anotar(s);
+            if (!anotando && caixaLog.Visibility != Visibility.Visible) MostrarLog(true);
             log.AppendText(s + Environment.NewLine); log.ScrollToEnd();
             Dispatcher.Invoke(DispatcherPriority.Background, new Action(() => { }));   // deixa a janela redesenhar durante a execução
         }
@@ -978,6 +1061,8 @@ namespace VZExecutivo
             if (faltam.Count > 0)
             {
                 MostrarDados(true);
+                Humor("faltando", true);
+                Comentar(faltam.Count == 1 ? "Opa! Falta 1 dado do projeto. Já abri o painel." : "Opa! Faltam " + faltam.Count + " dados do projeto. Já abri o painel.");
                 foreach (var k in faltam) if (caixasCampos.TryGetValue(k, out var tb)) tb.BorderBrush = Alerta;
                 Dialogo("Preencha antes de " + (simular ? "simular" : "aplicar") + ":", faltam.Select(k => "• " + (cat.CampoPorChave(k)?.rotulo ?? k)),
                     "Os campos que faltam estão marcados em vermelho.", "OK", null);
@@ -986,7 +1071,8 @@ namespace VZExecutivo
             }
             if (!simular && !Dialogo("Aplicar " + esc.Count + " rotina(s) em " + uidoc.Document.Title + "?", esc.Select(i => i.id + "   " + i.titulo),
                     "Tudo fica numa única ação \"Skill: rotinas do menu\" (Ctrl+Z desfaz). O projeto não é salvo.", "Aplicar", "Cancelar")) return;
-            log.Clear(); MostrarLog(true);
+            log.Clear(); MostrarLog(false);
+            IniciarRelatorio(simular);
             rodando = true;
             Escrever(simular ? "Simulando… (aguardando o Revit ficar livre)" : "Aplicando… (aguardando o Revit ficar livre)");
             var doc = uidoc.Document;
@@ -1000,29 +1086,31 @@ namespace VZExecutivo
                     Executor.Executar(doc, cat, esc, valores, simular, Escrever);
                 }
                 catch (Exception ex) { Escrever("✗ " + ex.Message); }
-                finally { Mouse.OverrideCursor = null; rodando = false; Reagir(esc.Count, simular); }
+                finally { Mouse.OverrideCursor = null; rodando = false; TerminarRelatorio(); Reagir(esc.Count, simular); }
             };
             var r = evento.Raise();
-            if (r != Autodesk.Revit.UI.ExternalEventRequest.Accepted) { rodando = false; pedido.Acao = null; Escrever("✗ O Revit não aceitou o pedido (" + r + "). Saia do comando em andamento no Revit e tente de novo."); }
+            if (r != Autodesk.Revit.UI.ExternalEventRequest.Accepted) { rodando = false; pedido.Acao = null; Escrever("✗ O Revit não aceitou o pedido (" + r + "). Saia do comando em andamento no Revit e tente de novo."); TerminarRelatorio(); }
             else
             {
                 resumoExecucao = null;
-                bolha?.Estado("rodando");
-                if (bolha != null && bolha.IsVisible) bolha.Falar((simular ? "Simulando " : "Desenhando ") + (esc.Count == 1 ? "1 rotina" : esc.Count + " rotinas") + "... pode seguir no Revit!");
+                Humor("rodando");
+                falaRodando = (simular ? "Simulando " : "Desenhando ") + (esc.Count == 1 ? "1 rotina" : esc.Count + " rotinas") + "... pode seguir no Revit!";
+                Comentar(falaRodando);
             }
         }
 
-        /// <summary>Fim da execução: o Esquadro comemora ou avisa do erro (e fala só se a janela estiver recolhida).</summary>
+        /// <summary>Fim da execução: o Esquadro comemora ou avisa do erro (no rodapé ou no ícone flutuante).</summary>
         void Reagir(int n, bool simular)
         {
-            if (bolha == null) return;
+            falaRodando = null;
             var m = Regex.Match(resumoExecucao ?? "", @"Concluído: (\d+) .*?, (\d+) com erro");
             int erros = m.Success ? int.Parse(m.Groups[2].Value) : (resumoExecucao ?? "").StartsWith("✗") ? 1 : 0;
-            bolha.Estado(erros > 0 ? "erro" : "concluido", true);
-            if (!bolha.IsVisible) return;
-            if (erros > 0) bolha.Falar(erros == 1 ? "Ih! Uma rotina deu erro. Olha o relatório." : "Ih! " + erros + " rotinas deram erro. Olha o relatório.");
-            else if (simular) bolha.Falar("Simulação pronta! Nada mudou no modelo. Veja o relatório.");
-            else bolha.Falar("Feito! " + (n == 1 ? "1 rotina" : n + " rotinas") + " no modelo. Ctrl+Z desfaz tudo.");
+            Humor(erros > 0 ? "erro" : "concluido", true);
+            var qual = RotinaComErro();
+            if (erros > 0) Comentar(qual == null ? (erros == 1 ? "Ih! Deu um erro. Olha o relatório." : "Ih! Deram " + erros + " erros. Olha o relatório.")
+                : erros == 1 ? "Ih! " + qual + " deu erro. Deixei aberto no relatório." : "Ih! " + erros + " erros. Começa pela " + qual + ", está aberta no relatório.");
+            else if (simular) Comentar("Simulação pronta! Nada mudou no modelo. Veja o relatório.");
+            else Comentar("Feito! " + (n == 1 ? "1 rotina" : n + " rotinas") + " no modelo. Ctrl+Z desfaz tudo.");
         }
 
         // caixa de diálogo do suplemento, no mesmo vidro: lista com rolagem e botões sempre visíveis (a MessageBox do Windows
@@ -1081,12 +1169,8 @@ namespace VZExecutivo
         readonly Janela janela;
         readonly Border badge, circulo;
         readonly TextBlock badgeTexto;
-        readonly Image figura;
+        readonly EsquadroVivo figura = new EsquadroVivo(40) { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 2) };   // centra o desenho (o sprite ocupa x 0–28, y 4–29)
         readonly ScaleTransform escala = new ScaleTransform(1, 1);
-        readonly Dictionary<string, BitmapSource[]> quadros = new Dictionary<string, BitmapSource[]>();
-        readonly DispatcherTimer animacao, volta;
-        string estado = "ocioso", estadoBase = "ocioso";
-        int quadro;
         Balao balao;
 
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
@@ -1109,15 +1193,14 @@ namespace VZExecutivo
             ToolTip = Dicas["ocioso"];
             if (dono != IntPtr.Zero) new System.Windows.Interop.WindowInteropHelper(this) { Owner = dono };
 
-            foreach (var kv in EsquadroSprites.Quadros) quadros[kv.Key] = kv.Value.Select(Desenhar).ToArray();
-            figura = new Image { Width = 56, Height = 56, Source = quadros["ocioso"][0], Stretch = Stretch.Uniform };
-            RenderOptions.SetBitmapScalingMode(figura, BitmapScalingMode.NearestNeighbor);   // pixel nítido, sem borrar
+            figura.HumorMudou += e => ToolTip = Dicas.TryGetValue(e, out var d) ? d : Dicas["ocioso"];
             circulo = new Border
             {
                 Width = 66, Height = 66, CornerRadius = new CornerRadius(33), Background = Brushes.White,
                 BorderBrush = new SolidColorBrush(Color.FromRgb(0x16, 0x17, 0x1A)), BorderThickness = new Thickness(2), Cursor = Cursors.Hand,
                 Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Black, BlurRadius = 18, ShadowDepth = 4, Opacity = 0.30 },
-                Child = figura, RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = escala
+                // o Esquadro fica dentro do círculo, com respiro, e nunca passa da borda quando pula ou balança
+                Child = new Grid { Width = 62, Height = 62, ClipToBounds = true, Clip = new EllipseGeometry(new Point(31, 31), 31, 31), Children = { figura } }, RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = escala
             };
             badgeTexto = new TextBlock { FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             badge = new Border { MinWidth = 22, Height = 22, CornerRadius = new CornerRadius(11), Background = new SolidColorBrush(Color.FromRgb(0x16, 0x17, 0x1A)), BorderBrush = Brushes.White, BorderThickness = new Thickness(1.5), Padding = new Thickness(5, 0, 5, 0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 3, 3, 0), Child = badgeTexto, Visibility = Visibility.Collapsed, IsHitTestVisible = false };
@@ -1135,25 +1218,8 @@ namespace VZExecutivo
                 if (Math.Abs(Left - x) < 4 && Math.Abs(Top - y) < 4) { balao?.Hide(); janela.Expandir(); }   // não arrastou: foi um clique
             };
 
-            animacao = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(160) };
-            animacao.Tick += (s, e) => { var q = quadros[estado]; quadro = (quadro + 1) % q.Length; figura.Source = q[quadro]; };
-            volta = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
-            volta.Tick += (s, e) => { volta.Stop(); Estado(estadoBase); };
-            IsVisibleChanged += (s, e) => { if (IsVisible) animacao.Start(); else { animacao.Stop(); balao?.Hide(); } };
-            Closed += (s, e) => { animacao.Stop(); volta.Stop(); balao?.Close(); };
-        }
-
-        /// <summary>Um quadro do sprite (32 × 32, uma letra da paleta por pixel) em bitmap.</summary>
-        static BitmapSource Desenhar(string[] linhas)
-        {
-            int h = linhas.Length, w = linhas[0].Length;
-            var px = new uint[w * h];
-            for (int y = 0; y < h; y++)
-                for (int x = 0; x < w && x < linhas[y].Length; x++)
-                    px[y * w + x] = EsquadroSprites.Paleta.TryGetValue(linhas[y][x], out var c) ? c : 0u;
-            var bmp = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, px, w * 4);
-            bmp.Freeze();
-            return bmp;
+            IsVisibleChanged += (s, e) => { if (!IsVisible) balao?.Hide(); };
+            Closed += (s, e) => balao?.Close();
         }
 
         /// <summary>Na primeira vez, no canto superior direito da área de desenho do Revit; depois, onde o usuário deixou.</summary>
@@ -1182,22 +1248,8 @@ namespace VZExecutivo
             badge.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        /// <summary>Humor de repouso (ocioso ou faltando dado): vale quando não há execução nem reação em curso.</summary>
-        public void Base(string e)
-        {
-            estadoBase = quadros.ContainsKey(e) ? e : "ocioso";
-            if (!volta.IsEnabled && estado != "rodando") Estado(estadoBase);
-        }
-
-        /// <summary>Troca o estado do Esquadro; temporario = volta ao humor de repouso depois de 8 s.</summary>
-        public void Estado(string e, bool temporario = false)
-        {
-            if (!quadros.ContainsKey(e)) e = "ocioso";
-            volta.Stop();
-            if (e != estado) { estado = e; quadro = 0; figura.Source = quadros[e][0]; }
-            ToolTip = Dicas.TryGetValue(e, out var d) ? d : Dicas["ocioso"];
-            if (temporario) volta.Start();
-        }
+        public void Base(string e) => figura.Base(e);
+        public void Estado(string e, bool temporario = false) => figura.Estado(e, temporario);
 
         /// <summary>Balão curto ao lado do ícone, some sozinho em 5 s (só quando o ícone está na tela).</summary>
         public void Falar(string texto)
@@ -1205,6 +1257,7 @@ namespace VZExecutivo
             if (!IsVisible || string.IsNullOrWhiteSpace(texto)) return;
             if (balao == null) { balao = new Balao(); var h = new System.Windows.Interop.WindowInteropHelper(this).Owner; if (h != IntPtr.Zero) new System.Windows.Interop.WindowInteropHelper(balao) { Owner = h }; }
             balao.Dizer(texto, this);
+            figura.Pular();
         }
     }
 
