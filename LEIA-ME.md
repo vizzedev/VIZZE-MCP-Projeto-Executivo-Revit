@@ -7,9 +7,11 @@ Pontos elétricos e iluminação, Forro, Bancadas, Esquadrias, Paginação de pi
 ser retraído para só os ícones, e os **Dados do projeto** ficam recolhidos num item da lateral (com o número de dados que
 faltam), abrindo sozinhos quando Simular/Aplicar precisa deles.
 A janela não trava o Revit: pode ficar aberta ao lado do modelo ou ser recolhida (botão ⤡ ou minimizar) num ícone
-flutuante sobre o Revit, que dá para arrastar; um clique no ícone abre a janela de novo. No ícone mora o **Esquadro**,
-o personagem em pixel art do VZ Executivo: ele muda de cara quando falta dado, enquanto as rotinas rodam, ao concluir
-ou quando dá erro, e fala uma frase curta só nesses momentos.
+flutuante sobre o Revit, que dá para arrastar; um clique no ícone abre a janela de novo. O **Esquadro**, personagem em
+pixel art do VZ Executivo, fica no rodapé da janela (com um balão de comentários e o resumo da seleção) e no ícone
+flutuante quando ela está recolhida. Ele está sempre se mexendo (respira, pisca, olha para os lados, dá pulinhos),
+muda de jeito quando falta dado, enquanto as rotinas rodam, ao concluir e quando dá erro, e comenta a disciplina
+escolhida e cada um desses momentos. Clicar nele mostra uma dica.
 
 ## Para os usuários
 1. Baixe o instalador mais recente em **Releases** (`VZExecutivo-Instalador-<versão>.exe`).
