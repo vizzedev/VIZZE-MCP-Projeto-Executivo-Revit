@@ -77,7 +77,7 @@ namespace VZExecutivo
         /// <summary>Lê o menu.json da pasta-base (addin\menu.json) ou, se não houver, o que vem com a DLL.</summary>
         public static Catalogo Carregar(out string origem)
         {
-            var baseDir = PastaBase();
+            var baseDir = Atualizador.Desenvolvimento ? PastaBase() : null;   // instalado pelo instalador: rotinas do GitHub
             var candidatos = new List<string>();
             if (baseDir != null) candidatos.Add(Path.Combine(baseDir, "addin", "menu.json"));   // computador de desenvolvimento
             candidatos.Add(Path.Combine(Atualizador.PastaRotinas, "menu.json"));                // usuários: rotinas baixadas do GitHub
@@ -94,7 +94,7 @@ namespace VZExecutivo
         public static List<string> PastasDeScripts()
         {
             var l = new List<string>();
-            var baseDir = PastaBase();
+            var baseDir = Atualizador.Desenvolvimento ? PastaBase() : null;   // instalado pelo instalador: rotinas do GitHub
             if (baseDir != null) l.Add(Path.Combine(baseDir, "skill", "scripts"));
             l.Add(Path.Combine(Atualizador.PastaRotinas, "scripts"));
             l.Add(Path.Combine(PastaDll, "scripts"));
