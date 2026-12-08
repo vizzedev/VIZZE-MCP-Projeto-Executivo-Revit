@@ -378,10 +378,10 @@ namespace VZExecutivo
             // versões + recarregar
             var base_ = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
             base_.Children.Add(Divisoria(new Thickness(0, 0, 0, 8)));
-            var bRec = new Button { Style = (Style)Recursos()["Lk"], HorizontalAlignment = HorizontalAlignment.Left, ToolTip = "Baixa a versão mais nova das rotinas e do menu e monta a janela de novo" };
+            var bRec = new Button { Style = (Style)Recursos()["Lk"], HorizontalAlignment = HorizontalAlignment.Left, ToolTip = "Procura no GitHub a versão mais nova do suplemento, das rotinas e do menu. Rotinas e menu valem na hora; o suplemento novo, quando o Revit for reaberto." };
             var conteudoRec = new StackPanel { Orientation = Orientation.Horizontal };
             conteudoRec.Children.Add(Icone("recarregar", 16, Texto2));
-            var tRec = new TextBlock { Text = "Recarregar menu", Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            var tRec = new TextBlock { Text = "Atualizar", Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             conteudoRec.Children.Add(tRec); soComMenuAberto.Add(tRec);
             bRec.Content = conteudoRec; bRec.Click += (s, e) => Recarregar();
             // retrair o menu lateral: fica só a coluna de ícones
@@ -529,8 +529,7 @@ namespace VZExecutivo
         void PreencherMenu()
         {
             painelMenu.Children.Clear(); painelNav.Children.Clear(); caixasItens.Clear(); grupos.Clear(); ativo = null;
-            versoes.Text = "suplemento " + typeof(Janela).Assembly.GetName().Version.ToString(3) + "  ·  menu " + (cat.versao ?? "?");
-            versoes.ToolTip = "Menu lido de " + origemMenu;
+            MostrarVersoes();
             string faseAtual = null;
             foreach (var menu in cat.menus)
             {
@@ -928,10 +927,33 @@ namespace VZExecutivo
             ((FrameworkElement)((Canvas)setaLog.Parent).Parent).RenderTransform = new RotateTransform(abrir ? 0 : -90);
         }
 
+        void MostrarVersoes()
+        {
+            var pronta = Atualizador.VersaoPronta;
+            versoes.Text = "suplemento " + Atualizador.VersaoAtual.ToString(3) + "  ·  menu " + (cat.versao ?? "?")
+                + (pronta != null ? "\n" + pronta.ToString(3) + " baixada: reabra o Revit" : "");
+            versoes.ToolTip = "Menu lido de " + origemMenu + "\nSuplemento em " + Catalogo.PastaDll
+                + (Atualizador.InstaladoPeloLancador ? "" : "\n(cópia manual: não se atualiza sozinho; rode o instalador)")
+                + "\nRegistro das atualizações: " + System.IO.Path.Combine(Atualizador.PastaLocal, "atualizacao.log");
+        }
+
+        bool atualizando;
+
+        /// <summary>Botão Atualizar: rotinas e menu (valem na hora) e suplemento (baixado em segundo plano; vale ao reabrir o Revit).</summary>
         void Recarregar()
         {
+            if (atualizando) return;
+            atualizando = true;
             try { var av = Atualizador.AtualizarRotinas(8, false, true); if (av != null) Escrever(av); cat = Catalogo.Carregar(out origemMenu); PreencherMenu(); PreencherCampos(); Atualizar(); Escrever("Menu recarregado de " + origemMenu); }
             catch (Exception ex) { Escrever("✗ " + ex.Message); }
+            Escrever("Procurando versão nova do suplemento…");
+            System.Threading.Tasks.Task.Run(() => Atualizador.AtualizarNucleo(true)).ContinueWith(t =>
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    atualizando = false;
+                    Escrever(t.IsFaulted ? "✗ " + t.Exception?.GetBaseException().Message : t.Result ?? "Nada novo no suplemento.");
+                    MostrarVersoes();
+                })));
         }
 
         public void Avisar(string s) => Escrever(s);
