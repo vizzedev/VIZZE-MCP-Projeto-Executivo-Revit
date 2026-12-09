@@ -112,7 +112,7 @@ Levantamento das anotações do projeto de referência (14 pranchas ARQ + DET) e
 | Cortes | chamadas vermelhas (telha, laje, forro, pingadeira, calha); "REVEST. …" e "PISO …" por ambiente | chamadas pelo nome do tipo (coluna à direita, escalonadas 4 mm); REVEST./PISO por ambiente cortado |
 | Fachadas | materiais externos (pintura, pedra, vidro, porta), telha | material da camada externa das paredes + telhado |
 | Forro | texto com fundo: nome do ambiente, "FORRO= 2,70m" e o tipo do forro (resposta nº 13 + C9 do arquiteto, 09/12/2026) | altura do forro sobre o piso |
-| Tomadas/iluminação | "Tomada h= 70cm", "Ponto p/ geladeira h= 1,10m", "Ponto de espera para LED" | peças fora das alturas da legenda (0,30/1,10/2,40 — resposta nº 14 do arquiteto, 09/12/2026) ou com Comentários |
+| Tomadas/iluminação | "Tomada h= 70cm", "Ponto p/ geladeira h= 1,10m", "Ponto de espera para LED" | peças fora das alturas da legenda (0,30/1,10/2,40 — resposta nº 14 do arquiteto, 09/12/2026) ou com Comentários; texto "VIZZE_TEXTO ARIAL 1,0 VERMELHO" junto do ponto, sem linha de chamada (resposta C19) |
 | DET bancadas | cubas/torneiras com fabricante, pedra, rodabase, "Medidas livres, não considerado 2cm embutimento." | louças (família/tipo/fabricante), material da bancada, a nota de medidas livres |
 
 Regras: o texto vem do modelo (nome do tipo sem "VZ-"/"Acabamento", material, Comentários, parâmetros de acabamento do

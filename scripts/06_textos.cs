@@ -11,7 +11,8 @@
 //   forro      — no meio de cada ambiente, texto COM FUNDO (opaco) com nome do ambiente, altura e tipo do forro
 //                (resposta nº 13 + C9 do arquiteto, 09/12/2026): "SALA" / "FORRO= 2,80m" / "<TIPO DO FORRO>". Usa um tipo de
 //                texto opaco do tamanho da nota; se não houver, cria "<tipo da nota> FUNDO" (cópia com fundo opaco).
-//   tomadas / iluminacao — rótulo com linha de chamada nas peças que fogem do padrão: alturas padrão 0,30 / 1,10 / 2,40 m
+//   tomadas / iluminacao — rótulo SEM linha de chamada, junto do ponto, em "VIZZE_TEXTO ARIAL 1,0 VERMELHO" (pontos
+//                especiais como no padrão — resposta C19 do arquiteto, 09/12/2026) nas peças que fogem do padrão: alturas padrão 0,30 / 1,10 / 2,40 m
 //                (resposta nº 14 do arquiteto, 09/12/2026; antes 0,30 / 0,70 / 1,10 / 1,40 / 2,20); peça em outra altura
 //                ganha a altura em texto ("Tomada h= 90cm"); com Comentários preenchidos também ("Ponto p/ geladeira h= 1,10m");
 //                na iluminação, luminária de parede ou prateleira (hospedada em parede ou "ARANDELA", "PAREDE",
@@ -88,6 +89,9 @@ Func<TextNoteType, int> Cor = tt => tt.get_Parameter(BuiltInParameter.LINE_COLOR
 Func<TextNoteType, bool> Vermelho = tt => { int c = Cor(tt); return (c & 255) > 120 && ((c >> 8) & 255) < 60 && ((c >> 16) & 255) < 60; };
 var tChamada = tiposT.Where(Vermelho).Where(tt => Tam(tt) >= 1.5).OrderBy(tt => Math.Abs(Tam(tt) - 1.8)).FirstOrDefault() ?? tiposT.OrderBy(tt => Math.Abs(Tam(tt) - 1.8)).First();
 var tNota = tiposT.Where(tt => !Vermelho(tt) && Tam(tt) >= 1.5).OrderBy(tt => Math.Abs(Tam(tt) - 1.8)).ThenBy(tt => SemAcento(tt.Name).Contains("PRETO") ? 0 : 1).FirstOrDefault() ?? tChamada;
+/* pontos especiais de tomadas e iluminação (resposta C19): 1,0 mm vermelho, sem chamada */
+var tEsp = AcharNomeVZ(tiposT.Cast<Element>(), NomesVZ("texto_arial_1_0_vermelho", new[] { "VIZZE_TEXTO ARIAL 1,0 VERMELHO" })) as TextNoteType
+    ?? tiposT.Where(Vermelho).OrderBy(tt => Math.Abs(Tam(tt) - 1.0)).FirstOrDefault() ?? tChamada;
 /* texto do forro com fundo opaco (resposta C9): TEXT_BACKGROUND 0 = opaco */
 TextNoteType tFundo = null;
 Func<TextNoteType> TipoFundo = () => {
@@ -154,13 +158,14 @@ using (var t = new Transaction(document, "Skill: textos")) {
         if (vista == null) { log.AppendLine(nome + ": vista não encontrada"); continue; }
         var modo = Modo(vista); if (modo == "") { log.AppendLine(nome + ": modo não reconhecido (informe em parameters[1])"); continue; }
         double esc = vista.Scale; Func<double, double> Pap = mm => F(mm / 1000.0 * esc);   // mm no papel → pés no modelo
-        var existentes = new FilteredElementCollector(document, vista.Id).OfClass(typeof(TextNote)).Cast<TextNote>().Where(x => x.GetTypeId() == tChamada.Id || x.Text.StartsWith("FORRO=") || (modo == "forro" && x.Text.Contains("FORRO= ")) || x.Text.StartsWith("PROJEÇÃO ") || x.Text.StartsWith("Medidas livres")
+        var existentes = new FilteredElementCollector(document, vista.Id).OfClass(typeof(TextNote)).Cast<TextNote>().Where(x => x.GetTypeId() == tChamada.Id || ((modo == "tomadas" || modo == "iluminacao") && x.GetTypeId() == tEsp.Id) || x.Text.StartsWith("FORRO=") || (modo == "forro" && x.Text.Contains("FORRO= ")) || x.Text.StartsWith("PROJEÇÃO ") || x.Text.StartsWith("Medidas livres")
             || (modo == "paginacao" && (x.Text.StartsWith("PISO ") || x.Text.StartsWith("SOLEIRA DE PEDRA") || x.Text.StartsWith("RALOS CONFORME") || x.Text.StartsWith("ÁREAS EXTERNAS: CANALETA")))
             || (modo == "corte" && x.GetTypeId() == tNota.Id && (x.Text.StartsWith("REVEST. ") || x.Text.StartsWith("PISO "))) || (modo == "cobertura" && x.GetTypeId() == tNota.Id && x.Text.Contains("i = "))).ToList();
         if (existentes.Count > 0) { if (refazer) document.Delete(existentes.Select(x => x.Id).ToList()); else { log.AppendLine(nome + " [" + modo + "]: já tem " + existentes.Count + " anotações da skill — pulada (use \"refazer\")"); continue; } }
         int n = 0; var avisos = new List<string>();
         var optE = new TextNoteOptions(tChamada.Id) { HorizontalAlignment = HorizontalTextAlignment.Left };
         var optC = new TextNoteOptions(tNota.Id) { HorizontalAlignment = HorizontalTextAlignment.Center };
+        var optEsp = new TextNoteOptions(tEsp.Id) { HorizontalAlignment = HorizontalTextAlignment.Center };
         // texto com linha de chamada até o ponto "alvo"
         Action<string, XYZ, XYZ> Chamada = (txt, pos, alvo) => { try { var tn = TextNote.Create(document, vista.Id, pos, txt, optE); var ld = tn.AddLeader(TextNoteLeaderTypes.TNLT_STRAIGHT_L); ld.End = alvo; n++; } catch (Exception ex) { avisos.Add("\"" + txt + "\": " + ex.Message); } };
         Action<string, XYZ, TextNoteOptions> Texto = (txt, pos, op) => { try { TextNote.Create(document, vista.Id, pos, txt, op); n++; } catch (Exception ex) { avisos.Add("\"" + txt + "\": " + ex.Message); } };
@@ -230,7 +235,8 @@ using (var t = new Transaction(document, "Skill: textos")) {
                 string txt = !string.IsNullOrWhiteSpace(com) ? com.Trim() + ((modo == "tomadas" || deParede) && hTxt != "" && !com.Contains("h=") ? " h= " + hTxt : "")
                     : deParede ? Limpo(fi.Symbol.Name) + " h= " + hTxt : "Tomada h= " + hTxt;
                 var f = new XYZ(fi.FacingOrientation.X, fi.FacingOrientation.Y, 0); if (f.GetLength() < 0.5) f = XYZ.BasisY; f = f.Normalize();
-                var pos = lp.Point + f.Multiply(Pap(9)) + new XYZ(Pap(2), 0, 0); Chamada(txt, new XYZ(pos.X, pos.Y, z), new XYZ(lp.Point.X, lp.Point.Y, z));
+                /* resposta C19: como no padrão — texto 1,0 mm vermelho, sem chamada, junto do ponto */
+                var pos = lp.Point + f.Multiply(Pap(4)); Texto(txt, new XYZ(pos.X, pos.Y, z), optEsp);
             }
             if (n == 0) avisos.Add("nenhuma peça fora do padrão ou com Comentários — nada a anotar");
         }

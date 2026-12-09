@@ -156,6 +156,8 @@ Valem por cima do que `02_proposta.cs` e `06_cotar_pranchas.cs` (modo `layout`) 
 - **Paginação** (resposta nº 4 + C8, 09/12/2026): símbolo "VIZZE_SÍMBOLO PAGINAÇÃO PISO 2" (ligado à LEGENDA PAGINAÇÃO)
   + texto "PISO <acabamento>"; seta "VIZZE_SETA PAGINAÇÃO DE PISO" no início; soleira com contorno "VIZZE_PROJEÇÃO MAGENTA" e
   chamada "SOLEIRA DE PEDRA / <material>" — `06_textos.cs` modo `paginacao`. O tipo do símbolo na legenda é escolhido à mão.
+- **Pontos especiais** (tomadas e iluminação fora do padrão ou com Comentários; resposta C19, 09/12/2026): como no padrão,
+  "VIZZE_TEXTO ARIAL 1,0 VERMELHO" junto do ponto, sem linha de chamada — `06_textos.cs` modos `tomadas`/`iluminacao`.
 - **Cota do lote por fora, próxima dos muros, em TODOS os lados** (frente, laterais e fundos) — rotina
   `scripts/02_cotas_lote.cs` (`[vistas]`, `"refazer"`; padrão: TODAS as plantas — resposta nº 21 do arquiteto, 09/12/2026 —, menos as EXECUTIVO, que já têm o total do
   terreno na 3ª linha do `06_anotar_planta.cs`, e as ampliações). Uma cota
