@@ -111,5 +111,22 @@ Todas as plantas a 1:50; legendas a 1:25 (tomadas, paginação) e 1:50 (forro).
 | Detalhamento de bancadas (proposta) | [6d-detalhamentos-e-pintura/bancadas-PROPOSTA.md](6d-detalhamentos-e-pintura/bancadas-PROPOSTA.md) | contradiz (1:50, não 1:25; 2 elevações), acrescenta (cotas da pedra) |
 | Caderno de pintura (proposta) | [6d-detalhamentos-e-pintura/caderno-de-pintura-PROPOSTA.md](6d-detalhamentos-e-pintura/caderno-de-pintura-PROPOSTA.md) | acrescenta (símbolo numerado por face + legenda cor/fabricante) |
 
+### 7. Folhas (gabarito de montagem)
+Coordenadas em mm a partir do canto inferior esquerdo do carimbo. Substitui, onde diverge, o [gabarito-folhas.md](../gabarito-folhas.md) do projeto de referência anterior.
+
+| Ação | Arquivo | Situação |
+|---|---|---|
+| Regras comuns (carimbo, títulos, conteúdo, numeração) | [7-folhas/7-regras-comuns-das-folhas.md](7-folhas/7-regras-comuns-das-folhas.md) | confirma (VISTAS e i/N), acrescenta (carimbo DETALHES 7–11; conteúdo em texto), corrige (DETALHAMENTO i/5) |
+| 7.0 Folha da proposta | [7-folhas/7.0-folha-da-proposta.md](7-folhas/7.0-folha-da-proposta.md) | confirma, acrescenta (implantação de layout) |
+| 7.1 Folha do executivo | [7-folhas/7.1-folha-do-executivo.md](7-folhas/7.1-folha-do-executivo.md) | confirma (arranjo), corrige (posições das legendas e tabelas) |
+| 7.2 Folha da cobertura | [7-folhas/7.2-folha-cobertura.md](7-folhas/7.2-folha-cobertura.md) | contradiz (1:50 e maquetes, sem situação) |
+| 7.2b Folhas dos cortes | [7-folhas/7.2b-folhas-dos-cortes.md](7-folhas/7.2b-folhas-dos-cortes.md) | contradiz (3 cortes a 1:75 numa folha; 2 a 1:50 na outra) |
+| 7.2c Folhas das fachadas | [7-folhas/7.2c-folhas-das-fachadas.md](7-folhas/7.2c-folhas-das-fachadas.md) | contradiz (3 fachadas na 1ª; perspectiva embaixo), acrescenta (frontal sem muro) |
+| 7.3 Folhas de tomadas e iluminação | [7-folhas/7.3-folhas-de-tomadas-e-iluminacao.md](7-folhas/7.3-folhas-de-tomadas-e-iluminacao.md) | contradiz (uma folha para cada, 1:50) |
+| 7.3b Folha do forro | [7-folhas/7.3b-folha-do-forro.md](7-folhas/7.3b-folha-do-forro.md) | contradiz (sem elevações de iluminação) |
+| 7.3d Folhas da paginação | [7-folhas/7.3d-folhas-da-paginacao.md](7-folhas/7.3d-folhas-da-paginacao.md) | confirma (linha por ambiente molhado), corrige (até 6 elevações; 1:50; folha própria) |
+| 7.6 QR code / 7.7 folhas vazias | [7-folhas/7.6-qr-code-e-7.7-folhas-vazias.md](7-folhas/7.6-qr-code-e-7.7-folhas-vazias.md) | sem dado no padrão |
+| 7.8 Folhas do detalhamento A3 | [7-folhas/7.8-folhas-do-detalhamento-A3.md](7-folhas/7.8-folhas-do-detalhamento-A3.md) | confirma (portas, janelas, bancadas + tabelas), acrescenta (caderno de pintura) |
+
 Os próximos grupos ( 3 e 4 Pavimento e cobertura, 5 Cortes e fachadas, 6 Elétrica, forro e paginação,
 7 Folhas) entram aqui conforme ficam prontos. Ver também [folhas.md](folhas.md) e [divergencias.md](divergencias.md).
