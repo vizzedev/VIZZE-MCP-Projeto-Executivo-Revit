@@ -1,8 +1,9 @@
 // SKILL EXECUTIVO REVIT — Fase 6: símbolo de norte DENTRO das vistas (regra do arquiteto, 23/11/2026)
 // send_code_to_revit · transactionMode "none"
 // Regra: a família de anotação "VZ-Norte" vai em cada planta — implantação (layout e executiva), plantas baixas executivas
-//   de todos os pavimentos, plantas de layout e cobertura — nunca solta na folha. Junto à quina do lote do lado da rua, por
-//   fora das cotas (~22 mm de papel além da cota mais externa da frente e ~20 mm além da divisa lateral de cima/direita).
+//   de todos os pavimentos, plantas de layout e cobertura — nunca solta na folha. SEMPRE no canto superior direito do
+//   desenho (regra do arquiteto, 09/12/2026): à direita do desenho, 12 mm de papel além do que estiver mais à direita
+//   (lote, cotas, anotações), com o topo alinhado ao topo do desenho. "Direita" e "cima" são as da vista.
 //   Se o recorte estiver ligado, amplia o recorte para conter o norte e repõe as vistas na folha pelo canto superior esquerdo.
 // parameters[0] = vistas separadas por ";" (vazio = plantas com EXECUTIVO, LAYOUT, IMPLANTA ou COBERTURA no nome)
 // parameters[1] = cardeal para onde a frente do lote está voltada: N, S, L ou O (vazio = N)
@@ -55,13 +56,15 @@ using (var tr = new Transaction(doc, "Skill: norte nas vistas")) {
         if (ja.Count > 0 && P(2).ToLower() != "refazer") { log.AppendLine(v.Name + ": já tem norte (use \"refazer\")"); continue; }
         if (ja.Count > 0) doc.Delete(ja);
         double s = v.Scale;
-        // cota mais externa do lado da frente e do lado t
-        double extN = 0, extT = 0;
-        foreach (var dm in new FilteredElementCollector(doc, v.Id).OfClass(typeof(Dimension)).Cast<Dimension>().Where(d => d.OwnerViewId == v.Id)) {
-            var b = dm.get_BoundingBox(v); if (b == null) continue;
-            foreach (var p in new[] { b.Min, b.Max }) { extN = Math.Max(extN, (p - quina).DotProduct(n)); extT = Math.Max(extT, (p - quina).DotProduct(t)); }
+        /* extremos do desenho na direção direita/cima da vista: lote + cotas e anotações da própria vista */
+        XYZ dir = v.RightDirection, cima = v.UpDirection; double maxR = double.MinValue, maxU = double.MinValue;
+        var pts = new List<XYZ> { new XYZ(x0, y0, 0), new XYZ(x1, y0, 0), new XYZ(x0, y1, 0), new XYZ(x1, y1, 0) };
+        foreach (var el in new FilteredElementCollector(doc, v.Id).WhereElementIsNotElementType().Where(e => e.OwnerViewId == v.Id && e.Category != null && e.Category.CategoryType == CategoryType.Annotation && !(e is FamilyInstance fi0 && fi0.Symbol.Id == simbolo.Id))) {
+            var b = el.get_BoundingBox(v); if (b == null) continue; pts.Add(b.Min); pts.Add(b.Max);
         }
-        var pos = quina + n * (extN + MM(22) * s) + t * (Math.Max(0, Math.Min(extT, MM(6) * s)) + MM(20) * s);
+        foreach (var p in pts) { maxR = Math.Max(maxR, p.DotProduct(dir)); maxU = Math.Max(maxU, p.DotProduct(cima)); }
+        double baseR = cen.DotProduct(dir), baseU = cen.DotProduct(cima);
+        var pos = cen + dir * (maxR - baseR + MM(12) * s) + cima * (maxU - baseU - MM(8) * s);
         pos = new XYZ(pos.X, pos.Y, v.GenLevel != null ? v.GenLevel.Elevation : 0);
         var inst = doc.Create.NewFamilyInstance(pos, simbolo, v);
         if (Math.Abs(ang) > 1e-6) ElementTransformUtils.RotateElement(doc, inst.Id, Line.CreateBound(pos, pos + XYZ.BasisZ), ang);
