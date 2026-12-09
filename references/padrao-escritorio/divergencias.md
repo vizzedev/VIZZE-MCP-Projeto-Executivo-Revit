@@ -1,205 +1,70 @@
-# Divergências, em ordem de impacto
+# Divergências: decididas e pendentes
 
-Esta é uma lista só. No topo estão as divergências que mudam mais folhas ou mais rotinas, e embaixo os problemas do
-próprio arquivo padrão. Cada item traz:
-- onde aparece;
-- o que o padrão faz e o que a skill faz hoje;
-- **uma pergunta objetiva** para o arquiteto.
+As 35 perguntas da rodada anterior foram respondidas pelo arquiteto em 09/12/2026. A regra decidida está em cada arquivo
+de ação (seção "Regra confirmada pelo arquiteto (09/12/2026)") e o roteiro de mudança dos scripts no
+[README](README.md#o-que-muda-nos-scripts).
 
-O detalhe e as medidas estão no arquivo da ação.
+## Pendente
 
-Já decidido e fora da lista:
-- nomes de tipo, resolvido pelo PR #11, com prefixo único `VIZZE_`;
-- grama e terra unificados;
-- filtros de disciplina mantidos;
-- norte no canto superior direito;
-- cota interna do layout (1.1);
-- níveis 1.4 e 3.1.
+### Dúvidas novas abertas pelas respostas (em ordem de impacto)
+1. **Circuito** (6.3): a rotina lê o número do circuito do circuito elétrico do Revit (sistema) ou de um parâmetro de texto na luminária e no interruptor?
+2. **Cotas internas do executivo** (3.9): por onde passam as 2 cadeias de cada direção? Proposta: pelas duas faixas de ambientes com mais paredes.
+3. **Folha 2** (7.2): cobertura + situação (o menu) ou cobertura + maquetes eletrônicas (o padrão)? A resposta 2 não tratou.
+4. **Folha do forro** (7.3b): com ou sem as elevações de iluminação dos ambientes? A resposta 2 não tratou.
+5. **Planta de hidro** (6.6): escala e posição da prancha (proposta: 1:50, logo depois de tomadas e iluminação)? Tem legenda própria, e com quais símbolos?
+6. **Carimbo** (2.1): quais campos do carimbo recebem as áreas calculadas (terreno, construída, permeável, taxa de ocupação)?
+7. **Fachada frontal sem muro** (7.2c): com "4 fachadas", ela deixa de existir ou vira perspectiva?
+8. **Paginação** (6.5): o texto "PISO <acabamento>" no centro do ambiente continua junto com o símbolo?
+9. **Forro** (6.4): o texto do forro continua com o nome do ambiente e a altura ("FORRO H: 2,70m"), além do tipo?
+10. **Bancadas** (detalhamento): se não couber em 2 folhas nem a 1:50, tira vistas (só 3D + topo) ou reduz a escala?
+11. **Cortes, nível** (5.5): o nível fica logo abaixo do perímetro (bloco único) ou com a origem no piso e o texto alinhado ao bloco?
+12. **Fachadas, cota total** (5.6): a cota total (piso → ponto mais alto) continua como linha separada, ou a cadeia integral basta?
+13. **Fachadas, materiais** (5.4): distância da cadeia de cota até a cabeça do identificador em cada lado (o SKILL.md usa 15 mm)?
+14. **Equipamentos no corte** (5.3): "ficar melhor" no teste = sem sobreposição e com face para marcar? (proposta)
+15. **Tomadas** (6.1): porta e pilar no meio da parede entram como ponto da cadeia?
+16. **Cortes, externa** (5.2): a cadeia externa fica a 3,4 mm (o padrão) ou a 4 mm (SKILL.md:299) da face?
+17. **Implantação** (2.4): a que distância da face do polígono fica a cota? Proposta: 4,3 mm, como a 1ª linha do executivo.
+18. **Faixa cinza das fachadas** (5.7): mesma profundidade da terra dos cortes (1,50 m abaixo do piso)?
+19. **Pontos especiais** (6.3): as notas seguem 1,0 mm, sem chamada (o padrão)?
+20. **Caderno de pintura**: o número do símbolo vem de um parâmetro do material da parede?
+21. **Esquadrias**: "identificador alinhado em cima da linha da parede" vale também na elevação, ou só na planta?
 
-## A. Divergências com a skill (mudam o que as rotinas geram)
+### Sem resposta da rodada anterior
+22. **Sobras no arquivo padrão** (item 30; só a folha de proposta 2/2 foi respondida): 3 nortes e 5 regiões cinza fora do lote na setorização, PAVIMENTO SUPERIOR EXECUTIVO vazio, PAV. SUPERIOR LAYOUT sem anotação, IMPLANTAÇÃO ANTIGA, 10 linhas finas no layout, 5 "LINHA CINZA" na implantação de layout → podem ser ignoradas?
 
-1. **Escala de cortes e fachadas** (5.x, 7.2b, 7.2c).
-   - Padrão: cortes longos e todas as fachadas a 1:75; cortes curtos a 1:50.
-   - Skill: SKILL.md:340 impõe 1:50.
-   → Cortes e fachadas a 1:75 quando o desenho for longo e a 1:50 quando couber, ou sempre 1:50?
-
-2. **Composição das folhas do executivo** (7.x). O padrão tem 11 folhas:
-   1. executivo + implantação;
-   2. cobertura 1:50 + maquetes, sem situação;
-   3. três cortes a 1:75;
-   4. dois cortes a 1:50;
-   5. três fachadas (frontal, frontal sem muro, posterior);
-   6. as laterais;
-   7. tomadas;
-   8. iluminação;
-   9. forro, sem elevações de iluminação;
-   10. paginação geral + cozinha;
-   11. áreas molhadas.
-
-   O menu junta tomadas e iluminação, põe situação com a cobertura, forro com iluminação, e cortes/fachadas 2 por folha.
-   → Adotar a sequência de 11 folhas do padrão como gabarito da montagem?
-
-3. **Cotas verticais dos cortes** (5.2).
-   - Padrão: uma cadeia curta por ambiente (piso → forro → laje → telhado; mediana de 2 trechos).
-   - Skill: SKILL.md:297 e o script pedem cadeia integral do térreo à cobertura.
-   → Por ambiente ou integral?
-
-4. **Paginação** (6.5).
-   - Padrão: símbolos (piso, parede, rodapé) ligados à legenda, seta Duas Setas no início e textos só para soleira e
-     rodabase.
-   - Skill: `06_textos.cs`:21 escreve "PISO <acabamento>" e "INÍCIO DA PAGINAÇÃO".
-   → Símbolos + legenda (o padrão) ou texto (o script)?
-
-5. **Número de comando na iluminação** (6.3).
-   - Padrão: 220 números "01" a "55" ligam cada luminária à tecla que a acende. Nenhuma rotina faz isso.
-   → A numeração luminária ↔ tecla é regra? O número vem do circuito ou da ordem por ambiente?
-
-6. **Cotas internas no executivo** (3.9).
-   - Padrão: cadeias de divisa a divisa atravessando a casa.
-   - Skill: o script apaga cotas internas, e no projeto teste foi pedido tudo por fora.
-   → O executivo leva cadeias internas atravessando a casa?
-
-7. **Cotas das tomadas** (6.1).
-   - Padrão: uma cota de 1 trecho da tomada à referência mais próxima (parede, porta, pilar).
-   - Skill: `06_cotar_pranchas.cs`:6 faz uma cadeia de parede a parede.
-   → Um trecho até a referência mais próxima, ou cadeia?
-
-8. **Cotas da cobertura** (4.1).
-   - Padrão: cadeias por dentro do telhado.
-   - Skill: por fora, nas 4 faces.
-   → Por dentro ou por fora?
-
-9. **Ambientes e níveis nos cortes** (5.5).
-   - Padrão: identificador com nome + área + perímetro, todos numa linha a ~13 mm do térreo; o nível sai do piso com
-     chamada 5,5 mm à direita, um por piso diferente.
-   - Skill: SKILL.md:302 quer nome e nível centralizados, um sob o outro, a 6 mm.
-   → Seguir o padrão?
-
-10. **Terra nos cortes** (5.1).
-    - Padrão: base 1,75 m abaixo do osso.
-    - Skill: SKILL.md:108 e `05_terra_cortes.cs` param no nível da calçada.
-    → Profundidade fixa de 1,75 m ou até a calçada?
-
-11. **Equipamentos nos cortes** (5.3).
-    - Padrão: calha, caixa d'água, condensadora e laje técnica em texto vermelho (1,5 mm a 1:75 e 1,0 mm a 1:50),
-      sem identificador.
-    - Skill: SKILL.md:305 usa identificador de calha e de material.
-    → Texto vermelho ou identificador?
-
-12. **Materiais e cotas das fachadas** (5.4, 5.6).
-    - Padrão:
-      - coluna de materiais à esquerda na frontal e à direita nas outras;
-      - cadeias só onde a altura muda, a 4–6 mm;
-      - total dentro do desenho, só nas laterais.
-    - Skill: coluna sempre à direita, cotas dos dois lados a 4 mm e total à esquerda.
-    → Seguir o padrão?
-
-13. **Texto do forro** (6.4).
-    - Padrão: "NOME / FORRO H: 2,70m", vermelho com fundo, sem identificador de ambiente.
-    - Skill: `06_textos.cs`:11 escreve "FORRO= 2,80m" sob o identificador.
-    → Texto único com fundo (o padrão)?
-
-14. **Notas dos pontos elétricos especiais** (6.3).
-    - Padrão: 1,0 mm, sem chamada, minúsculas, "h=240cm"; a legenda só tem as alturas 0,30 e 1,10.
-    - Skill: texto ~1,8 mm com chamada, e alturas padrão 0,30 / 0,70 / 1,10 / 1,40 / 2,20.
-    → Formato e alturas do padrão?
-
-15. **Escala e vistas das bancadas** (detalhamento).
-    - Padrão: topo + 2 elevações + 3D a 1:50; especificação na 3D.
-    - Skill: `09_montagens.cs`:16 faz topo + frontal + 3D a 1:25.
-    → 1:50 ou 1:25?
-
-16. **Carimbo e conteúdo da prancha** (7, regras comuns).
-    - Padrão: carimbo `VIZZE_PRANCHA A1 DETALHES ARQUITETÔNICO` nas folhas 7 a 11; conteúdo em texto na coluna do
-      carimbo; DETALHAMENTO numerado i/5.
-    - Skill: SKILL.md:285 diz i/4.
-    → Carimbo DETALHES nas folhas de instalações e acabamentos, e conteúdo em texto?
-
-17. **Caderno de pintura** (proposta). O padrão tem 2 folhas A3 (3D frente e fundo; planta com símbolo numerado por
-    face + legenda "PINTURA - cor fabricante"). A skill não tem nada.
-    → O caderno de pintura entra no executivo padrão?
-
-18. **Afastamento das linhas de cota externas do executivo** (3.1).
-    - Padrão: 4,3 / 10 / 15,6 mm.
-    - Script: 5 / 11,5 / 18 mm.
-    → Quais distâncias?
-
-19. **Recuos na implantação** (2.2).
-    - Padrão: cotas azuis.
-    - Script: linha azul tracejada.
-    → Cota ou linha?
-
-20. **Cotas das hachuras da implantação** (2.4).
-    - Padrão: na executiva, cadeias de divisa a divisa; no layout, cotas soltas por lado, por fora, a 0,43 m.
-    → É regra, ou foram desenhistas diferentes?
-
-21. **Cotas do layout** (1.1, 1.2).
-    - Padrão: cotas de posição de portas e móveis (`VIZZE_COTA EXECUTIVO 1-50`); não há cota total do lote na planta,
-      só na implantação de layout, a 0,60 m da divisa.
-    - Script: 0,50 m.
-    → As cotas de posição são padrão do escritório? A cota do lote fica só na implantação?
-
-22. **Cotas L × H das esquadrias e cotas da pedra das bancadas** (detalhamento). Estão no padrão; o 09-caderno-det.md:61
-    diz que são manuais.
-    → Podem ser automáticas?
-
-23. **Pontos de água e gás na planta de tomadas** (6.6). Sem planta de hidro própria, o padrão mostra os pontos na planta
-    de tomadas.
-    → É a regra quando não há projeto de hidro?
-
-24. **Faixa cinza do solo nas fachadas e baldrames nos cortes** (5.7).
-    → Entram sempre?
-
-## B. Problemas do arquivo padrão (não viram regra)
-
-25. **Tipos de cota misturados.** Exemplos:
-    - nas fachadas, 5 de 20 cotas são `VIZZE_COTA 1-50`;
-    - na planta de tomadas, `VIZZE_COTA AZUL 1-50` (8), `VIZZE_COTA 1-50` (4) e `VIZZE_COTA EXECUTIVO 1-100` (1);
-    - no layout, 1 `VIZZE_COTA AZUL 1-50`.
-    → A regra é um tipo só por vista (`VIZZE_COTA EXECUTIVO 1-50`)?
-
-26. **Área construída e área permeável.**
-    - A construída tem 213,22 m² no layout e 208,65 m² na executiva.
-    - A permeável das regiões tem 14,87 / 17,42 m²; a legenda diz 20,97 m² (5,83 %), contra 25 % exigidos (compensados
-      pela caixa de captação).
-    - A piscina está deslocada 0,25 m entre as vistas.
-    → Qual valor vale?
-
-27. **Norte com vetores opostos.** Na executiva o vetor aponta para cima (+12°); no layout aponta para baixo (−14°).
-    → Qual está certo?
-
-28. **Telha.** O tipo de telhado se chama "Telha Metálica" e o material diz "TELHA CERÂMICA" (o texto dos cortes sai do
-    material).
-    → A telha é cerâmica ou metálica?
-
-29. **Marcas de esquadria em texto solto.** P06, P07, P13 e J10 estão em texto, e não no identificador.
-    → Trocar pelo identificador?
-
-30. **Sobras no arquivo:**
-    - 3 nortes e 5 regiões cinza fora do lote na setorização;
-    - PAVIMENTO SUPERIOR EXECUTIVO vazio;
-    - PAV. SUPERIOR LAYOUT sem anotação;
-    - IMPLANTAÇÃO ANTIGA;
-    - folha PROPOSTA 2/2 vazia;
-    - 10 linhas finas no layout;
-    - 5 "LINHA CINZA" na implantação de layout.
-    → Podem ser ignoradas ou apagadas no template?
-
-31. **Nomes e grafias:**
-    - "PÁVIMENTO" nas legendas;
-    - tipos de título "SEM TITULO", "SEM TÍTULO" e "sem título";
-    - identificador de janela e de componente de gabinete com o tipo "Identificador da porta".
-    → Corrigir no template?
-
-32. **Família de bancada com a origem fora da peça.** Nos identificadores B06–B10, o ponto de inserção fica a 237–337 mm
-    da peça.
-    → Corrigir a família?
-
-33. **Hachura GRAMA com padrão importado de DWG de outro projeto.**
-    → Trocar por um padrão do escritório?
-
-34. **Área com 3 casas decimais e perímetro com 4** no identificador de ambiente (13,600 m²; 16,4000 m).
-    → Devem ser 2 casas?
-
-35. **Meio-fio entre −0,60 e −0,40 m.**
-    → Confere com o nível da calçada (−0,40)?
+## Decidido em 09/12/2026
+1. Escala de cortes e fachadas: 1:50; 1:75 quando a 1:50 não couber na folha.
+2. Folhas: não adotar as 11 do padrão; 2 cortes + 2 perspectivas por folha; 4 fachadas, 2 + 2 perspectivas por folha; tomadas e iluminação podem dividir a prancha.
+3. Cortes: cota interna integral; externa do piso até o ponto mais alto da cobertura.
+4. Paginação: símbolo + legenda e texto; soleira com linha de projeção magenta e chamada de texto.
+5. Número na iluminação = circuito; liga interruptor e lâmpada (N lâmpadas por interruptor, N por circuito, lâmpada com vários interruptores).
+6. Executivo: 2 cadeias internas na horizontal e 2 na vertical, mantendo as externas.
+7. Tomadas: cadeia integral e contínua parede → tomada → tomada → parede.
+8. Cobertura: cotada por fora, nas 4 faces.
+9. Cortes: nome, área, perímetro e nível alinhados no meio do ambiente, a 13 mm do piso.
+10. Terra: do piso térreo até 1,5 m abaixo.
+11. Equipamentos no corte: testar identificador e texto vermelho; se um falhar, usar o outro.
+12. Fachadas: 2 cadeias integrais (esquerda e direita) cotando os materiais até o ponto mais alto; identificadores por fora das cotas.
+13. Forro: texto com o tipo do forro, com fundo.
+14. Alturas padrão dos pontos: 0,30 / 1,10 / 2,40; as demais recebem texto.
+15. Bancadas: no máximo duas folhas; analisar, testar e criar a regra.
+16. Carimbo DETALHES nas folhas de instalações e acabamentos; conteúdo em texto.
+17. Caderno de pintura entra no detalhamento.
+18. Linhas de cota externas do executivo: 4,3 / 10 / 15,6 mm.
+19. Recuos: linha + cota + texto informando a linha.
+20. Implantação: volumes cotados por fora, junto às faces de cada polígono, + cotas externas do terreno.
+21. O lote é cotado em todas as plantas.
+22. Cotas L × H das esquadrias e da pedra das bancadas: automáticas.
+23. Planta de hidro e gás separada, com regra e prancha.
+24. Faixa cinza do solo e baldrames: aparecem.
+25. Tipos de cota: layout = cota interna; executivo = vermelha (elementos e paredes); azul só para bancadas.
+26. Áreas: rotina de cálculo pelas hachuras, preenchendo legendas e carimbo.
+27. Norte: sempre para o mesmo lado e na mesma posição da vista.
+28. Telha: identificar pela que estiver no projeto.
+29. Marcas de esquadria: sempre com identificador, alinhado em cima da linha da parede.
+30. Folha de proposta 2/2: reservada ao pavimento superior, quando houver.
+31. Nomes e grafias do template: corrigir.
+32. Família de bancada com origem fora da peça: corrigir.
+33. Hachura da grama: manter a identidade visual, num padrão de preenchimento do escritório.
+34. Área com 3 casas decimais, perímetro com 2.
+35. Meio-fio sempre no nível da calçada.

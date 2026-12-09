@@ -1,8 +1,18 @@
-# Detalhamento de bancadas (proposta)
+# Detalhamento de bancadas
 
 Menu: grupo `bancadas` (DETALHAMENTO DE BANCADAS), ainda sem ações. Rotinas existentes:
 `09_montagens.cs ["criar", "bancadas"]` + `09_montar_folhas_det.cs`; textos em `06_textos.cs ["BANCADAS", "bancada"]`.
 Vistas do padrão: montagens B01…B10 (folha 3/5 - DETALHAMENTO DE BANCADAS) e uma "Ortogonal 3D" por bancada.
+
+## Regra confirmada pelo arquiteto (09/12/2026)
+Resposta 15 e 22 do arquiteto. **Confirmado pelo arquiteto, 09/12/2026.**
+
+- **No máximo duas folhas A3** para todas as bancadas. A rotina testa a escala e o arranjo (1:50 do padrão primeiro; 1:25 só se
+  couber em duas folhas) e escolhe o que cabe.
+- Cotas da pedra: **automáticas** (espessura, profundidade, frontão, altura do piso).
+
+Dúvidas novas:
+- Se não couber em duas folhas nem a 1:50, tira vistas (fica só 3D + topo) ou reduz a escala?
 
 ## 3. Regras
 - **R1. Vistas.**
@@ -41,7 +51,7 @@ Vistas do padrão: montagens B01…B10 (folha 3/5 - DETALHAMENTO DE BANCADAS) e 
 ## 7. Origem
 Projeto padrão, 09/12/2026, check_detalhes/check1 e check_perspectivas/check2. **Deduzido.**
 
-## 8. Perguntas
+## 8. Perguntas — respondidas em 09/12/2026
 1. Qual é a escala das bancadas: 1:50 (o padrão) ou 1:25 (o script)?
 2. A especificação (pedra, cuba, quinas) vai na 3D, em texto vermelho de 1,5 mm sem chamada?
 3. A nota "Medidas livres, não considerado 2cm embutimento" continua?

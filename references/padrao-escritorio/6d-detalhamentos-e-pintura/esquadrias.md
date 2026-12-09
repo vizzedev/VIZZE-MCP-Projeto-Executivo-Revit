@@ -1,8 +1,17 @@
-# Detalhamento de esquadrias (proposta)
+# Detalhamento de esquadrias
 
 Menu: grupo `esquadrias` (DETALHAMENTO DE ESQUADRIAS), ainda sem ações. A rotina existente é
 `09_montagens.cs ["criar", "portas;janelas"]` + `09_montar_folhas_det.cs`.
 Vistas do padrão: as vistas de montagem das portas P01…P17 (folha 1/5) e das janelas J01…J12 (folha 2/5).
+
+## Regra confirmada pelo arquiteto (09/12/2026)
+Resposta 22 e 29 do arquiteto. **Confirmado pelo arquiteto, 09/12/2026.**
+
+- Cotas de largura × altura: **automáticas**, 2 cotas na elevação de cada montagem.
+- Marca: **sempre com identificador** (nunca texto solto), alinhado em cima da linha da parede.
+
+Dúvidas novas:
+- "Em cima da linha da parede" vale também para a elevação, ou só para a planta?
 
 ## 3. Regras
 - **R1. Uma montagem por marca.**
@@ -34,6 +43,6 @@ Vistas do padrão: as vistas de montagem das portas P01…P17 (folha 1/5) e das 
 ## 7. Origem
 Projeto padrão, 09/12/2026, check_detalhes/check1 (94 vistas, 3 revisões sem divergência). **Deduzido.**
 
-## 8. Perguntas
+## 8. Perguntas — respondidas em 09/12/2026
 1. As cotas de largura × altura das esquadrias podem ser automáticas (duas cotas na elevação)?
 2. A marca na elevação é sempre o identificador (e não texto)?

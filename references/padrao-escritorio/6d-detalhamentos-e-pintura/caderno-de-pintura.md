@@ -1,9 +1,17 @@
-# Caderno de pintura (proposta)
+# Caderno de pintura
 
 Sem grupo no menu. Vistas do padrão:
 - folha 4/5 - CADERNO DE PINTURAS: VISTA FRONTAL e VISTA POSTERIOR CADERNO DE PINTURA (3D, 1:150);
 - folha 5/5: PAVIMENTO TERREO CADERNO DE PINTURA PAREDES (planta 1:100, modelo `VIZZE_PLANTA BAIXA CADERNO DE PINTURAS`;
   no padrão: `CADERNO DE PINTURAS`) e LEGENDA PINTURA (1:25).
+
+## Regra confirmada pelo arquiteto (09/12/2026)
+Resposta 17 do arquiteto. **Confirmado pelo arquiteto, 09/12/2026.**
+
+- O caderno de pintura **entra no detalhamento** (folhas A3 do grupo DETALHAMENTO, depois de esquadrias e bancadas).
+
+Dúvidas novas:
+- De onde vem o número do símbolo: um parâmetro do material da parede?
 
 ## 3. Regras
 - **R1. Símbolo numerado em cada parede pintada.**
@@ -37,6 +45,6 @@ Sem grupo no menu. Vistas do padrão:
 ## 7. Origem
 Projeto padrão, 09/12/2026, check_perspectivas/check2 e check_legendas/check1. **Deduzido.**
 
-## 8. Perguntas
+## 8. Perguntas — respondidas em 09/12/2026
 1. O caderno de pintura entra no executivo padrão (folhas 4/5 e 5/5 do detalhamento)?
 2. O número do símbolo vem de um parâmetro do material da parede, ou é escolhido à mão na legenda?

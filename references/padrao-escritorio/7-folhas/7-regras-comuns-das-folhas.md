@@ -7,6 +7,13 @@ Vale para todas as ações do grupo 7. Folhas do padrão (18):
 
 Coordenadas em mm a partir do canto inferior esquerdo do carimbo, centro da viewport.
 
+## Regra confirmada pelo arquiteto (09/12/2026)
+Resposta 16 do arquiteto. **Confirmado pelo arquiteto, 09/12/2026.**
+
+- Folhas de instalações e acabamentos (tomadas, iluminação, forro, paginação, hidro) → carimbo `VIZZE_PRANCHA A1 DETALHES
+  ARQUITETÔNICO`. Plantas, cortes e fachadas → `VIZZE_PRANCHA A1 EXECUTIVO ARQUITETÔNICO`.
+- Conteúdo da prancha em texto, na coluna do carimbo.
+
 ## 3. Regras
 - **R1. Carimbo por grupo.**
   - EXECUTIVO 1 a 6 (plantas, cortes, fachadas) → `VIZZE_PRANCHA A1 EXECUTIVO ARQUITETÔNICO`, 841 × 594.
@@ -51,7 +58,7 @@ Coordenadas em mm a partir do canto inferior esquerdo do carimbo, centro da view
 ## 7. Origem
 Projeto padrão, 09/12/2026, check_folhas/check1 (18 folhas, 3 revisões sem divergência). **Deduzido.**
 
-## 8. Perguntas
+## 8. Perguntas — respondidas em 09/12/2026
 1. Folhas de tomadas, iluminação, forro e paginação usam o carimbo DETALHES, e as de planta, corte e fachada o EXECUTIVO?
 2. O conteúdo da prancha é um texto na coluna do carimbo (o padrão) ou um parâmetro do carimbo?
 3. Algum campo do carimbo (data, autor) deve ser preenchido pela skill?
