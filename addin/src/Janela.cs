@@ -1054,6 +1054,7 @@ namespace VZExecutivo
 
         void Escrever(string s)
         {
+            if (s != null && s.StartsWith(Executor.Marcador)) { Anotar(s); return; }   // referências do passo: só para o relatório
             if (s != null && (s.StartsWith("Concluído:") || s.StartsWith("✗"))) resumoExecucao = s;
             Anotar(s);
             if (s != null) ComentarProgresso(s);
