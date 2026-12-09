@@ -45,20 +45,22 @@ máquina do arquiteto; a troca do master da rede fica para o final das demais ro
 | Tipo de cota | 13 |
 | Cota de ponto | 5 |
 | Tipo de texto | 48 |
-| Família | 378 |
+| Família | 384 |
 | Tipo de família | 321 |
 | Região preenchida | 53 |
 | Estilo de linha | 23 |
 | Padrão de preenchimento | 9 |
 | Padrão de linha | 1 |
 | Modelo de vista | 86 |
-| Filtro | 20 |
-| Tipo de vista | 4 |
-| Material | 150 |
-| Tipo de parede | 19 |
+| Filtro | 31 |
+| Tipo de vista | 11 |
+| Material | 176 |
+| Tipo de parede | 21 |
 | Tipo de piso | 49 |
 | Tipo de forro | 3 |
-| **Total** | **1182** |
+| Tipo de telhado | 6 |
+| Esquema de área | 4 |
+| **Total** | **1244** |
 
 ## Conflitos (decidir antes de renomear no projeto)
 
@@ -94,11 +96,15 @@ máquina do arquiteto; a troca do master da rede fica para o final das demais ro
 - Regiões de grama e terra padronizadas para **VIZZE_GRAMA** e **VIZZE_TERRA**. Onde um documento tiver mais de um
   nome do par (ex.: GRAMA e VERDE GRAMA), `00_padronizar_nomes.cs` passa as regiões para um só tipo e apaga o duplicado
   (no modo simular, só lista).
-- O projeto padrão (Alberto e Kalline) **não é alterado**: só o template base recebe a nomenclatura. Os modelos de vista
+- O projeto padrão **não é alterado**: só o template base recebe a nomenclatura. Os modelos de vista
   sem padrão "1,5", "A" e "v" continuam nele (nenhuma vista os usa).
 - Materiais duplicados do template (".ACABAMENTO_…"/".SUBSTRATO_…" × "VZ-…", e VIZZE_Vidro × VZ-Vidro): "começa sempre
   com o mesmo prefixo". No v2 ficou, em cada par, o material mais usado, com o nome VIZZE_; os usos do outro (camadas e
   parâmetros de material) passaram para ele e o duplicado foi apagado. Nenhum ficou como DUPLICADO.
+- Prefixo único também nos nomes do escritório que estavam sem prefixo (materiais, tipos de vista, telhados, parede
+  cortina, famílias elétricas, filtros sem código de disciplina, esquemas de área), só no v2 local. Onde o nome novo
+  já existia, ficou um só (o mais usado). Os filtros com código de disciplina (ARQ__, ELE__, MOB__…) ficam como estão
+  até decisão do arquiteto. O que é do Revit ou de biblioteca de terceiros não muda.
 
 | Classe | Antigo | Novo | Onde | Decisão |
 |---|---|---|---|---|
@@ -108,9 +114,8 @@ máquina do arquiteto; a troca do master da rede fica para o final das demais ro
 | Região preenchida | VZ-Grama Verde | VIZZE_GRAMA | template | unificar |
 | Região preenchida | EARTH | VIZZE_TERRA | projeto padrão | unificar |
 | Região preenchida | TERRA | VIZZE_TERRA | projeto padrão | unificar |
-| Modelo de vista | 1,5 | 1,5 | projeto padrão | apagado |
-| Modelo de vista | A | A | projeto padrão | apagado |
-| Modelo de vista | v | v | projeto padrão | apagado |
+| Filtro | PRAINHA | VIZZE_PRAINHA | template (v2) | unificado no template |
+| Filtro | VZ-PRAINHA | VIZZE_PRAINHA | template + projeto padrão | unificado no template |
 | Material | .ACABAMENTO_Massa de Assentamento | VIZZE_ACABAMENTO MASSA DE ASSENTAMENTO | template + projeto padrão | unificado no template |
 | Material | VZ-Acabamento Massa de Assentamento | VIZZE_ACABAMENTO MASSA DE ASSENTAMENTO | template + projeto padrão | unificado no template |
 | Material | .ACABAMENTO_Massa de Regularização | VIZZE_ACABAMENTO MASSA DE REGULARIZAÇÃO | template + projeto padrão | unificado no template |
@@ -119,13 +124,28 @@ máquina do arquiteto; a troca do master da rede fica para o final das demais ro
 | Material | VZ-Acabamento Porcelanato 90x90 cm | VIZZE_ACABAMENTO PORCELANATO 90X90 CM | template + projeto padrão | unificado no template |
 | Material | .ACABAMENTO_Reboco | VIZZE_ACABAMENTO REBOCO | template + projeto padrão | unificado no template |
 | Material | VZ-Acabamento Reboco | VIZZE_ACABAMENTO REBOCO | template + projeto padrão | unificado no template |
+| Material | VZ-Amarelo Estacionamento | VIZZE_AMARELO ESTACIONAMENTO | template | unificado no template |
+| Material | amarelo estacionamento | VIZZE_AMARELO ESTACIONAMENTO | template (v2) | unificado no template |
+| Material | Branco | VIZZE_BRANCO | template (v2) | unificado no template |
+| Material | VZ-Branco | VIZZE_BRANCO | template + projeto padrão | unificado no template |
+| Material | CONCREGRAMA | VIZZE_CONCREGRAMA | template (v2) | unificado no template |
+| Material | VZ-Concregrama | VIZZE_CONCREGRAMA | template | unificado no template |
+| Material | Podotátil Amarelo | VIZZE_PODOTÁTIL AMARELO | template (v2) | unificado no template |
+| Material | VZ-Podotátil Amarelo | VIZZE_PODOTÁTIL AMARELO | template | unificado no template |
+| Material | Podotátil Vermelho | VIZZE_PODOTÁTIL VERMELHO | template (v2) | unificado no template |
+| Material | VZ-Podotátil Vermelho | VIZZE_PODOTÁTIL VERMELHO | template | unificado no template |
+| Material | Preto | VIZZE_PRETO | template (v2) | unificado no template |
+| Material | VZ-Preto | VIZZE_PRETO | template + projeto padrão | unificado no template |
 | Material | .SUBSTRATO_Chapisco | VIZZE_SUBSTRATO CHAPISCO | template + projeto padrão | unificado no template |
 | Material | VZ-Substrato Chapisco | VIZZE_SUBSTRATO CHAPISCO | template + projeto padrão | unificado no template |
 | Material | .SUBSTRATO_Emboço | VIZZE_SUBSTRATO EMBOÇO | template + projeto padrão | unificado no template |
 | Material | VZ-Substrato Emboço | VIZZE_SUBSTRATO EMBOÇO | template + projeto padrão | unificado no template |
+| Material | Terra | VIZZE_TERRA | template (v2) | unificado no template |
+| Material | VZ-Terra | VIZZE_TERRA | template | unificado no template |
 | Material | .Vidro | VIZZE_VIDRO | projeto padrão | unificado no template |
 | Material | VIZZE_Vidro | VIZZE_VIDRO | template + projeto padrão | unificado no template |
 | Material | VZ-Vidro | VIZZE_VIDRO | template + projeto padrão | unificado no template |
+| Material | Vidro | VIZZE_VIDRO | template (v2) | unificado no template |
 
 ## Chaves usadas pelos scripts (`config/nomenclatura.json`)
 
@@ -169,6 +189,7 @@ máquina do arquiteto; a troca do master da rede fica para o final das demais ro
 | `regiao_grama` | VIZZE_GRAMA | GRAMA, VERDE GRAMA, VIZZE_GRAMA VERDE, VZ-Grama Verde |
 | `padrao_hachura_lote` | VIZZE_HACHURA CRUZADA 45 | VZ-Hachura Cruzada 45 |
 | `material_calcada` | VIZZE_CALÇADA | VZ-Calçada |
+| `material_meio_fio` | VIZZE_CONCRETO MEIO FIO | CONCRETO MEIO FIO |
 | `linha_recuo` | VIZZE_PROJEÇÃO RECUO | VZ-Projeção Recúo, VZ-RECUO |
 | `linha_projecao_prefixo` | VIZZE_PROJEÇÃO | VZ-PROJEÇÃO, VZ-Projeção |
 | `linha_projecao_preta` | VIZZE_PROJEÇÃO PRETA | VZ-PROJEÇÃO PRETA, VZ-Projeção Preta |
@@ -439,7 +460,11 @@ máquina do arquiteto; a troca do master da rede fica para o final das demais ro
 | VIZZE_INCLINAÇÃO DE TELHADO | VIZZE_INCLINAÇÃO DE TELHADO 1-50 | projeto padrão |  |
 | VZ-Inclinação Telhado ESC 1/50 | VIZZE_INCLINAÇÃO DE TELHADO 1-50 | template |  |
 | VZ-INT-Corpo do nível | VIZZE_INT-CORPO DO NÍVEL | template |  |
+| INTERNET | VIZZE_INTERNET | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
 | VZ-Interruptor | VIZZE_INTERRUPTOR | template + projeto padrão |  |
+| INTERRUPTOR INTERMEDIÁRIO | VIZZE_INTERRUPTOR INTERMEDIÁRIO | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| INTERRUPTOR PARALELO | VIZZE_INTERRUPTOR PARALELO | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| INTERRUPTOR SIMPLES | VIZZE_INTERRUPTOR SIMPLES | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
 | VZ-Inversor fotovoltáico | VIZZE_INVERSOR FOTOVOLTAICO | template + projeto padrão |  |
 | VZ-JANELA EM L | VIZZE_JANELA EM L | projeto padrão |  |
 | VZ-Janela em L | VIZZE_JANELA EM L | template |  |
@@ -621,6 +646,8 @@ máquina do arquiteto; a troca do master da rede fica para o final das demais ro
 | VZ-Terça (60x120) mm | VIZZE_TERÇA (60X120) MM | template |  |
 | VZ-Tomada | VIZZE_TOMADA | template + projeto padrão |  |
 | VZ-Tomada de Piso | VIZZE_TOMADA DE PISO | template |  |
+| TOMADA | VIZZE_TOMADA DISPOSITIVO DE ILUMINAÇÃO | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| TOMADA USB | VIZZE_TOMADA USB | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
 | VZ-Torneira Banheira | VIZZE_TORNEIRA BANHEIRA | template |  |
 | VZ-Torneira de Jardim | VIZZE_TORNEIRA DE JARDIM | template + projeto padrão |  |
 | VZ-Torneira Spin-Deca | VIZZE_TORNEIRA SPIN-DECA | template + projeto padrão |  |
@@ -1082,8 +1109,8 @@ máquina do arquiteto; a troca do master da rede fica para o final das demais ro
 
 | Antigo | Novo | Onde | Nota |
 |---|---|---|---|
-| 1,5 | 1,5 | projeto padrão | APAGADO no projeto padrão em 09/12/2026 (decisão do arquiteto; nenhuma vista usava) |
-| A | A | projeto padrão | APAGADO no projeto padrão em 09/12/2026 (decisão do arquiteto; nenhuma vista usava) |
+| 1,5 | 1,5 | projeto padrão | sem padrão; nenhuma vista usa. Fica como está: o projeto padrão não é alterado (decisão do arquiteto, 09/12/2026) |
+| A | A | projeto padrão | sem padrão; nenhuma vista usa. Fica como está: o projeto padrão não é alterado (decisão do arquiteto, 09/12/2026) |
 | VZ-3D | VIZZE_3D | template |  |
 | .VIZZE_3D_Fundo Cinza Claro | VIZZE_3D FUNDO CINZA CLARO | projeto padrão |  |
 | VZ-3D FUNDO CINZA CLARO | VIZZE_3D FUNDO CINZA CLARO | template |  |
@@ -1170,7 +1197,7 @@ máquina do arquiteto; a troca do master da rede fica para o final das demais ro
 | .VIZZE_TABELA_Título 2.5mm Branco_Corpo 2mm | VIZZE_TABELA TÍTULO 2,5 BRANCO CORPO 2,0 | projeto padrão |  |
 | .VIZZE_VOLUMETRIA | VIZZE_VOLUMETRIA | projeto padrão |  |
 | VZ-VOLUMETRIA | VIZZE_VOLUMETRIA | template |  |
-| v | v | projeto padrão | APAGADO no projeto padrão em 09/12/2026 (decisão do arquiteto; nenhuma vista usava) |
+| v | v | projeto padrão | sem padrão; nenhuma vista usa. Fica como está: o projeto padrão não é alterado (decisão do arquiteto, 09/12/2026) |
 
 ## Filtro
 
@@ -1182,29 +1209,47 @@ máquina do arquiteto; a troca do master da rede fica para o final das demais ro
 | .CADERNO Mobiliário | VIZZE_CADERNO MOBILIÁRIO | template + projeto padrão |  |
 | .Detalhamento Planejados Isolar | VIZZE_DETALHAMENTO PLANEJADOS ISOLAR | template + projeto padrão |  |
 | .Detalhamento Planejados Ocultar | VIZZE_DETALHAMENTO PLANEJADOS OCULTAR | template + projeto padrão |  |
+| Esquadrias - Alumínio | VIZZE_ESQUADRIAS ALUMÍNIO | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| Esquadrias - Madeira | VIZZE_ESQUADRIAS MADEIRA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
 | VZ-FORRO DE GESSO | VIZZE_FORRO DE GESSO | template + projeto padrão |  |
 | VZ-FORRO LAMBRIL | VIZZE_FORRO LAMBRIL | template + projeto padrão | CONFLITO no projeto padrão: "VIZZE_FORRO LAMBRIL" já existe |
+| GRAMA | VIZZE_GRAMA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
 | VIZZE_Grama | VIZZE_GRAMA | projeto padrão |  |
 | VZ-GRAMA PREENCHIDA | VIZZE_GRAMA PREENCHIDA | template |  |
 | .Gráfico_Luzes | VIZZE_GRÁFICO LUZES | template + projeto padrão |  |
 | VZ-INTERTRAVADO | VIZZE_INTERTRAVADO | template |  |
+| Janela - Alumínio | VIZZE_JANELA ALUMÍNIO | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| NÍVEIS_NÍVEL OSSO | VIZZE_NÍVEIS NÍVEL OSSO | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
 | VIZZE_Painéis Cortina | VIZZE_PAINÉIS CORTINA | template + projeto padrão |  |
 | VZ-PINGADEIRA METÁLICA | VIZZE_PINGADEIRA METÁLICA | template |  |
 | VZ-PISCINA | VIZZE_PISCINA | template |  |
 | VZ-PISO ACABAMENTO | VIZZE_PISO ACABAMENTO | template |  |
+| PISO TELHADO VERDE | VIZZE_PISO TELHADO VERDE | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| PISOS_ARGILA EXPANDIDA | VIZZE_PISOS ARGILA EXPANDIDA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| PISOS_GRAMA | VIZZE_PISOS GRAMA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| PISOS_PISOGRAMA | VIZZE_PISOS PISOGRAMA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
 | VZ-PISOS PRAINHA | VIZZE_PISOS PRAINHA | template |  |
-| VZ-PRAINHA | VIZZE_PRAINHA | template + projeto padrão |  |
+| PRAINHA | VIZZE_PRAINHA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026); DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| VZ-PRAINHA | VIZZE_PRAINHA | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
 | VZ-REVESTIMENTO EM PEDRA | VIZZE_REVESTIMENTO EM PEDRA | template |  |
 | VZ-TELHADO VERDE | VIZZE_TELHADO VERDE | template |  |
+| TELHADOS_CALHA | VIZZE_TELHADOS CALHA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
 
 ## Tipo de vista
 
 | Antigo | Novo | Onde | Nota |
 |---|---|---|---|
+| 3D APRESENTAÇÃO | VIZZE_3D APRESENTAÇÃO | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| 3D REFORMA | VIZZE_3D REFORMA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
 | VIZZE_ELEVAÇÃO-FACHADA | VIZZE_ELEVAÇÃO FACHADA | template |  |
 | VIZZE_ELEVAÇÃO-Fachada | VIZZE_ELEVAÇÃO FACHADA | projeto padrão |  |
 | VIZZE_ELEVAÇÃO- PAGINAÇÃO | VIZZE_ELEVAÇÃO PAGINAÇÃO | template + projeto padrão |  |
 | VIZZE_Forro | VIZZE_FORRO | template + projeto padrão |  |
+| LOGO VIZZE | VIZZE_LOGO | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| TRABALHO BANCADAS | VIZZE_TRABALHO BANCADAS | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| Área construída | VIZZE_ÁREA CONSTRUÍDA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| Área Ocupada | VIZZE_ÁREA OCUPADA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| Área Permeável | VIZZE_ÁREA PERMEÁVEL | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
 
 ## Material
 
@@ -1233,10 +1278,10 @@ máquina do arquiteto; a troca do master da rede fica para o final das demais ro
 | VZ-Acabamento Laminado Legno Crema | VIZZE_ACABAMENTO LAMINADO LEGNO CREMA | template |  |
 | .ACABAMENTO_Massa Corrida | VIZZE_ACABAMENTO MASSA CORRIDA | projeto padrão |  |
 | VZ-Acabamento Massa Corrida | VIZZE_ACABAMENTO MASSA CORRIDA | template |  |
-| .ACABAMENTO_Massa de Assentamento | VIZZE_ACABAMENTO MASSA DE ASSENTAMENTO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
-| VZ-Acabamento Massa de Assentamento | VIZZE_ACABAMENTO MASSA DE ASSENTAMENTO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
-| .ACABAMENTO_Massa de Regularização | VIZZE_ACABAMENTO MASSA DE REGULARIZAÇÃO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
-| VZ-Acabamento Massa de Regularização | VIZZE_ACABAMENTO MASSA DE REGULARIZAÇÃO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| .ACABAMENTO_Massa de Assentamento | VIZZE_ACABAMENTO MASSA DE ASSENTAMENTO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| VZ-Acabamento Massa de Assentamento | VIZZE_ACABAMENTO MASSA DE ASSENTAMENTO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| .ACABAMENTO_Massa de Regularização | VIZZE_ACABAMENTO MASSA DE REGULARIZAÇÃO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| VZ-Acabamento Massa de Regularização | VIZZE_ACABAMENTO MASSA DE REGULARIZAÇÃO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
 | VZ-Acabamento Metal Preto | VIZZE_ACABAMENTO METAL PRETO | template |  |
 | .ACABAMENTO PEDRA GOIANA | VIZZE_ACABAMENTO PEDRA GOIANA | projeto padrão |  |
 | VZ-Acabamento Pedra Quartzo Cinza | VIZZE_ACABAMENTO PEDRA QUARTZO CINZA | template |  |
@@ -1253,13 +1298,13 @@ máquina do arquiteto; a troca do master da rede fica para o final das demais ro
 | .ACABAMENTO_Porcelanato 120x120cm | VIZZE_ACABAMENTO PORCELANATO 120X120CM | template |  |
 | .ACABAMENTO_Porcelanato 300x100 cm | VIZZE_ACABAMENTO PORCELANATO 300X100 CM | projeto padrão |  |
 | .ACABAMENTO_Porcelanato 60x60 cm | VIZZE_ACABAMENTO PORCELANATO 60X60 CM | projeto padrão |  |
-| .ACABAMENTO_Porcelanato 90x90 cm | VIZZE_ACABAMENTO PORCELANATO 90X90 CM | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
-| VZ-Acabamento Porcelanato 90x90 cm | VIZZE_ACABAMENTO PORCELANATO 90X90 CM | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| .ACABAMENTO_Porcelanato 90x90 cm | VIZZE_ACABAMENTO PORCELANATO 90X90 CM | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| VZ-Acabamento Porcelanato 90x90 cm | VIZZE_ACABAMENTO PORCELANATO 90X90 CM | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
 | VZ-Acabamento Preto | VIZZE_ACABAMENTO PRETO | template |  |
 | .ACABAMENTO_PVC Amarelo | VIZZE_ACABAMENTO PVC AMARELO | projeto padrão |  |
 | VZ-Acabamento Quartzo Cinza | VIZZE_ACABAMENTO QUARTZO CINZA | template |  |
-| .ACABAMENTO_Reboco | VIZZE_ACABAMENTO REBOCO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
-| VZ-Acabamento Reboco | VIZZE_ACABAMENTO REBOCO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| .ACABAMENTO_Reboco | VIZZE_ACABAMENTO REBOCO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| VZ-Acabamento Reboco | VIZZE_ACABAMENTO REBOCO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
 | .ACABAMENTO_Seixo Rolado Cinza | VIZZE_ACABAMENTO SEIXO ROLADO CINZA | projeto padrão |  |
 | VZ-Acabamento Seixo Rolado Cinza | VIZZE_ACABAMENTO SEIXO ROLADO CINZA | template |  |
 | .ACABAMENTO_Tijolo Refratario 5 cm | VIZZE_ACABAMENTO TIJOLO REFRATARIO 5 CM | projeto padrão |  |
@@ -1279,17 +1324,24 @@ máquina do arquiteto; a troca do master da rede fica para o final das demais ro
 | VIZZE_Alumínio | VIZZE_ALUMÍNIO | projeto padrão |  |
 | VZ-Alumínio com Pintura Eletrostática Branca | VIZZE_ALUMÍNIO COM PINTURA ELETROSTÁTICA BRANCA | template |  |
 | VZ-Alumínio com Pintura Eletrostática Preta | VIZZE_ALUMÍNIO COM PINTURA ELETROSTÁTICA PRETA | template |  |
-| VZ-Amarelo Estacionamento | VIZZE_AMARELO ESTACIONAMENTO | template |  |
+| VZ-Amarelo Estacionamento | VIZZE_AMARELO ESTACIONAMENTO | template | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| amarelo estacionamento | VIZZE_AMARELO ESTACIONAMENTO | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026); DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
 | VZ-Arbusto Verde Claro | VIZZE_ARBUSTO VERDE CLARO | template |  |
 | VZ-Asfalto | VIZZE_ASFALTO | template |  |
 | VZ-Aço Cromado | VIZZE_AÇO CROMADO | template |  |
 | VZ-Aço Escovado | VIZZE_AÇO ESCOVADO | template |  |
 | .Aço inox | VIZZE_AÇO INOX | projeto padrão |  |
-| VZ-Branco | VIZZE_BRANCO | template + projeto padrão |  |
+| Branco | VIZZE_BRANCO | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026); DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| VZ-Branco | VIZZE_BRANCO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
 | VZ-Buxinho Verde | VIZZE_BUXINHO VERDE | template |  |
+| Caibro | VIZZE_CAIBRO | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| CAIXA D'ÁGUA | VIZZE_CAIXA D'ÁGUA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| CALHA METÁLICA | VIZZE_CALHA METÁLICA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
 | VZ-Chapisco | VIZZE_CHAPISCO | template + projeto padrão |  |
-| VZ-Concregrama | VIZZE_CONCREGRAMA | template |  |
+| CONCREGRAMA | VIZZE_CONCREGRAMA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026); DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| VZ-Concregrama | VIZZE_CONCREGRAMA | template | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
 | VZ-Concreto Laje | VIZZE_CONCRETO LAJE | template |  |
+| CONCRETO MEIO FIO | VIZZE_CONCRETO MEIO FIO | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
 | VZ-Emboço | VIZZE_EMBOÇO | template + projeto padrão |  |
 | VZ-Emissivo 3000K | VIZZE_EMISSIVO 3000K | template + projeto padrão |  |
 | VZ-Espelho | VIZZE_ESPELHO | template |  |
@@ -1301,6 +1353,8 @@ máquina do arquiteto; a troca do master da rede fica para o final das demais ro
 | VZ-Estrutura Tijolo Comum | VIZZE_ESTRUTURA TIJOLO COMUM | template + projeto padrão |  |
 | .ESTRUTURA_Tijolo, Comum | VIZZE_ESTRUTURA TIJOLO, COMUM | template + projeto padrão |  |
 | VZ-Fase Demolir | VIZZE_FASE DEMOLIR | template + projeto padrão |  |
+| FORRO DE GESSO COM JUNTA PAULISTA | VIZZE_FORRO DE GESSO COM JUNTA PAULISTA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| FORRO DE LAMBIL DE MADEIRA | VIZZE_FORRO DE LAMBRIL DE MADEIRA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
 | VZ-Grama | VIZZE_GRAMA | template + projeto padrão |  |
 | VIZZE_Grama2 | VIZZE_GRAMA2 | projeto padrão |  |
 | VIZZE_Impermeabilização | VIZZE_IMPERMEABILIZAÇÃO | projeto padrão |  |
@@ -1316,6 +1370,7 @@ máquina do arquiteto; a troca do master da rede fica para o final das demais ro
 | VZ-Madeira | VIZZE_MADEIRA | template |  |
 | VZ-MDF Nogueira | VIZZE_MDF NOGUEIRA | template |  |
 | .MEMBRANA_Manta de Polietileno Expandido | VIZZE_MEMBRANA MANTA DE POLIETILENO EXPANDIDO | projeto padrão |  |
+| METAL BRANCO | VIZZE_METAL BRANCO | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
 | VZ-Metal Cromado | VIZZE_METAL CROMADO | template |  |
 | VZ-Metal Dourado | VIZZE_METAL DOURADO | template + projeto padrão |  |
 | VZ-Metal Preto | VIZZE_METAL PRETO | template + projeto padrão |  |
@@ -1323,30 +1378,45 @@ máquina do arquiteto; a troca do master da rede fica para o final das demais ro
 | VZ-Pedra Madeira Amarela | VIZZE_PEDRA MADEIRA AMARELA | template |  |
 | VIZZE_Pedras | VIZZE_PEDRAS | projeto padrão |  |
 | VZ-Pedras | VIZZE_PEDRAS | template |  |
+| PINGADEIRA METÁLICA | VIZZE_PINGADEIRA METÁLICA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| PINTURA EM GRANELLI NA COR BANHO DE PLATINA - SUVINIL | VIZZE_PINTURA GRANELLI SUVINIL BANHO DE PLATINA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| PINTURA EM GRANELLI NA COR CINZA GEADA - SUVINIL | VIZZE_PINTURA GRANELLI SUVINIL CINZA GEADA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| PINTURA EM GRANELLI NA COR CINZA URBANO - SUVINIL | VIZZE_PINTURA GRANELLI SUVINIL CINZA URBANO | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| PINTURA EM GRANELLI NA COR PAPEL PICADO - SUVINIL | VIZZE_PINTURA GRANELLI SUVINIL PAPEL PICADO | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| PINTURA EM GRANELLI NA COR PATATIVA - SUVINIL | VIZZE_PINTURA GRANELLI SUVINIL PATATIVA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| PINTURA EM GRANELLI NA COR ROCK'N ROLL - SUVINIL | VIZZE_PINTURA GRANELLI SUVINIL ROCK'N ROLL | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
 | VZ- Pintura na Cor Ouro Branco - Suvinil | VIZZE_PINTURA NA COR OURO BRANCO - SUVINIL | template |  |
 | VIZZE_Piscina | VIZZE_PISCINA | projeto padrão |  |
 | VZ-Piscina | VIZZE_PISCINA | template |  |
 | VZ-Piso Vinilico | VIZZE_PISO VINILICO | template + projeto padrão |  |
 | VZ-Piso Vinílico Madeleine 18,4x122,0cm | VIZZE_PISO VINÍLICO MADELEINE 18,4X122,0CM | template |  |
-| VZ-Podotátil Amarelo | VIZZE_PODOTÁTIL AMARELO | template |  |
-| VZ-Podotátil Vermelho | VIZZE_PODOTÁTIL VERMELHO | template |  |
+| Podotátil Amarelo | VIZZE_PODOTÁTIL AMARELO | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026); DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| VZ-Podotátil Amarelo | VIZZE_PODOTÁTIL AMARELO | template | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| Podotátil Vermelho | VIZZE_PODOTÁTIL VERMELHO | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026); DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| VZ-Podotátil Vermelho | VIZZE_PODOTÁTIL VERMELHO | template | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| PORCELANATO VERONA BE NAT 90x90 | VIZZE_PORCELANATO VERONA BE NAT 90X90 | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
 | VIZZE_Prainha | VIZZE_PRAINHA | projeto padrão |  |
 | VZ-Prainha | VIZZE_PRAINHA | template |  |
-| VZ-Preto | VIZZE_PRETO | template + projeto padrão |  |
+| Preto | VIZZE_PRETO | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026); DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| VZ-Preto | VIZZE_PRETO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
 | VZ-Reboco | VIZZE_REBOCO | template + projeto padrão |  |
+| Ripa | VIZZE_RIPA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
 | VZ-Spot Branco | VIZZE_SPOT BRANCO | template + projeto padrão |  |
 | VZ-Spot Preto | VIZZE_SPOT PRETO | template + projeto padrão |  |
-| .SUBSTRATO_Chapisco | VIZZE_SUBSTRATO CHAPISCO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
-| VZ-Substrato Chapisco | VIZZE_SUBSTRATO CHAPISCO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
-| .SUBSTRATO_Emboço | VIZZE_SUBSTRATO EMBOÇO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
-| VZ-Substrato Emboço | VIZZE_SUBSTRATO EMBOÇO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| .SUBSTRATO_Chapisco | VIZZE_SUBSTRATO CHAPISCO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| VZ-Substrato Chapisco | VIZZE_SUBSTRATO CHAPISCO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| .SUBSTRATO_Emboço | VIZZE_SUBSTRATO EMBOÇO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| VZ-Substrato Emboço | VIZZE_SUBSTRATO EMBOÇO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
 | VZ-Tecido cinza | VIZZE_TECIDO CINZA | template |  |
 | VZ-Tecido cortina rolo | VIZZE_TECIDO CORTINA ROLO | template |  |
 | VZ-Tecido marrom | VIZZE_TECIDO MARROM | template |  |
 | VZ-Tecido verde | VIZZE_TECIDO VERDE | template |  |
 | VZ-Telha Cerâmica | VIZZE_TELHA CERÂMICA | template |  |
+| TELHA METÁLICA | VIZZE_TELHA METÁLICA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| Terra | VIZZE_TERRA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026); DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
 | VIZZE_Terra | VIZZE_TERRA | projeto padrão |  |
-| VZ-Terra | VIZZE_TERRA | template |  |
+| VZ-Terra | VIZZE_TERRA | template | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| Terça | VIZZE_TERÇA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
 | VZ-Textura Madeira | VIZZE_TEXTURA MADEIRA | template |  |
 | VZ-Tijolo | VIZZE_TIJOLO | template + projeto padrão |  |
 | VZ-Tijolo Refratário | VIZZE_TIJOLO REFRATÁRIO | template + projeto padrão |  |
@@ -1355,9 +1425,10 @@ máquina do arquiteto; a troca do master da rede fica para o final das demais ro
 | VIZZE_Veneziana | VIZZE_VENEZIANA | projeto padrão |  |
 | VZ-Veneziana | VIZZE_VENEZIANA | template |  |
 | VZ-Verde | VIZZE_VERDE | template |  |
-| .Vidro | VIZZE_VIDRO | projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
-| VIZZE_Vidro | VIZZE_VIDRO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
-| VZ-Vidro | VIZZE_VIDRO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| .Vidro | VIZZE_VIDRO | projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| VIZZE_Vidro | VIZZE_VIDRO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| VZ-Vidro | VIZZE_VIDRO | template + projeto padrão | DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
+| Vidro | VIZZE_VIDRO | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026); DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão |
 | VZ-Vidro Canelado | VIZZE_VIDRO CANELADO | template |  |
 | VZ-Árvore Verde Escuro | VIZZE_ÁRVORE VERDE ESCURO | template |  |
 
@@ -1383,6 +1454,8 @@ máquina do arquiteto; a troca do master da rede fica para o final das demais ro
 | .GESSO ACARTONADO 10CM | VIZZE_GESSO ACARTONADO 10CM | projeto padrão |  |
 | VZ-Gesso(1.2cm) | VIZZE_GESSO(1.2CM) | template |  |
 | VZ-Gesso(10cm) | VIZZE_GESSO(10CM) | template |  |
+| Parede Cortina Exterior - Divisórias | VIZZE_PAREDE CORTINA EXTERIOR DIVISÓRIAS | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| Parede Cortina Lisa | VIZZE_PAREDE CORTINA LISA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
 | .REVESTIMENTO_30 mm | VIZZE_REVESTIMENTO 30 MM | projeto padrão |  |
 
 ## Tipo de piso
@@ -1446,3 +1519,23 @@ máquina do arquiteto; a troca do master da rede fica para o final das demais ro
 | VZ-Forro de Gesso com Junta Paulista | VIZZE_FORRO DE GESSO COM JUNTA PAULISTA | template |  |
 | VZ-Forro Genérico | VIZZE_FORRO GENÉRICO | template |  |
 | VZ-Lambril de Madeira | VIZZE_LAMBRIL DE MADEIRA | template |  |
+
+## Tipo de telhado
+
+| Antigo | Novo | Onde | Nota |
+|---|---|---|---|
+| Estrutura - Caibros | VIZZE_ESTRUTURA CAIBROS | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| Estrutura - Ripas | VIZZE_ESTRUTURA RIPAS | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| Estrutura - Terças | VIZZE_ESTRUTURA TERÇAS | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| Telha Cerâmica | VIZZE_TELHA CERÂMICA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| Telha Metálica | VIZZE_TELHA METÁLICA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+| Vidros Inclinados | VIZZE_VIDROS INCLINADOS | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026) |
+
+## Esquema de área
+
+| Antigo | Novo | Onde | Nota |
+|---|---|---|---|
+| Área construída | VIZZE_ÁREA CONSTRUÍDA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026); o tipo de vista de planta de área segue este nome |
+| Área da Piscina | VIZZE_ÁREA DA PISCINA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026); o tipo de vista de planta de área segue este nome |
+| Área Ocupada | VIZZE_ÁREA OCUPADA | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026); o tipo de vista de planta de área segue este nome |
+| Área Permeável | VIZZE_ÁREA PERMEÁVEL | template (v2) | prefixo único (decidido pelo arquiteto, 09/12/2026); o tipo de vista de planta de área segue este nome |

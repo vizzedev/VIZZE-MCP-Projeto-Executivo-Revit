@@ -68,6 +68,7 @@ var porClasse = new Dictionary<string, List<Element>> {
     { "FloorType", Todos(typeof(FloorType)) },
     { "CeilingType", Todos(typeof(CeilingType)) },
     { "RoofType", Todos(typeof(RoofType)) },
+    { "AreaScheme", Todos(typeof(AreaScheme)) },   // o tipo de vista de planta de área segue o nome do esquema
 };
 // grupo de unicidade: para cotas e tipos de vista o Revit exige nome único só dentro da mesma família de sistema
 Func<string, Element, string> Grupo = (cl, e) => {

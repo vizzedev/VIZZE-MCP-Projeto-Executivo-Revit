@@ -288,6 +288,13 @@
     ],
     "categoria": "Material"
   },
+  "material_meio_fio": {
+    "nome": "VIZZE_CONCRETO MEIO FIO",
+    "antigos": [
+      "CONCRETO MEIO FIO"
+    ],
+    "categoria": "Material"
+  },
   "linha_recuo": {
     "nome": "VIZZE_PROJEÇÃO RECUO",
     "antigos": [

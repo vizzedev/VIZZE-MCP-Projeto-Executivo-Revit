@@ -125,7 +125,7 @@ Action<double[][], string> Prisma3 = (pts, mat) => {   // pts: 6 vértices (u,w,
 };
 Func<double, double, double, double, double, double, double, double, double[][]> Caixa = (u0, u1, w0, w1, zb0, zb1, zt0, zt1) => new[] {   // zb/zt: em u0 e u1
     new[] { u0, w0, zb0 }, new[] { u1, w0, zb1 }, new[] { u1, w1, zb1 }, new[] { u0, w1, zb0 }, new[] { u0, w0, zt0 }, new[] { u1, w0, zt1 }, new[] { u1, w1, zt1 }, new[] { u0, w1, zt0 } };
-const string MG = "CONCRETO MEIO FIO";
+const string MG = "VIZZE_CONCRETO MEIO FIO";   // nome do template (antes "CONCRETO MEIO FIO"); o material da família carrega com este nome
 // rampa com o material da calçada (camada de cima da laje), sem hachura e no branco do escritório — igual à calçada na planta
 Floor calc0 = new FilteredElementCollector(document).OfClass(typeof(Floor)).Cast<Floor>().Where(fl => { var b = fl.get_BoundingBox(null); if (b == null) return false;
     var c = (b.Min + b.Max) / 2; return (c - origem).DotProduct(n) > 0 && (c - origem).DotProduct(n) < C && Math.Abs(b.Max.Z - nivCalc.Elevation) < F(0.05); }).FirstOrDefault();
