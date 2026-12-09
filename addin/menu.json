@@ -1,5 +1,5 @@
 {
-  "versao": "0.2.0",
+  "versao": "0.2.1",
   "observacao": "Cada item roda um ou mais scripts .cs da skill (pasta skill\\scripts da pasta-base). Tokens: {campo:x} = valor do campo x da janela; {vistas:FILTRO} = nomes das vistas que batem com o filtro, separados por ';'; {vista} = uma vista por vez (use com porVista). FILTRO: termos separados por '|' (qualquer um), '!TERMO' exclui, '^TERMO' = começa com. Sem acento e sem diferença de maiúsculas. Visual (opcional, só muda a janela): menus[].fase agrupa menus na navegação lateral; menus[].icone escolhe o ícone (planta, implantacao, executivo, cobertura, corte, fachada, eletrica, forro, bancada, esquadria, paginacao, folhas, conferencia); menus[].descricao é a frase abaixo do título do grupo; itens[].secao cria subtítulos dentro do grupo; itens[].descricao substitui o detalhe (sem ela, o texto entre parênteses no fim do título vira a linha de detalhe); campos[].grupo separa os dados do projeto em seções.",
   "campos": [
     {
@@ -1149,6 +1149,40 @@
               "script": "10_conferencia_final.cs",
               "parametros": [
                 ""
+              ]
+            }
+          ]
+        },
+        {
+          "id": "9.1",
+          "titulo": "ESTUDO: LER O PROJETO PADRÃO (SÓ LEITURA, JSON POR VISTA E FOLHA)",
+          "secao": "Estudo do projeto padrão",
+          "descricao": "Grava navegador, vistas e folhas em JSON na pasta padrao_<projeto>, ao lado do .rvt. Não altera o modelo.",
+          "execucoes": [
+            {
+              "script": "00_ler_padrao.cs",
+              "parametros": [
+                "",
+                "tudo",
+                "",
+                ""
+              ]
+            }
+          ]
+        },
+        {
+          "id": "9.2",
+          "titulo": "ESTUDO: IMAGENS DAS VISTAS E FOLHAS (PNG 300 DPI + PDF)",
+          "secao": "Estudo do projeto padrão",
+          "descricao": "PNG em tamanho real de papel e PDF de cada folha, na mesma pasta. Não altera o modelo.",
+          "execucoes": [
+            {
+              "script": "00_exportar_imagens.cs",
+              "parametros": [
+                "",
+                "tudo",
+                "",
+                "300"
               ]
             }
           ]
