@@ -1,6 +1,6 @@
 // SKILL EXECUTIVO REVIT — Fase 6: símbolo de norte DENTRO das vistas (regra do arquiteto, 23/11/2026)
 // send_code_to_revit · transactionMode "none"
-// Regra: a família de anotação "VZ-Norte" vai em cada planta — implantação (layout e executiva), plantas baixas executivas
+// Regra: a família de anotação "VIZZE_NORTE" (antes "VZ-Norte") vai em cada planta — implantação (layout e executiva), plantas baixas executivas
 //   de todos os pavimentos, plantas de layout e cobertura — nunca solta na folha. SEMPRE no canto superior direito do
 //   desenho (regra do arquiteto, 09/12/2026): à direita do desenho, 12 mm de papel além do que estiver mais à direita
 //   (lote, cotas, anotações), com o topo alinhado ao topo do desenho. "Direita" e "cima" são as da vista.
@@ -21,7 +21,7 @@ Func<double, double> MM = v => v / 304.8;
 Func<string, string> Sem = s => new string((s ?? "").Normalize(System.Text.NormalizationForm.FormD).Where(ch => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(ch) != System.Globalization.UnicodeCategory.NonSpacingMark).ToArray()).ToUpper();
 var log = new System.Text.StringBuilder();
 var simbolo = new FilteredElementCollector(doc).OfClass(typeof(FamilySymbol)).Cast<FamilySymbol>().FirstOrDefault(s => Sem(s.FamilyName).Contains("NORTE") && s.Category != null && s.Category.Id.Value == (long)BuiltInCategory.OST_GenericAnnotation);
-if (simbolo == null) return "ERRO: família de anotação de norte (\"VZ-Norte\") não carregada.";
+if (simbolo == null) return "ERRO: família de anotação de norte (\"VIZZE_NORTE\") não carregada.";
 var lote = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_SiteProperty).OfClass(typeof(PropertyLine)).ToElements()
     .Where(e => !Sem(e.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.AsString()).Contains("RECUO"))
     .OrderByDescending(e => e.get_Parameter(BuiltInParameter.PROPERTY_AREA)?.AsDouble() ?? 0).FirstOrDefault();

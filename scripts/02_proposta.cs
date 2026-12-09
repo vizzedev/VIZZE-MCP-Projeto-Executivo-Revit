@@ -1,7 +1,7 @@
 // SKILL EXECUTIVO REVIT — Fase 2: proposta de layout (uma folha por pavimento)
 // send_code_to_revit · transactionMode "none"
 // parameters[0] = prefixo ("" no uso real; "SKILL " em teste: duplica as vistas originais e cria folhas "SKILL i/N")
-// parameters[1] = prefixo dos modelos de vista (padrão "VZ-")
+// parameters[1] = prefixo dos modelos de vista (padrão "VIZZE_"; acha também os antigos "VZ-" e ".VIZZE_")
 //
 // Regra (extraída do projeto de referência, carimbo de proposta = faixa na base; área útil x 25–832, y 58–584 mm):
 //   folha i/N = planta de layout do pavimento i, no topo e centralizada;
@@ -9,10 +9,54 @@
 // Pavimentos = níveis "PAV. X N.A" com ambientes. Plantas "PAV. X LAYOUT" e "IMPLANTAÇÃO LAYOUT" vêm do template; cria se faltar.
 // As folhas de proposta (carimbo com "Proposta") são criadas na fase 1; aqui só se cria a que faltar.
 var prefixo = parameters.Length > 0 ? ((parameters[0] as string) ?? "") : "";
-var pm = parameters.Length > 1 && !string.IsNullOrWhiteSpace(parameters[1] as string) ? (string)parameters[1] : "VZ-";
+var pm = parameters.Length > 1 && !string.IsNullOrWhiteSpace(parameters[1] as string) ? (string)parameters[1] : "VIZZE_";
 Func<double, double> MM = v => v / 304.8; Func<double, double> ToMM = v => v * 304.8;
 Func<string, string> Norm = s => System.Text.RegularExpressions.Regex.Replace(new string((s ?? "").Normalize(System.Text.NormalizationForm.FormD).Where(ch => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(ch) != System.Globalization.UnicodeCategory.NonSpacingMark).ToArray()).ToUpper(), "\\s+", " ").Trim();
 var log = new System.Text.StringBuilder();
+/* nomenclatura única do escritório (config\nomenclatura.json): procura o nome VIZZE_ e depois os antigos, nessa ordem;
+   sem o json usa a lista escrita no script. Avisa quando acha só um nome antigo. */
+var __nomesVZ = new Dictionary<string, string[]>();
+try {
+    var __pastasVZ = new List<string>();
+    var __cfgVZ = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SkillExecutivoRevit", "config.json");
+    if (System.IO.File.Exists(__cfgVZ)) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__cfgVZ))) {
+        System.Text.Json.JsonElement __p;
+        if (__j.RootElement.TryGetProperty("pastaBase", out __p) && __p.ValueKind == System.Text.Json.JsonValueKind.String) { __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "config")); __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "skill", "config")); }
+    }
+    __pastasVZ.Add(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VZExecutivo", "rotinas"));
+    var __arqVZ = __pastasVZ.Select(p => System.IO.Path.Combine(p, "nomenclatura.json")).FirstOrDefault(System.IO.File.Exists);
+    if (__arqVZ != null) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__arqVZ))) {
+        foreach (var __k in __j.RootElement.EnumerateObject()) {
+            if (__k.Value.ValueKind != System.Text.Json.JsonValueKind.Object) continue;
+            var __l = new List<string>(); System.Text.Json.JsonElement __v;
+            if (__k.Value.TryGetProperty("nome", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__v.GetString());
+            if (__k.Value.TryGetProperty("antigos", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.Array)
+                foreach (var __a in __v.EnumerateArray()) if (__a.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__a.GetString());
+            if (__l.Count > 0) __nomesVZ[__k.Name] = __l.ToArray();
+        }
+    }
+} catch { }
+Func<string, string[], string[]> NomesVZ = (chave, padrao) => { string[] l; return __nomesVZ.TryGetValue(chave, out l) ? l : padrao; };
+var __avisadosVZ = new HashSet<string>();
+Action<string, string> AvisoNomeVZ = (usado, novo) => { if (!string.Equals(usado, novo, StringComparison.OrdinalIgnoreCase) && __avisadosVZ.Add(usado)) log.AppendLine("⚠ nome antigo em uso: \"" + usado + "\" (o padrão agora é \"" + novo + "\")"); };
+Func<IEnumerable<Element>, string[], Element> AcharNomeVZ = (els, nomes) => {
+    var lista = els.ToList();
+    foreach (var n in nomes) {
+        var e = lista.FirstOrDefault(x => string.Equals((x is FamilySymbol ? ((FamilySymbol)x).FamilyName : x.Name ?? "").Trim(), n.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (e != null) { AvisoNomeVZ(n, nomes[0]); return e; }
+    }
+    return null;
+};
+/* nome sem o prefixo do escritório (VIZZE_, VZ-, .VIZZE_), em maiúsculas: compara "VZ-PLANTA BAIXA EXECUTIVO" com "VIZZE_PLANTA BAIXA EXECUTIVO" */
+Func<string, string> SemPrefixoVZ = n => { var s = System.Text.RegularExpressions.Regex.Replace((n ?? "").Trim().TrimStart('.').ToUpperInvariant(), @"^(VIZZE|VZ)\s*[-_ ]\s*", ""); return System.Text.RegularExpressions.Regex.Replace(s.Replace('_', ' '), @"\s+", " ").Trim(); };
+Func<IEnumerable<View>, string, View> ModeloVZ = (mods, nome) => {
+    var l = mods.Where(m => m.IsTemplate).ToList();
+    var exato = l.FirstOrDefault(m => m.Name == nome); if (exato != null) return exato;
+    var alvo = SemPrefixoVZ(nome);
+    var achado = l.Where(m => SemPrefixoVZ(m.Name) == alvo).OrderByDescending(m => m.Name.StartsWith("VIZZE_")).FirstOrDefault();
+    if (achado != null && !achado.Name.StartsWith("VIZZE_")) AvisoNomeVZ(achado.Name, "VIZZE_" + alvo);
+    return achado;
+};
 var niveis = new FilteredElementCollector(document).OfClass(typeof(Level)).Cast<Level>().OrderBy(l => l.Elevation).ToList();
 var rooms = new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_Rooms).WhereElementIsNotElementType().Cast<Autodesk.Revit.DB.Architecture.Room>().Where(r => r.Area > 0).ToList();
 var pavs = niveis.Where(l => l.Name.ToUpper().StartsWith("PAV.") && l.Name.ToUpper().EndsWith("N.A") && rooms.Any(r => r.LevelId == l.Id)).ToList();
@@ -39,7 +83,7 @@ using (var t = new Transaction(document, "Skill: proposta de layout")) {
         } else if (original != null) return original;
         var tipo = tiposPlanta.OrderByDescending(x => Norm(x.Name).Contains("APRESENTA")).First();
         var v2 = ViewPlan.Create(document, tipo.Id, nivel.Id); v2.Name = prefixo + nomeNovo; v2.Scale = escala;
-        var md = modelos.FirstOrDefault(m => Norm(m.Name) == Norm(pm + trechoModelo)); if (md != null) v2.ViewTemplateId = md.Id; else log.AppendLine("  ⚠ modelo '" + pm + trechoModelo + "' não encontrado");
+        var md = ModeloVZ(modelos, pm + trechoModelo); if (md != null) v2.ViewTemplateId = md.Id; else log.AppendLine("  ⚠ modelo '" + pm + trechoModelo + "' não encontrado");
         log.AppendLine("  criada: " + v2.Name); return v2;
     };
     Func<Viewport, double> H = vp => { var b = vp.GetBoxOutline(); return ToMM(b.MaximumPoint.Y - b.MinimumPoint.Y); };

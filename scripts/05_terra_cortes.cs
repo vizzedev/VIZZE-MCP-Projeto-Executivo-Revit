@@ -1,6 +1,6 @@
 // SKILL EXECUTIVO REVIT — Fase 5 (e de novo na 6): nível da calçada + TERRA nos cortes
 // send_code_to_revit · transactionMode "none"
-// Regra do escritório: entre o nível do térreo e o nível da calçada, todo corte leva região preenchida "VZ-Terra",
+// Regra do escritório: entre o nível do térreo e o nível da calçada, todo corte leva região preenchida "VIZZE_TERRA",
 //   na largura do lote (de divisa a divisa, onde o plano do corte atravessa o lote). Topo da terra = nível "TERREO N.O"
 //   (osso) se existir, senão o "TERREO N.A"; base = nível "CALÇADA". Calçada e rua ficam fora (estão no nível da calçada).
 // parameters[0] = vistas separadas por ";" (vazio = todos os cortes cujo nome começa com "CORTE" ou é só a letra: "A".."D")
@@ -26,7 +26,7 @@ var nTerreoNA = niveis.FirstOrDefault(l => N(l.Name).Contains("TERREO") && N(l.N
 var nTerreoNO = niveis.FirstOrDefault(l => N(l.Name).Contains("TERREO") && N(l.Name).Contains("N.O"));
 if (nCalc == null) return "ERRO: não há nível com \"CALÇADA\" no nome. Crie o nível da calçada ou informe o nome.";
 var tipo = new FilteredElementCollector(document).OfClass(typeof(FilledRegionType)).Cast<FilledRegionType>().FirstOrDefault(t => N(t.Name).Contains("TERRA"));
-if (tipo == null) return "ERRO: não há tipo de região com \"TERRA\" no nome (o template tem VZ-Terra).";
+if (tipo == null) return "ERRO: não há tipo de região com \"TERRA\" no nome (o template tem VIZZE_TERRA).";
 var props = new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_SiteProperty).OfClass(typeof(PropertyLine)).ToElements()
     .Where(e => !((e.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.AsString() ?? "").ToUpper().Contains("RECUO"))).ToList();
 if (props.Count == 0) return "ERRO: sem linha de propriedade do lote.";

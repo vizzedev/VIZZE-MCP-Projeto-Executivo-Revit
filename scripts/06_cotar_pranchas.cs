@@ -18,12 +18,56 @@
 // parameters[1] = modo: auto (padrão) | layout | tomadas | hidro | iluminacao | cobertura | corte
 //                 auto = pelo nome do modelo de vista e da vista (LAYOUT, TOMADA/PONTOS ELÉTRICOS, ILUMINAÇÃO/LUMINOTÉCNICO, COBERTURA, corte)
 // parameters[2] = "refazer" apaga antes as cotas lineares DO TIPO desta rotina (as do lote e as executivas ficam); sem isso, vista que já tem é pulada
-// parameters[3] = nome do tipo de cota (opcional; padrão: layout "VZ-Cota Interna", demais "VZ-Cota 1-<escala mais próxima>")
+// parameters[3] = nome do tipo de cota (opcional; padrão: layout "VIZZE_COTA INTERNA", demais "VIZZE_COTA 1-<escala mais próxima>"; acha também os antigos "VZ-")
 // parameters[4] = só layout: folga em mm de papel entre a parede e a linha de cota (o texto fica do lado de dentro); padrão 1,5
 // Uma transação "Skill: cotar pranchas" (Ctrl+Z desfaz). Não salva.
 Func<int, string> P = i => parameters.Length > i ? ((parameters[i] as string) ?? "").Trim() : "";
 Func<double, double> F = m => m / 0.3048;
 var log = new System.Text.StringBuilder();
+/* nomenclatura única do escritório (config\nomenclatura.json): procura o nome VIZZE_ e depois os antigos, nessa ordem;
+   sem o json usa a lista escrita no script. Avisa quando acha só um nome antigo. */
+var __nomesVZ = new Dictionary<string, string[]>();
+try {
+    var __pastasVZ = new List<string>();
+    var __cfgVZ = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SkillExecutivoRevit", "config.json");
+    if (System.IO.File.Exists(__cfgVZ)) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__cfgVZ))) {
+        System.Text.Json.JsonElement __p;
+        if (__j.RootElement.TryGetProperty("pastaBase", out __p) && __p.ValueKind == System.Text.Json.JsonValueKind.String) { __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "config")); __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "skill", "config")); }
+    }
+    __pastasVZ.Add(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VZExecutivo", "rotinas"));
+    var __arqVZ = __pastasVZ.Select(p => System.IO.Path.Combine(p, "nomenclatura.json")).FirstOrDefault(System.IO.File.Exists);
+    if (__arqVZ != null) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__arqVZ))) {
+        foreach (var __k in __j.RootElement.EnumerateObject()) {
+            if (__k.Value.ValueKind != System.Text.Json.JsonValueKind.Object) continue;
+            var __l = new List<string>(); System.Text.Json.JsonElement __v;
+            if (__k.Value.TryGetProperty("nome", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__v.GetString());
+            if (__k.Value.TryGetProperty("antigos", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.Array)
+                foreach (var __a in __v.EnumerateArray()) if (__a.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__a.GetString());
+            if (__l.Count > 0) __nomesVZ[__k.Name] = __l.ToArray();
+        }
+    }
+} catch { }
+Func<string, string[], string[]> NomesVZ = (chave, padrao) => { string[] l; return __nomesVZ.TryGetValue(chave, out l) ? l : padrao; };
+var __avisadosVZ = new HashSet<string>();
+Action<string, string> AvisoNomeVZ = (usado, novo) => { if (!string.Equals(usado, novo, StringComparison.OrdinalIgnoreCase) && __avisadosVZ.Add(usado)) log.AppendLine("⚠ nome antigo em uso: \"" + usado + "\" (o padrão agora é \"" + novo + "\")"); };
+Func<IEnumerable<Element>, string[], Element> AcharNomeVZ = (els, nomes) => {
+    var lista = els.ToList();
+    foreach (var n in nomes) {
+        var e = lista.FirstOrDefault(x => string.Equals((x is FamilySymbol ? ((FamilySymbol)x).FamilyName : x.Name ?? "").Trim(), n.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (e != null) { AvisoNomeVZ(n, nomes[0]); return e; }
+    }
+    return null;
+};
+/* nome sem o prefixo do escritório (VIZZE_, VZ-, .VIZZE_), em maiúsculas: compara "VZ-PLANTA BAIXA EXECUTIVO" com "VIZZE_PLANTA BAIXA EXECUTIVO" */
+Func<string, string> SemPrefixoVZ = n => { var s = System.Text.RegularExpressions.Regex.Replace((n ?? "").Trim().TrimStart('.').ToUpperInvariant(), @"^(VIZZE|VZ)\s*[-_ ]\s*", ""); return System.Text.RegularExpressions.Regex.Replace(s.Replace('_', ' '), @"\s+", " ").Trim(); };
+Func<IEnumerable<View>, string, View> ModeloVZ = (mods, nome) => {
+    var l = mods.Where(m => m.IsTemplate).ToList();
+    var exato = l.FirstOrDefault(m => m.Name == nome); if (exato != null) return exato;
+    var alvo = SemPrefixoVZ(nome);
+    var achado = l.Where(m => SemPrefixoVZ(m.Name) == alvo).OrderByDescending(m => m.Name.StartsWith("VIZZE_")).FirstOrDefault();
+    if (achado != null && !achado.Name.StartsWith("VIZZE_")) AvisoNomeVZ(achado.Name, "VIZZE_" + alvo);
+    return achado;
+};
 var nomes = P(0).Split(';').Select(s => s.Trim()).Where(s => s != "").ToList();
 if (nomes.Count == 0) return "ERRO: informe as vistas em parameters[0].";
 var modoPedido = P(1) == "" ? "auto" : P(1).ToLower();
@@ -44,10 +88,10 @@ Func<View, string> Modo = v => {
 };
 Func<View, string, DimensionType> Tipo = (v, modo) => {
     if (P(3) != "") return tiposL.FirstOrDefault(d => d.Name == P(3));
-    if (modo == "layout") return tiposL.FirstOrDefault(d => d.Name.ToUpper().Contains("LAYOUT")) ?? tiposL.FirstOrDefault(d => d.Name == "VZ-Cota Interna");
+    if (modo == "layout") return tiposL.FirstOrDefault(d => d.Name.ToUpper().Contains("LAYOUT")) ?? (AcharNomeVZ(tiposL, NomesVZ("cota_interna", new[] { "VIZZE_COTA INTERNA", "VZ-Cota Interna" })) as DimensionType);
     var comuns = tiposL.Where(d => EscTipo(d) > 0 && !d.Name.ToUpper().Contains("EXECUTIVO") && !d.Name.ToUpper().Contains("AZUL")).ToList();
     if (comuns.Count == 0) comuns = tiposL.Where(d => EscTipo(d) > 0).ToList();
-    return comuns.OrderBy(d => Math.Abs(EscTipo(d) - v.Scale)).ThenBy(d => EscTipo(d)).FirstOrDefault() ?? tiposL.FirstOrDefault(d => d.Name.StartsWith("VZ"));
+    return comuns.OrderBy(d => Math.Abs(EscTipo(d) - v.Scale)).ThenBy(d => EscTipo(d)).FirstOrDefault() ?? tiposL.FirstOrDefault(d => d.Name.StartsWith("VIZZE") || d.Name.StartsWith("VZ"));
 };
 // face lateral (PlanarFace com referência) de uma parede que passa sobre um segmento de contorno de ambiente
 Func<Wall, Line, Reference> FaceSobre = (w, seg) => {

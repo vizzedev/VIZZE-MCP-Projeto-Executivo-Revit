@@ -16,6 +16,50 @@
 Func<int, string> P = i => parameters.Length > i ? ((parameters[i] as string) ?? "").Trim() : "";
 Func<double, double> F = m => m / 0.3048;
 var log = new System.Text.StringBuilder();
+/* nomenclatura única do escritório (config\nomenclatura.json): procura o nome VIZZE_ e depois os antigos, nessa ordem;
+   sem o json usa a lista escrita no script. Avisa quando acha só um nome antigo. */
+var __nomesVZ = new Dictionary<string, string[]>();
+try {
+    var __pastasVZ = new List<string>();
+    var __cfgVZ = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SkillExecutivoRevit", "config.json");
+    if (System.IO.File.Exists(__cfgVZ)) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__cfgVZ))) {
+        System.Text.Json.JsonElement __p;
+        if (__j.RootElement.TryGetProperty("pastaBase", out __p) && __p.ValueKind == System.Text.Json.JsonValueKind.String) { __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "config")); __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "skill", "config")); }
+    }
+    __pastasVZ.Add(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VZExecutivo", "rotinas"));
+    var __arqVZ = __pastasVZ.Select(p => System.IO.Path.Combine(p, "nomenclatura.json")).FirstOrDefault(System.IO.File.Exists);
+    if (__arqVZ != null) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__arqVZ))) {
+        foreach (var __k in __j.RootElement.EnumerateObject()) {
+            if (__k.Value.ValueKind != System.Text.Json.JsonValueKind.Object) continue;
+            var __l = new List<string>(); System.Text.Json.JsonElement __v;
+            if (__k.Value.TryGetProperty("nome", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__v.GetString());
+            if (__k.Value.TryGetProperty("antigos", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.Array)
+                foreach (var __a in __v.EnumerateArray()) if (__a.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__a.GetString());
+            if (__l.Count > 0) __nomesVZ[__k.Name] = __l.ToArray();
+        }
+    }
+} catch { }
+Func<string, string[], string[]> NomesVZ = (chave, padrao) => { string[] l; return __nomesVZ.TryGetValue(chave, out l) ? l : padrao; };
+var __avisadosVZ = new HashSet<string>();
+Action<string, string> AvisoNomeVZ = (usado, novo) => { if (!string.Equals(usado, novo, StringComparison.OrdinalIgnoreCase) && __avisadosVZ.Add(usado)) log.AppendLine("⚠ nome antigo em uso: \"" + usado + "\" (o padrão agora é \"" + novo + "\")"); };
+Func<IEnumerable<Element>, string[], Element> AcharNomeVZ = (els, nomes) => {
+    var lista = els.ToList();
+    foreach (var n in nomes) {
+        var e = lista.FirstOrDefault(x => string.Equals((x is FamilySymbol ? ((FamilySymbol)x).FamilyName : x.Name ?? "").Trim(), n.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (e != null) { AvisoNomeVZ(n, nomes[0]); return e; }
+    }
+    return null;
+};
+/* nome sem o prefixo do escritório (VIZZE_, VZ-, .VIZZE_), em maiúsculas: compara "VZ-PLANTA BAIXA EXECUTIVO" com "VIZZE_PLANTA BAIXA EXECUTIVO" */
+Func<string, string> SemPrefixoVZ = n => { var s = System.Text.RegularExpressions.Regex.Replace((n ?? "").Trim().TrimStart('.').ToUpperInvariant(), @"^(VIZZE|VZ)\s*[-_ ]\s*", ""); return System.Text.RegularExpressions.Regex.Replace(s.Replace('_', ' '), @"\s+", " ").Trim(); };
+Func<IEnumerable<View>, string, View> ModeloVZ = (mods, nome) => {
+    var l = mods.Where(m => m.IsTemplate).ToList();
+    var exato = l.FirstOrDefault(m => m.Name == nome); if (exato != null) return exato;
+    var alvo = SemPrefixoVZ(nome);
+    var achado = l.Where(m => SemPrefixoVZ(m.Name) == alvo).OrderByDescending(m => m.Name.StartsWith("VIZZE_")).FirstOrDefault();
+    if (achado != null && !achado.Name.StartsWith("VIZZE_")) AvisoNomeVZ(achado.Name, "VIZZE_" + alvo);
+    return achado;
+};
 string rua = P(1).ToUpper(); bool asfalto = P(2).ToLower().StartsWith("s");
 const string NOTA_ASF = "RUA POSSUI PAV. ASFÁLTICA";
 var nomes = P(0).Split(';').Select(x => x.Trim()).Where(x => x != "").ToList();
@@ -33,7 +77,7 @@ double borda = 0;   // coordenada (ao longo de n) onde a rua começa: meio-fio/s
 if (calc != null) { var cb = calc.get_BoundingBox(null);
     if (cb.Min.X >= lx1 - F(0.1)) n = XYZ.BasisX; else if (cb.Max.X <= lx0 + F(0.1)) n = -XYZ.BasisX; else if (cb.Min.Y >= ly1 - F(0.1)) n = XYZ.BasisY; else if (cb.Max.Y <= ly0 + F(0.1)) n = -XYZ.BasisY;
     if (n != null) { borda = Math.Max(cb.Max.DotProduct(n), cb.Min.DotProduct(n));
-        foreach (var mf in new FilteredElementCollector(document).OfClass(typeof(FamilyInstance)).Cast<FamilyInstance>().Where(i => i.Symbol.FamilyName.ToUpper().StartsWith("VZ-MEIO-FIO"))) { var mb = mf.get_BoundingBox(null); borda = Math.Max(borda, Math.Max(mb.Max.DotProduct(n), mb.Min.DotProduct(n))); } } }
+        foreach (var mf in new FilteredElementCollector(document).OfClass(typeof(FamilyInstance)).Cast<FamilyInstance>().Where(i => NomesVZ("meio_fio", new[] { "VIZZE_MEIO-FIO", "VZ-MEIO-FIO", "VZ-Meio-Fio com Rebaixo" }).Any(px => i.Symbol.FamilyName.StartsWith(px, StringComparison.OrdinalIgnoreCase)))) { var mb = mf.get_BoundingBox(null); borda = Math.Max(borda, Math.Max(mb.Max.DotProduct(n), mb.Min.DotProduct(n))); } } }
 if (n == null && rua != "") log.AppendLine("⚠ sem ambiente CALÇADA encostado no lote: rua não escrita (não sei qual lado é a frente)");
 var u = n != null ? new XYZ(-n.Y, n.X, 0) : XYZ.BasisX;   // ao longo da testada, da esquerda para a direita de quem olha o lote da rua
 // divisa esquerda (olhando da rua) = menor coordenada em u entre os cantos do lote

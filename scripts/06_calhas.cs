@@ -4,8 +4,8 @@
 //   inclinação (beiral = borda baixa), cria UMA calha do tipo do template (categoria Calhas, tipo com "CALHA" no nome) na
 //   aresta DE CIMA do beiral (a de baixo duplica). Se a calha cair dentro de uma parede (platibanda), vira para dentro
 //   (HorizontalFlip): fica encostada na face interna, sob a borda do telhado — confira num corte.
-// Nas plantas de cobertura: identificador de calha (família com "CALHA" no nome, ex. "VZ-Anotação Calha") com linha de
-//   chamada, e faixa de 0,15 m com a região "VZ-Calha Metálica" (tipo com "CALHA" no nome) — a calha fica sob o telhado.
+// Nas plantas de cobertura: identificador de calha (família com "CALHA" no nome, ex. "VIZZE_ANOTAÇÃO CALHA") com linha de
+//   chamada, e faixa de 0,15 m com a região "VIZZE_CALHA METÁLICA" (tipo com "CALHA" no nome) — a calha fica sob o telhado.
 // parameters[0] = nome do tipo de calha (vazio = primeiro tipo com "CALHA" no nome)
 // parameters[1] = "refazer" apaga antes as calhas, identificadores e faixas de calha existentes
 // parameters[2] = vistas de cobertura separadas por ";" (vazio = plantas com "COBERTURA" no nome)

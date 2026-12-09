@@ -6,7 +6,7 @@
 //   sarjeta; rampas laterais (abas) TRIANGULARES de 0,456 m na guia (a rampa fica em trapézio); rampa da calçada com 1,00 m de
 //   profundidade junto à guia, com o material da calçada sem hachura e branco 255,255,254 (igual à calçada na planta).
 // A família do template "Calçada, Meio-Fio, Rua" NÃO acompanha os parâmetros (meio-fio e sarjeta fixos) — por isso a skill gera a
-// família "VZ-Meio-Fio com Rebaixo" com as medidas do lote (sólidos de forma livre), carrega e coloca. Rodar de novo refaz tudo.
+// família "VIZZE_MEIO-FIO" (antes "VZ-Meio-Fio com Rebaixo") com as medidas do lote (sólidos de forma livre), carrega e coloca. Rodar de novo refaz tudo.
 // Também refaz a laje da calçada com o recorte da rampa e o asfalto 15 cm abaixo, começando depois da sarjeta.
 // parameters[0] = rebaixos, separados por ";": "<distância da divisa esquerda até o início do rebaixo>:<trecho pleno>" em metros,
 //                 olhando da rua para o lote (ex.: "0,80:3,00"). A distância inclui a aba. Vazio = sem rebaixo (só meio-fio).
@@ -28,6 +28,50 @@ Func<string, double> Num = s => double.Parse(s.Trim().Replace(",", "."), cult);
 var opc = new Dictionary<string, double> { { "guia", 0.10 }, { "espelho", 0.15 }, { "enterrada", 0.05 }, { "sarjeta", 0.30 }, { "aba", 0.456 }, { "rampa", 1.00 }, { "sobra", 0.02 }, { "laje", 0.10 } };
 foreach (var kv in P(1).Split(';').Where(s => s.Contains("="))) { var a = kv.Split('='); opc[a[0].Trim().ToLower()] = Num(a[1]); }
 var log = new System.Text.StringBuilder();
+/* nomenclatura única do escritório (config\nomenclatura.json): procura o nome VIZZE_ e depois os antigos, nessa ordem;
+   sem o json usa a lista escrita no script. Avisa quando acha só um nome antigo. */
+var __nomesVZ = new Dictionary<string, string[]>();
+try {
+    var __pastasVZ = new List<string>();
+    var __cfgVZ = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SkillExecutivoRevit", "config.json");
+    if (System.IO.File.Exists(__cfgVZ)) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__cfgVZ))) {
+        System.Text.Json.JsonElement __p;
+        if (__j.RootElement.TryGetProperty("pastaBase", out __p) && __p.ValueKind == System.Text.Json.JsonValueKind.String) { __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "config")); __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "skill", "config")); }
+    }
+    __pastasVZ.Add(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VZExecutivo", "rotinas"));
+    var __arqVZ = __pastasVZ.Select(p => System.IO.Path.Combine(p, "nomenclatura.json")).FirstOrDefault(System.IO.File.Exists);
+    if (__arqVZ != null) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__arqVZ))) {
+        foreach (var __k in __j.RootElement.EnumerateObject()) {
+            if (__k.Value.ValueKind != System.Text.Json.JsonValueKind.Object) continue;
+            var __l = new List<string>(); System.Text.Json.JsonElement __v;
+            if (__k.Value.TryGetProperty("nome", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__v.GetString());
+            if (__k.Value.TryGetProperty("antigos", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.Array)
+                foreach (var __a in __v.EnumerateArray()) if (__a.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__a.GetString());
+            if (__l.Count > 0) __nomesVZ[__k.Name] = __l.ToArray();
+        }
+    }
+} catch { }
+Func<string, string[], string[]> NomesVZ = (chave, padrao) => { string[] l; return __nomesVZ.TryGetValue(chave, out l) ? l : padrao; };
+var __avisadosVZ = new HashSet<string>();
+Action<string, string> AvisoNomeVZ = (usado, novo) => { if (!string.Equals(usado, novo, StringComparison.OrdinalIgnoreCase) && __avisadosVZ.Add(usado)) log.AppendLine("⚠ nome antigo em uso: \"" + usado + "\" (o padrão agora é \"" + novo + "\")"); };
+Func<IEnumerable<Element>, string[], Element> AcharNomeVZ = (els, nomes) => {
+    var lista = els.ToList();
+    foreach (var n in nomes) {
+        var e = lista.FirstOrDefault(x => string.Equals((x is FamilySymbol ? ((FamilySymbol)x).FamilyName : x.Name ?? "").Trim(), n.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (e != null) { AvisoNomeVZ(n, nomes[0]); return e; }
+    }
+    return null;
+};
+/* nome sem o prefixo do escritório (VIZZE_, VZ-, .VIZZE_), em maiúsculas: compara "VZ-PLANTA BAIXA EXECUTIVO" com "VIZZE_PLANTA BAIXA EXECUTIVO" */
+Func<string, string> SemPrefixoVZ = n => { var s = System.Text.RegularExpressions.Regex.Replace((n ?? "").Trim().TrimStart('.').ToUpperInvariant(), @"^(VIZZE|VZ)\s*[-_ ]\s*", ""); return System.Text.RegularExpressions.Regex.Replace(s.Replace('_', ' '), @"\s+", " ").Trim(); };
+Func<IEnumerable<View>, string, View> ModeloVZ = (mods, nome) => {
+    var l = mods.Where(m => m.IsTemplate).ToList();
+    var exato = l.FirstOrDefault(m => m.Name == nome); if (exato != null) return exato;
+    var alvo = SemPrefixoVZ(nome);
+    var achado = l.Where(m => SemPrefixoVZ(m.Name) == alvo).OrderByDescending(m => m.Name.StartsWith("VIZZE_")).FirstOrDefault();
+    if (achado != null && !achado.Name.StartsWith("VIZZE_")) AvisoNomeVZ(achado.Name, "VIZZE_" + alvo);
+    return achado;
+};
 // --- lote, calçada e frente
 var props = new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_SiteProperty).OfClass(typeof(PropertyLine)).ToElements()
     .Where(e => !((e.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.AsString() ?? "").ToUpper().Contains("RECUO"))).ToList();
@@ -86,7 +130,7 @@ const string MG = "CONCRETO MEIO FIO";
 Floor calc0 = new FilteredElementCollector(document).OfClass(typeof(Floor)).Cast<Floor>().Where(fl => { var b = fl.get_BoundingBox(null); if (b == null) return false;
     var c = (b.Min + b.Max) / 2; return (c - origem).DotProduct(n) > 0 && (c - origem).DotProduct(n) < C && Math.Abs(b.Max.Z - nivCalc.Elevation) < F(0.05); }).FirstOrDefault();
 Material mCalc = null; try { var cs = (document.GetElement(calc0.GetTypeId()) as FloorType).GetCompoundStructure(); mCalc = document.GetElement(cs.GetLayers().First().MaterialId) as Material; } catch { }
-string MC = (mCalc != null ? mCalc.Name : "VZ-Calçada") + " - REBAIXO";
+string MC = (mCalc != null ? mCalc.Name : NomesVZ("material_calcada", new[] { "VIZZE_CALÇADA", "VZ-Calçada" })[0]) + " - REBAIXO";
 if (new FilteredElementCollector(document).OfClass(typeof(Material)).FirstOrDefault(x => x.Name == MC) == null)
     using (var t = new Transaction(document, "Skill: material da rampa do rebaixo")) { t.Start();
         var mr = mCalc != null ? mCalc.Duplicate(MC) : document.GetElement(Material.Create(document, MC)) as Material;
@@ -115,7 +159,7 @@ foreach (var r in reb) {
                     new[] { r[2], wR0, 0.0 }, new[] { r[3], wG0, 0.0 }, new[] { r[2], wG0, zBaixa } }, MC);
 }
 // --- família
-string nomeFam = "VZ-Meio-Fio com Rebaixo";
+var nomesFam = NomesVZ("meio_fio", new[] { "VIZZE_MEIO-FIO", "VZ-MEIO-FIO", "VZ-Meio-Fio com Rebaixo" }); string nomeFam = nomesFam[0];
 string rft = System.IO.Directory.GetFiles(@"C:\ProgramData\Autodesk\RVT " + document.Application.VersionNumber + @"\Family Templates", "*.rft", System.IO.SearchOption.AllDirectories)
     .Where(f => { var nm = System.IO.Path.GetFileName(f).ToLower(); return (nm == "metric generic model.rft" || nm == "modelo genérico métrico.rft" || nm == "modelo generico metrico.rft"); }).FirstOrDefault();
 if (rft == null) return "ERRO: template de família 'Metric Generic Model.rft' não encontrado.";
@@ -150,8 +194,9 @@ try {
     fd.SaveAs(arq, new SaveAsOptions { OverwriteExistingFile = true });
 } catch (Exception ex) { fd.Close(false); return "ERRO ao gerar a família: " + ex.Message; }
 // apaga a família antiga (instâncias junto) e carrega a nova
-var antiga = new FilteredElementCollector(document).OfClass(typeof(Family)).Cast<Family>().FirstOrDefault(f => f.Name == nomeFam);
-if (antiga != null) using (var t = new Transaction(document, "Skill: meio-fio — remover versão anterior")) { t.Start(); document.Delete(antiga.Id); t.Commit(); }
+/* a família gerada antes podia ter o nome antigo: sai qualquer uma da lista */
+var antigas = new FilteredElementCollector(document).OfClass(typeof(Family)).Cast<Family>().Where(f => nomesFam.Any(nf => string.Equals(f.Name, nf, StringComparison.OrdinalIgnoreCase))).Select(f => f.Id).ToList();
+if (antigas.Count > 0) using (var t = new Transaction(document, "Skill: meio-fio — remover versão anterior")) { t.Start(); document.Delete(antigas); t.Commit(); }
 Family fam = fd.LoadFamily(document); fd.Close(false);
 var sym = document.GetElement(fam.GetFamilySymbolIds().First()) as FamilySymbol;
 EventHandler<Autodesk.Revit.DB.Events.FailuresProcessingEventArgs> __avisos = (__s, __e) => { __e.GetFailuresAccessor().DeleteAllWarnings(); };

@@ -1,8 +1,8 @@
 // SKILL EXECUTIVO REVIT — Fases 2 e 6: cotas gerais do lote em TODOS os lados (frente, laterais e fundos)
 // send_code_to_revit · transactionMode "none"
 // Regra do escritório: cota tradicional de cada lado do lote, por fora da divisa e próxima dos muros —
-//   0,40 m da divisa em vistas até 1:50; 0,50 m em 1:100 ou maior. Tipo de cota da escala da vista ("VZ-Cota 1-50",
-//   "VZ-Cota Executivo 1-100"…). Vale para as plantas de layout e para a implantação (layout e executiva).
+//   0,40 m da divisa em vistas até 1:50; 0,50 m em 1:100 ou maior. Tipo de cota da escala da vista ("VIZZE_COTA 1-50",
+//   "VIZZE_COTA EXECUTIVO 1-100"…; acha também os antigos "VZ-"). Vale para as plantas de layout e para a implantação (layout e executiva).
 // parameters[0] = vistas separadas por ";" (vazio = todas as plantas com "LAYOUT" ou "IMPLANTA" no nome)
 // parameters[1] = "refazer" apaga antes as cotas de lote que a skill fez nessas vistas (mesma linha da divisa, por fora)
 // Lote: linha de propriedade cujo comentário não tem "RECUO" (a maior, se houver mais de uma). Lote retangular
@@ -32,7 +32,7 @@ try {
     var vistas = new FilteredElementCollector(document).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().Where(v => !v.IsTemplate &&
         (nomes.Count > 0 ? nomes.Contains(v.Name) : (v.Name.ToUpper().Contains("LAYOUT") || v.Name.ToUpper().Contains("IMPLANTA")))).ToList();
     if (vistas.Count == 0) return "ERRO: nenhuma vista encontrada.";
-    var tiposL = new FilteredElementCollector(document).OfClass(typeof(DimensionType)).Cast<DimensionType>().Where(d => d.StyleType == DimensionStyleType.Linear && d.Name.StartsWith("VZ") && !d.Name.ToUpper().Contains("INTERNA") && !d.Name.ToUpper().Contains("AZUL")).ToList();
+    var tiposL = new FilteredElementCollector(document).OfClass(typeof(DimensionType)).Cast<DimensionType>().Where(d => d.StyleType == DimensionStyleType.Linear && (d.Name.StartsWith("VIZZE") || d.Name.StartsWith("VZ")) && !d.Name.ToUpper().Contains("INTERNA") && !d.Name.ToUpper().Contains("AZUL")).ToList();
     Func<DimensionType, int> Esc = d => { var m = System.Text.RegularExpressions.Regex.Match(d.Name.Replace("/", "-"), @"1-(\d+)\s*$"); return m.Success ? int.Parse(m.Groups[1].Value) : 0; };
     var invis = new FilteredElementCollector(document).OfClass(typeof(GraphicsStyle)).Cast<GraphicsStyle>().FirstOrDefault(g => g.Name == "<Linhas invisíveis>" || g.Name == "<Invisible lines>");
     using (var t = new Transaction(document, "Skill: cotas do lote")) {

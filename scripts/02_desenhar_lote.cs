@@ -51,7 +51,7 @@ using (var t = new Transaction(document, "Skill: desenhar lote")) {
         var antigos = new FilteredElementCollector(document, v.Id).WhereElementIsNotElementType().Where(e => (e.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.AsString() ?? "") == "SKILL LOTE").Select(e => e.Id).ToList();
         if (antigos.Count > 0) { if (P(1).ToLower() == "refazer") document.Delete(antigos); else { log.AppendLine(v.Name + ": já desenhado (use \"refazer\")"); continue; } }
         double z = v.GenLevel != null ? v.GenLevel.Elevation : 0;
-        var tipoCota = tiposCota.FirstOrDefault(d => d.Name.Replace("/", "-").EndsWith("1-" + v.Scale)) ?? tiposCota.OrderByDescending(d => d.Name.ToUpper().Contains("VZ")).FirstOrDefault();
+        var tipoCota = tiposCota.FirstOrDefault(d => d.Name.Replace("/", "-").EndsWith("1-" + v.Scale)) ?? tiposCota.OrderByDescending(d => d.Name.ToUpper().Contains("VIZZE") || d.Name.ToUpper().Contains("VZ")).FirstOrDefault();
         Func<double, double, double, double, GraphicsStyle, DetailCurve> Linha = (ax, ay, bx, by, est) => {
             var dc = document.Create.NewDetailCurve(v, Line.CreateBound(new XYZ(ax, ay, z), new XYZ(bx, by, z)));
             if (est != null) dc.LineStyle = est; dc.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.Set("SKILL LOTE"); return dc;

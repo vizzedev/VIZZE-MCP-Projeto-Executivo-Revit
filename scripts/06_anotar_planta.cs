@@ -20,7 +20,7 @@
 // Lado da calçada: as três linhas ficam depois da calçada (rua/asfalto não contam). Divisa a menos de 1 cm de um muro: vale a divisa.
 // Recorte: sempre ligado e justo às cotas + 1 m.
 // Tipos do escritório (procurados pelo nome; se não houver, usa o primeiro da categoria):
-//   "Identificador da porta", "Identificador de Janela", "Identificador de Ambiente", "VZ-Nível Planta", "VZ-Cota Interna"
+//   "Identificador da porta", "Identificador de Janela", "Identificador de Ambiente", "VIZZE_NÍVEL PLANTA", "VIZZE_COTA INTERNA" (nomes do config\nomenclatura.json; acha também os antigos)
 // Idempotente: o que já está anotado na vista é pulado. Uma transação "Skill: anotar planta" (Ctrl+Z desfaz). Não salva.
 // Textos e linhas de detalhe ficam com o arquiteto; trechos de cota muito curtos podem precisar de ajuste do texto.
 // Vários pavimentos: o lote (divisas, muros) vem sempre do térreo; a cadeia detalhada e os extremos da edificação vêm das
@@ -33,10 +33,54 @@ var vista = new FilteredElementCollector(document).OfClass(typeof(ViewPlan)).Cas
 if (vista == null) return "ERRO: planta '" + nomeVista + "' não encontrada.";
 Func<double, double> F = m => m / 0.3048;
 var log = new System.Text.StringBuilder();
+/* nomenclatura única do escritório (config\nomenclatura.json): procura o nome VIZZE_ e depois os antigos, nessa ordem;
+   sem o json usa a lista escrita no script. Avisa quando acha só um nome antigo. */
+var __nomesVZ = new Dictionary<string, string[]>();
+try {
+    var __pastasVZ = new List<string>();
+    var __cfgVZ = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SkillExecutivoRevit", "config.json");
+    if (System.IO.File.Exists(__cfgVZ)) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__cfgVZ))) {
+        System.Text.Json.JsonElement __p;
+        if (__j.RootElement.TryGetProperty("pastaBase", out __p) && __p.ValueKind == System.Text.Json.JsonValueKind.String) { __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "config")); __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "skill", "config")); }
+    }
+    __pastasVZ.Add(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VZExecutivo", "rotinas"));
+    var __arqVZ = __pastasVZ.Select(p => System.IO.Path.Combine(p, "nomenclatura.json")).FirstOrDefault(System.IO.File.Exists);
+    if (__arqVZ != null) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__arqVZ))) {
+        foreach (var __k in __j.RootElement.EnumerateObject()) {
+            if (__k.Value.ValueKind != System.Text.Json.JsonValueKind.Object) continue;
+            var __l = new List<string>(); System.Text.Json.JsonElement __v;
+            if (__k.Value.TryGetProperty("nome", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__v.GetString());
+            if (__k.Value.TryGetProperty("antigos", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.Array)
+                foreach (var __a in __v.EnumerateArray()) if (__a.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__a.GetString());
+            if (__l.Count > 0) __nomesVZ[__k.Name] = __l.ToArray();
+        }
+    }
+} catch { }
+Func<string, string[], string[]> NomesVZ = (chave, padrao) => { string[] l; return __nomesVZ.TryGetValue(chave, out l) ? l : padrao; };
+var __avisadosVZ = new HashSet<string>();
+Action<string, string> AvisoNomeVZ = (usado, novo) => { if (!string.Equals(usado, novo, StringComparison.OrdinalIgnoreCase) && __avisadosVZ.Add(usado)) log.AppendLine("⚠ nome antigo em uso: \"" + usado + "\" (o padrão agora é \"" + novo + "\")"); };
+Func<IEnumerable<Element>, string[], Element> AcharNomeVZ = (els, nomes) => {
+    var lista = els.ToList();
+    foreach (var n in nomes) {
+        var e = lista.FirstOrDefault(x => string.Equals((x is FamilySymbol ? ((FamilySymbol)x).FamilyName : x.Name ?? "").Trim(), n.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (e != null) { AvisoNomeVZ(n, nomes[0]); return e; }
+    }
+    return null;
+};
+/* nome sem o prefixo do escritório (VIZZE_, VZ-, .VIZZE_), em maiúsculas: compara "VZ-PLANTA BAIXA EXECUTIVO" com "VIZZE_PLANTA BAIXA EXECUTIVO" */
+Func<string, string> SemPrefixoVZ = n => { var s = System.Text.RegularExpressions.Regex.Replace((n ?? "").Trim().TrimStart('.').ToUpperInvariant(), @"^(VIZZE|VZ)\s*[-_ ]\s*", ""); return System.Text.RegularExpressions.Regex.Replace(s.Replace('_', ' '), @"\s+", " ").Trim(); };
+Func<IEnumerable<View>, string, View> ModeloVZ = (mods, nome) => {
+    var l = mods.Where(m => m.IsTemplate).ToList();
+    var exato = l.FirstOrDefault(m => m.Name == nome); if (exato != null) return exato;
+    var alvo = SemPrefixoVZ(nome);
+    var achado = l.Where(m => SemPrefixoVZ(m.Name) == alvo).OrderByDescending(m => m.Name.StartsWith("VIZZE_")).FirstOrDefault();
+    if (achado != null && !achado.Name.StartsWith("VIZZE_")) AvisoNomeVZ(achado.Name, "VIZZE_" + alvo);
+    return achado;
+};
 var nivel = vista.GenLevel;
 Func<BuiltInCategory, string, ElementId> TipoTag = (cat, nome) => {
     var tipos = new FilteredElementCollector(document).OfCategory(cat).WhereElementIsElementType().ToElements();
-    var tp = tipos.FirstOrDefault(x => x.Name == nome) ?? tipos.FirstOrDefault(); return tp == null ? ElementId.InvalidElementId : tp.Id;
+    var tp = AcharNomeVZ(tipos, nome.Split('|')) ?? nome.Split('|').Select(nm => tipos.FirstOrDefault(x => string.Equals(x.Name, nm, StringComparison.OrdinalIgnoreCase))).FirstOrDefault(x => x != null) ?? tipos.FirstOrDefault(); return tp == null ? ElementId.InvalidElementId : tp.Id;
 };
 // o que já está anotado nesta vista
 var jaTag = new HashSet<ElementId>(new FilteredElementCollector(document, vista.Id).OfClass(typeof(IndependentTag)).Cast<IndependentTag>().SelectMany<IndependentTag, ElementId>(t => { try { return t.GetTaggedLocalElementIds(); } catch { return new List<ElementId>(); } }));
@@ -47,7 +91,7 @@ var rooms = new FilteredElementCollector(document).OfCategory(BuiltInCategory.OS
 using (var t = new Transaction(document, "Skill: anotar planta")) {
     t.Start();
     // portas e janelas
-    foreach (var par in new[] { Tuple.Create("portas", BuiltInCategory.OST_Doors, BuiltInCategory.OST_DoorTags, "Identificador da porta"), Tuple.Create("janelas", BuiltInCategory.OST_Windows, BuiltInCategory.OST_WindowTags, "Identificador de Janela") }) {
+    foreach (var par in new[] { Tuple.Create("portas", BuiltInCategory.OST_Doors, BuiltInCategory.OST_DoorTags, string.Join("|", NomesVZ("identificador_porta", new[] { "VIZZE_IDENTIFICADOR DE PORTA", "VZ-Identificador de Porta" })) + "|Identificador da porta"), Tuple.Create("janelas", BuiltInCategory.OST_Windows, BuiltInCategory.OST_WindowTags, string.Join("|", NomesVZ("identificador_janela", new[] { "VIZZE_IDENTIFICADOR DE JANELA", "VZ-Identificador de Janela" })) + "|Identificador de Janela") }) {
         if (!opcoes.Contains(par.Item1)) continue;
         var tipo = TipoTag(par.Item3, par.Item4); int n = 0, pulados = 0, erros = 0;
         // só portas/janelas DESTE pavimento — a subposição mostra as do térreo e o coletor da vista as devolve também
@@ -68,7 +112,7 @@ using (var t = new Transaction(document, "Skill: anotar planta")) {
     if (opcoes.Contains("ambientes")) {
         var tiposAmb = new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_RoomTags).WhereElementIsElementType().ToElements();
         var tipoPer = tiposAmb.FirstOrDefault(x => { var nn = x.Name.ToUpper(); return nn.Contains("PERÍMETRO") || nn.Contains("PERIMETRO"); });
-        var tipo = tipoPer != null ? tipoPer.Id : TipoTag(BuiltInCategory.OST_RoomTags, "Identificador de Ambiente"); int n = 0, pulados = 0;
+        var tipo = tipoPer != null ? tipoPer.Id : TipoTag(BuiltInCategory.OST_RoomTags, string.Join("|", NomesVZ("identificador_ambiente", new[] { "VIZZE_IDENTIFICADOR DE AMBIENTE", "VZ-Identificador de Ambiente" })) + "|Identificador de Ambiente"); int n = 0, pulados = 0;
         if (tipoPer == null) log.AppendLine("ambientes: o modelo não tem identificador com PERÍMETRO no nome — usado o padrão (o checklist pede nome, área, perímetro e nível)");
         foreach (var r in rooms) {
             if (jaRoomTag.Contains(r.Id)) { pulados++; continue; }
@@ -91,7 +135,7 @@ using (var t = new Transaction(document, "Skill: anotar planta")) {
     // cotas de nível de piso (regra do arquiteto, 09/12/2026): em ambiente com mais de um nível de piso (área seca e box),
     // uma em cada; nos demais, só onde o piso não está em 0,00 (piso acabado diferente do nível do pavimento da vista)
     if (opcoes.Contains("niveis")) {
-        var tipoSpot = new FilteredElementCollector(document).OfClass(typeof(SpotDimensionType)).Cast<SpotDimensionType>().FirstOrDefault(x => x.Name == "VZ-Nível Planta");
+        var tipoSpot = AcharNomeVZ(new FilteredElementCollector(document).OfClass(typeof(SpotDimensionType)).ToElements(), NomesVZ("nivel_planta", new[] { "VIZZE_NÍVEL PLANTA", "VIZZE_NIVEL PLANTA (PROJETO)", "VZ-Nível Planta" })) as SpotDimensionType;
         var jaSpot = new FilteredElementCollector(document, vista.Id).OfClass(typeof(SpotDimension)).Cast<SpotDimension>().Select(s0 => s0.Origin).ToList();
         var pisos = new FilteredElementCollector(document).OfClass(typeof(Floor)).Cast<Floor>().ToList();
         int n = 0, semPiso = 0, pulados = 0, em000 = 0;
@@ -192,7 +236,7 @@ using (var t = new Transaction(document, "Skill: anotar planta")) {
             Func<DimensionType, int> EscTipo = d => { var m = System.Text.RegularExpressions.Regex.Match(d.Name.Replace("/", "-"), @"1-(\d+)\s*$"); return m.Success ? int.Parse(m.Groups[1].Value) : 0; };
             var tipoExt = tiposL.Where(d => d.Name.ToUpper().Contains("EXECUTIVO") && EscTipo(d) > 0).OrderBy(d => Math.Abs(EscTipo(d) - vista.Scale)).ThenBy(d => EscTipo(d)).FirstOrDefault()
                 ?? tiposL.Where(d => EscTipo(d) > 0).OrderBy(d => Math.Abs(EscTipo(d) - vista.Scale)).ThenBy(d => EscTipo(d)).FirstOrDefault()
-                ?? tiposL.OrderByDescending(d => d.Name.ToUpper().Contains("VZ")).FirstOrDefault();
+                ?? tiposL.OrderByDescending(d => d.Name.ToUpper().Contains("VIZZE") || d.Name.ToUpper().Contains("VZ")).FirstOrDefault();
             // --- referências: faces verticais de paredes e pisos (e linhas de propriedade), com a coordenada no eixo
             var go = new Options { ComputeReferences = true, View = vista };
             var refsX = new List<Tuple<double, Reference, bool>>(); var refsY = new List<Tuple<double, Reference, bool>>();   // bool = é divisa
@@ -232,9 +276,9 @@ using (var t = new Transaction(document, "Skill: anotar planta")) {
                 foreach (var pr in plLinhas) { var ln = pr.Item1;
                     if (Math.Abs(ln.Direction.Y) > 0.999) refsX.Add(Tuple.Create(ln.Origin.X, pr.Item2, true));
                     else if (Math.Abs(ln.Direction.X) > 0.999) refsY.Add(Tuple.Create(ln.Origin.Y, pr.Item2, true)); } }
-            // meio-fio da skill ("VZ-Meio-Fio…"): faces ao longo da testada (pontos do rebaixo) e transversais (guia, sarjeta)
+            // meio-fio da skill ("VIZZE_MEIO-FIO" ou o antigo "VZ-Meio-Fio…"): faces ao longo da testada (pontos do rebaixo) e transversais (guia, sarjeta)
             var mfX = new List<Tuple<double, Reference, bool>>(); var mfY = new List<Tuple<double, Reference, bool>>(); BoundingBoxXYZ mfCaixa = null;
-            foreach (var mf in new FilteredElementCollector(document).OfClass(typeof(FamilyInstance)).Cast<FamilyInstance>().Where(i => i.Symbol.FamilyName.ToUpper().StartsWith("VZ-MEIO-FIO"))) {
+            foreach (var mf in new FilteredElementCollector(document).OfClass(typeof(FamilyInstance)).Cast<FamilyInstance>().Where(i => NomesVZ("meio_fio", new[] { "VIZZE_MEIO-FIO", "VZ-MEIO-FIO", "VZ-Meio-Fio com Rebaixo" }).Any(px => i.Symbol.FamilyName.StartsWith(px, StringComparison.OrdinalIgnoreCase)))) {
                 // a família gerada por 06_meio_fio.cs tem planos de referência nomeados: MF_U_<u> (ao longo da testada) e MF_W_<peça>_<w>
                 mfCaixa = mf.get_BoundingBox(null); var T = mf.GetTotalTransform();
                 var rs = new List<Reference>(); foreach (var rt in new[] { FamilyInstanceReferenceType.WeakReference, FamilyInstanceReferenceType.StrongReference }) rs.AddRange(mf.GetReferences(rt));

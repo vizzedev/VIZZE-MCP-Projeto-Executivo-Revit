@@ -2,7 +2,7 @@
 // send_code_to_revit · transactionMode "none"
 // 1. Preenche ABERTURA e MATERIAL (parâmetros de instância que o template não preenche) a partir do MODELO, nunca inventando:
 //    abertura pelo nome da família (PIVOTANTE, DE GIRO, DE CORRER; janela com "NJ Abertura Central" = "DE CORRER - n FOLHAS
-//    MÓVEIS"); material pelos parâmetros de material do tipo (Material Porta/Janela/Vidro, Maçaneta, Fechadura), sem "VZ-".
+//    MÓVEIS"); material pelos parâmetros de material do tipo (Material Porta/Janela/Vidro, Maçaneta, Fechadura), sem "VIZZE_"/"VZ-".
 // 2. Larguras de coluna que não quebram cabeçalho (mm) — janelas: ID 14 | LARGURA 29 | ALTURA 24 | PEITORIL 27 | QTD. 17 |
 //    ABERTURA 52 | MATERIAL 50 | AMBIENTE 60; portas: ID 14 | LARGURA 29 | ALTURA 24 | QTD. 17 | ABERTURA 30 | MATERIAL 96 |
 //    AMBIENTE 85. Colunas achadas pelo cabeçalho.
@@ -19,7 +19,7 @@ Func<int, string> P = i => parameters != null && parameters.Length > i ? ((param
 bool refazer = P(0).ToLower() == "refazer";
 Func<double, double> MM = v => v / 304.8;
 var log = new System.Text.StringBuilder();
-Func<Element, string, string> Mat = (e, nome) => { var p = e.LookupParameter(nome); if (p == null || p.StorageType != StorageType.ElementId || p.AsElementId() == ElementId.InvalidElementId) return ""; var m = doc.GetElement(p.AsElementId()); return m == null ? "" : m.Name.Replace("VZ-", "").ToUpper(); };
+Func<Element, string, string> Mat = (e, nome) => { var p = e.LookupParameter(nome); if (p == null || p.StorageType != StorageType.ElementId || p.AsElementId() == ElementId.InvalidElementId) return ""; var m = doc.GetElement(p.AsElementId()); return m == null ? "" : m.Name.Replace("VIZZE_", "").Replace("VZ-", "").ToUpper(); };
 Func<Element, string, string, bool> Grava = (e, nome, val) => { var p = e.LookupParameter(nome); if (p == null || p.IsReadOnly || p.StorageType != StorageType.String || string.IsNullOrEmpty(val)) return false; if (!refazer && !string.IsNullOrWhiteSpace(p.AsString())) return false; p.Set(val); return true; };
 int np = 0, nj = 0; var semDado = new List<string>();
 EventHandler<Autodesk.Revit.DB.Events.FailuresProcessingEventArgs> __avisos = (__s, __e) => { __e.GetFailuresAccessor().DeleteAllWarnings(); };

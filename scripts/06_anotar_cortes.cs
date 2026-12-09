@@ -10,11 +10,11 @@
 //               3 m acima do térreo (a platibanda também não delimita ambiente, mas é alta).
 //               Níveis: símbolo e nome de todos do mesmo lado (o da maioria); pontas estendidas para o texto não cruzar as cotas.
 //   ambientes — em cada ambiente cortado, centralizados no trecho cortado, um embaixo do outro: identificador "VZ-Identificador
-//               de Ambiente Corte" (base 6 mm de papel acima do piso) e, logo abaixo, o nível do piso acabado ("VZ-Nível Corte").
-//   elementos — identificador de material ("VZ-Identificador de Material Corte", Descrição do material) em telha, laje,
+//               de Ambiente Corte" (base 6 mm de papel acima do piso) e, logo abaixo, o nível do piso acabado ("VIZZE_NÍVEL CORTE").
+//   elementos — identificador de material ("VIZZE_IDENTIFICADOR DE MATERIAL CORTE", Descrição do material) em telha, laje,
 //               forro, pingadeira, calha, rufo, caixa d'água, boiler; "REVEST." e "PISO" (texto) em cada ambiente.
 // parameters[2] = "refazer" apaga antes o que a rotina faz em cada modo (cotas do tipo da escala, identificadores de
-//                 ambiente, níveis "VZ-Nível Corte", chamadas vermelhas)
+//                 ambiente, níveis "VIZZE_NÍVEL CORTE", chamadas vermelhas)
 // Uma transação por etapa ("Skill: …"; no menu tudo vira uma ação só, Ctrl+Z). Não salva.
 Func<int, string> P = i => parameters != null && parameters.Length > i ? ((parameters[i] as string) ?? "").Trim() : "";
 var doc = document;
@@ -23,6 +23,50 @@ Func<string, string> Sem = s => new string((s ?? "").Normalize(System.Text.Norma
 var modo = P(1) == "" ? "tudo" : P(1).ToLower();
 bool refazer = P(2).ToLower() == "refazer";
 var log = new System.Text.StringBuilder();
+/* nomenclatura única do escritório (config\nomenclatura.json): procura o nome VIZZE_ e depois os antigos, nessa ordem;
+   sem o json usa a lista escrita no script. Avisa quando acha só um nome antigo. */
+var __nomesVZ = new Dictionary<string, string[]>();
+try {
+    var __pastasVZ = new List<string>();
+    var __cfgVZ = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SkillExecutivoRevit", "config.json");
+    if (System.IO.File.Exists(__cfgVZ)) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__cfgVZ))) {
+        System.Text.Json.JsonElement __p;
+        if (__j.RootElement.TryGetProperty("pastaBase", out __p) && __p.ValueKind == System.Text.Json.JsonValueKind.String) { __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "config")); __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "skill", "config")); }
+    }
+    __pastasVZ.Add(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VZExecutivo", "rotinas"));
+    var __arqVZ = __pastasVZ.Select(p => System.IO.Path.Combine(p, "nomenclatura.json")).FirstOrDefault(System.IO.File.Exists);
+    if (__arqVZ != null) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__arqVZ))) {
+        foreach (var __k in __j.RootElement.EnumerateObject()) {
+            if (__k.Value.ValueKind != System.Text.Json.JsonValueKind.Object) continue;
+            var __l = new List<string>(); System.Text.Json.JsonElement __v;
+            if (__k.Value.TryGetProperty("nome", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__v.GetString());
+            if (__k.Value.TryGetProperty("antigos", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.Array)
+                foreach (var __a in __v.EnumerateArray()) if (__a.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__a.GetString());
+            if (__l.Count > 0) __nomesVZ[__k.Name] = __l.ToArray();
+        }
+    }
+} catch { }
+Func<string, string[], string[]> NomesVZ = (chave, padrao) => { string[] l; return __nomesVZ.TryGetValue(chave, out l) ? l : padrao; };
+var __avisadosVZ = new HashSet<string>();
+Action<string, string> AvisoNomeVZ = (usado, novo) => { if (!string.Equals(usado, novo, StringComparison.OrdinalIgnoreCase) && __avisadosVZ.Add(usado)) log.AppendLine("⚠ nome antigo em uso: \"" + usado + "\" (o padrão agora é \"" + novo + "\")"); };
+Func<IEnumerable<Element>, string[], Element> AcharNomeVZ = (els, nomes) => {
+    var lista = els.ToList();
+    foreach (var n in nomes) {
+        var e = lista.FirstOrDefault(x => string.Equals((x is FamilySymbol ? ((FamilySymbol)x).FamilyName : x.Name ?? "").Trim(), n.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (e != null) { AvisoNomeVZ(n, nomes[0]); return e; }
+    }
+    return null;
+};
+/* nome sem o prefixo do escritório (VIZZE_, VZ-, .VIZZE_), em maiúsculas: compara "VZ-PLANTA BAIXA EXECUTIVO" com "VIZZE_PLANTA BAIXA EXECUTIVO" */
+Func<string, string> SemPrefixoVZ = n => { var s = System.Text.RegularExpressions.Regex.Replace((n ?? "").Trim().TrimStart('.').ToUpperInvariant(), @"^(VIZZE|VZ)\s*[-_ ]\s*", ""); return System.Text.RegularExpressions.Regex.Replace(s.Replace('_', ' '), @"\s+", " ").Trim(); };
+Func<IEnumerable<View>, string, View> ModeloVZ = (mods, nome) => {
+    var l = mods.Where(m => m.IsTemplate).ToList();
+    var exato = l.FirstOrDefault(m => m.Name == nome); if (exato != null) return exato;
+    var alvo = SemPrefixoVZ(nome);
+    var achado = l.Where(m => SemPrefixoVZ(m.Name) == alvo).OrderByDescending(m => m.Name.StartsWith("VIZZE_")).FirstOrDefault();
+    if (achado != null && !achado.Name.StartsWith("VIZZE_")) AvisoNomeVZ(achado.Name, "VIZZE_" + alvo);
+    return achado;
+};
 
 // cortes
 var lista = P(0) != "" ? P(0).Split(';').Select(s => s.Trim()).Where(s => s != "").ToList() : null;
@@ -76,7 +120,7 @@ if (modo == "cotas" || modo == "tudo") {
             var dirH = v.RightDirection; var dirV = v.ViewDirection; double prof = v.CropBox.Transform.Origin.DotProduct(dirV);
             Func<double, double, XYZ> Pt = (h, z) => { var q = dirH.Multiply(h) + dirV.Multiply(prof); return new XYZ(q.X, q.Y, z); };
             var tipo = new FilteredElementCollector(doc).OfClass(typeof(DimensionType)).Cast<DimensionType>()
-                .Where(d => d.StyleType == DimensionStyleType.Linear && d.Name.StartsWith("VZ-Cota 1-")).OrderBy(d => { var m = System.Text.RegularExpressions.Regex.Match(d.Name, @"1-(\d+)"); return m.Success ? Math.Abs(int.Parse(m.Groups[1].Value) - esc) : 999; }).FirstOrDefault();
+                .Where(d => d.StyleType == DimensionStyleType.Linear && NomesVZ("cota_escala_prefixo", new[] { "VIZZE_COTA 1-", "VZ-Cota 1-" }).Any(px => d.Name.StartsWith(px, StringComparison.OrdinalIgnoreCase))).OrderBy(d => { var m = System.Text.RegularExpressions.Regex.Match(d.Name, @"1-(\d+)"); return m.Success ? Math.Abs(int.Parse(m.Groups[1].Value) - esc) : 999; }).FirstOrDefault();
             var go = new Options { ComputeReferences = true, View = v };
             // paredes cortadas: (posição h no corte, topo, referência da face de cima, é muro)
             var cortadas = new List<Tuple<double, double, Reference, bool>>();
@@ -208,8 +252,8 @@ if (modo == "ambientes" || modo == "tudo") {
     log.AppendLine("AMBIENTES E NÍVEIS:");
     var tagCorte = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_RoomTags).OfClass(typeof(FamilySymbol)).Cast<FamilySymbol>().FirstOrDefault(s => Sem(s.FamilyName).Contains("CORTE"));
     var nivelCorte = new FilteredElementCollector(doc).OfClass(typeof(SpotDimensionType)).Cast<SpotDimensionType>().FirstOrDefault(s => Sem(s.Name).Contains("NIVEL CORTE"));
-    if (tagCorte == null) log.AppendLine("  ⚠ identificador \"VZ-Identificador de Ambiente Corte\" não carregado — usa o padrão do projeto");
-    if (nivelCorte == null) log.AppendLine("  ⚠ tipo de cota de elevação \"VZ-Nível Corte\" não encontrado — usa o padrão do projeto");
+    if (tagCorte == null) log.AppendLine("  ⚠ identificador \"VIZZE_IDENTIFICADOR DE AMBIENTE CORTE\" não carregado — usa o padrão do projeto");
+    if (nivelCorte == null) log.AppendLine("  ⚠ tipo de cota de elevação \"VIZZE_NÍVEL CORTE\" não encontrado — usa o padrão do projeto");
     doc.Application.FailuresProcessing += __avisos;
     try {
     using (var t = new Transaction(doc, "Skill: ambientes e níveis dos cortes")) {
@@ -273,15 +317,15 @@ if (modo == "ambientes" || modo == "tudo") {
 
 // ---------- ELEMENTOS ----------
 // Identificador de MATERIAL (regra do arquiteto, 30/11/2026): laje, forro, telha, calha, rufo, pingadeira, caixa d'água, boiler
-// ganham "VZ-Identificador de Material Corte" (mostra a Descrição do material) com linha de chamada até o elemento, numa coluna
+// ganham "VIZZE_IDENTIFICADOR DE MATERIAL CORTE" (mostra a Descrição do material) com linha de chamada até o elemento, numa coluna
 // à direita, por fora das cotas externas. Um por material (o elemento mais alto), escalonados a no mínimo 5 mm no papel.
 // Material identificado = o principal do elemento (maior volume: na laje, o concreto; não o contrapiso).
 // REVEST. e PISO de cada ambiente continuam como texto (06_textos, modo corte, sem as chamadas).
 if (modo == "elementos" || modo == "tudo") {
     log.AppendLine("IDENTIFICAÇÃO DOS ELEMENTOS (identificador de material):");
     var tagMat = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_MaterialTags).OfClass(typeof(FamilySymbol)).Cast<FamilySymbol>()
-        .OrderBy(s => Sem(s.FamilyName).Contains("MATERIAL CORTE") ? 0 : Sem(s.FamilyName).StartsWith("VZ") ? 1 : 2).FirstOrDefault();
-    if (tagMat == null) log.AppendLine("  ⚠ nenhum identificador de material carregado (\"VZ-Identificador de Material Corte\")");
+        .OrderBy(s => Sem(s.FamilyName).Contains("MATERIAL CORTE") ? 0 : (Sem(s.FamilyName).StartsWith("VIZZE") || Sem(s.FamilyName).StartsWith("VZ")) ? 1 : 2).FirstOrDefault();
+    if (tagMat == null) log.AppendLine("  ⚠ nenhum identificador de material carregado (\"VIZZE_IDENTIFICADOR DE MATERIAL CORTE\")");
     else {
         doc.Application.FailuresProcessing += __avisos;
         try {
@@ -369,7 +413,7 @@ if (modo == "elementos" || modo == "tudo") {
                         doc.Regenerate(); if (string.IsNullOrWhiteSpace(tg.TagText)) log.AppendLine("  ⚠ " + v.Name + ": material \"" + ((doc.GetElement(a.Item1) as Material)?.Name ?? "?") + "\" sem Descrição — o identificador sai vazio (preencha a Descrição do material)");
                     } catch (Exception ex) { log.AppendLine("  ⚠ " + v.Name + ": " + ((doc.GetElement(a.Item1) as Material)?.Name ?? "?") + " — " + ex.Message); }
                 }
-                // calhas: identificador de calha do template ("VZ-Anotação Calha"), linha de chamada até a calha, abaixo dos de material
+                // calhas: identificador de calha do template ("VIZZE_ANOTAÇÃO CALHA"), linha de chamada até a calha, abaixo dos de material
                 if (tagCalha != null) {
                     foreach (var gc in Vis(BuiltInCategory.OST_Gutter).GroupBy(x => x.GetTypeId()).Select(g => g.First())) {
                         var bbc = gc.get_BoundingBox(null); if (bbc == null) continue; var pc = NoPlano((bbc.Min + bbc.Max) / 2);

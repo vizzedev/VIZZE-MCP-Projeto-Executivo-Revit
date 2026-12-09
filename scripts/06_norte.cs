@@ -7,13 +7,13 @@
 // Regra (19/11/2026): um norte por planta (layout de cada pavimento, executivo de cada pavimento, implantação), na quina livre
 //   do lado da rua, por fora das cotas: cada planta recebe o norte no canto superior direito da vista; se à direita da vista
 //   houver 30 mm livres na folha, ele vai para fora (14 mm), senão fica dentro do canto (12 mm), onde as cadeias de cota não chegam.
-// Família: anotação genérica com "NORTE" no nome (no master: "VZ-Norte"). Apaga os nortes que já estavam nessas folhas.
+// Família: anotação genérica com "NORTE" no nome (no master: "VIZZE_NORTE", antes "VZ-Norte"). Apaga os nortes que já estavam nessas folhas.
 // Uma transação (Ctrl+Z desfaz). Não salva.
 Func<int, string> P = i => parameters.Length > i ? ((parameters[i] as string) ?? "").Trim() : "";
 Func<double, double> MM = v => v / 304.8; Func<double, double> ToMM = v => v * 304.8;
 var log = new System.Text.StringBuilder();
 var norte = new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_GenericAnnotation).OfClass(typeof(FamilySymbol)).Cast<FamilySymbol>().FirstOrDefault(f => (f.FamilyName + " " + f.Name).ToUpper().Contains("NORTE"));
-if (norte == null) return "ERRO: família de anotação de norte não encontrada (carregue \"VZ-Norte\").";
+if (norte == null) return "ERRO: família de anotação de norte não encontrada (carregue \"VIZZE_NORTE\").";
 var pedidas = P(0).Split(';').Select(x => x.Trim()).Where(x => x != "").ToList();
 Func<ViewPlan, bool> EhPlanta = v => { var n = v.Name.ToUpper(); return n.Contains("LAYOUT") || n.Contains("EXECUTIVO") || n.Contains("IMPLANTA"); };
 var folhas = new FilteredElementCollector(document).OfClass(typeof(ViewSheet)).Cast<ViewSheet>()

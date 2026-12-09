@@ -22,8 +22,7 @@ simulação com 673 nomes a mudar e 0 conflitos; aplicado e salvo como `TEMPLATE
 linha, 9 padrões de preenchimento, 1 padrão de linha, 49 modelos de vista, 19 filtros, 3 tipos de vista).
 Conferido depois de salvar: nenhuma família, tipo de anotação, região, estilo ou modelo de vista com `VZ-` ou ponto na
 frente; ficam com `VZ-` só os 37 tipos de parede, piso e forro (fora desta rodada). Nenhuma borda de região preenchida
-usava os estilos de linha recriados. **Os scripts ainda procuram os nomes antigos**: o v2 só deve virar master depois
-que eles lerem `config/nomenclatura.json`.
+usava os estilos de linha recriados. **Os scripts já leem a nomenclatura nova** (09/12/2026): cada rotina procura primeiro o nome `VIZZE_` e depois os antigos, na ordem de `config/nomenclatura.json`; quando só acha um nome antigo, usa e avisa no relatório ("nome antigo em uso"). Sem o json por perto (usuários que recebem as rotinas pelo suplemento), vale a mesma lista escrita dentro do script. Modelos de vista são comparados sem o prefixo (`VZ-PLANTA BAIXA EXECUTIVO`, `.VIZZE_PLANTA BAIXA_Executivo` e `VIZZE_PLANTA BAIXA EXECUTIVO` são o mesmo modelo). O que as rotinas criam (região do lote, hachura, estilo de recuo, família do meio-fio) já nasce com o nome novo. A troca do master pelo v2 continua sendo decisão do escritório.
 
 ## Resumo da tabela
 

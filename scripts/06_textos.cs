@@ -24,7 +24,7 @@
 //                quando o piso externo tiver "CANALETA" no nome do tipo
 //   bancada    — vista de montagem da bancada (DET): chamadas das louças/metais (família + tipo + fabricante) e do material
 //                da bancada; nota "Medidas livres, não considerado 2cm embutimento." (padrão da referência)
-// Fonte dos textos: nome do tipo (sem o prefixo "VZ-"/"Acabamento"), parâmetros "Acabamento do piso/da parede" do
+// Fonte dos textos: nome do tipo (sem o prefixo "VIZZE_"/"VZ-"/"Acabamento"), parâmetros "Acabamento do piso/da parede" do
 // ambiente, camada de acabamento da parede e Comentários das peças. O que não está no modelo vira aviso, não texto inventado.
 // parameters[0] = vistas separadas por ";" ("BANCADAS" = elevações de todas as montagens de bancada)
 // parameters[1] = modo (padrão "auto": pelo nome da vista/modelo de vista)
@@ -48,7 +48,7 @@ Func<TextNoteType, bool> Vermelho = tt => { int c = Cor(tt); return (c & 255) > 
 var tChamada = tiposT.Where(Vermelho).Where(tt => Tam(tt) >= 1.5).OrderBy(tt => Math.Abs(Tam(tt) - 1.8)).FirstOrDefault() ?? tiposT.OrderBy(tt => Math.Abs(Tam(tt) - 1.8)).First();
 var tNota = tiposT.Where(tt => !Vermelho(tt) && Tam(tt) >= 1.5).OrderBy(tt => Math.Abs(Tam(tt) - 1.8)).ThenBy(tt => SemAcento(tt.Name).Contains("PRETO") ? 0 : 1).FirstOrDefault() ?? tChamada;
 // nome limpo de um tipo: sem prefixo do escritório, sem "Acabamento", em maiúsculas
-Func<string, string> Limpo = n => { var s = n ?? ""; s = System.Text.RegularExpressions.Regex.Replace(s, @"^(VZ|CBC)[-_ ]", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+Func<string, string> Limpo = n => { var s = n ?? ""; s = System.Text.RegularExpressions.Regex.Replace(s, @"^(VIZZE|VZ|CBC)[-_ ]", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
     s = System.Text.RegularExpressions.Regex.Replace(s, @"^Acabamento\s+", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase); return s.Trim().ToUpper(); };
 Func<string, string> NomeLaje = n => SemAcento(n).Contains("LAJE") ? "LAJE DE CONCRETO ARMADO" : Limpo(n);
 Func<View, string> Modo = v => {
