@@ -116,7 +116,7 @@ Todas as plantas a 1:50; legendas a 1:25 (tomadas, paginação) e 1:50 (forro).
 | 6.4b Cotas do forro (proposta) | [6-eletrica-forro-paginacao/6.4b-cotas-do-forro-PROPOSTA.md](6-eletrica-forro-paginacao/6.4b-cotas-do-forro-PROPOSTA.md) | acrescenta |
 | 6.5 Paginação | [6-eletrica-forro-paginacao/6.5-paginacao.md](6-eletrica-forro-paginacao/6.5-paginacao.md) | contradiz (símbolos + legenda + seta, não texto "PISO …"), confirma (ampliações das áreas molhadas) — **CONFIRMADO 09/12** (resp. 4) |
 | 6.5b Cotas e níveis da paginação (proposta) | [6-eletrica-forro-paginacao/6.5b-cotas-e-niveis-da-paginacao-PROPOSTA.md](6-eletrica-forro-paginacao/6.5b-cotas-e-niveis-da-paginacao-PROPOSTA.md) | acrescenta |
-| 6.6 Planta de hidro e gás | [6-eletrica-forro-paginacao/6.6-planta-de-hidro-e-gas.md](6-eletrica-forro-paginacao/6.6-planta-de-hidro-e-gas.md) | acrescenta — **CONFIRMADO 09/12** (resp. 23); legenda confirmada) |
+| 6.6 Planta de hidro e gás | [6-eletrica-forro-paginacao/6.6-planta-de-hidro-e-gas.md](6-eletrica-forro-paginacao/6.6-planta-de-hidro-e-gas.md) | acrescenta — **CONFIRMADO 09/12** (resp. 23; legenda confirmada em 09/12) |
 
 ### Detalhamentos e caderno de pintura (folhas 1/5 a 5/5 do detalhamento)
 
