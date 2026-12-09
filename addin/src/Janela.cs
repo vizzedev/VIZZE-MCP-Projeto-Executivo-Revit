@@ -1210,7 +1210,7 @@ namespace VZExecutivo
             figura.HumorMudou += e => ToolTip = Dicas.TryGetValue(e, out var d) ? d : Dicas["ocioso"];
             circulo = new Border
             {
-                Width = 66, Height = 66, CornerRadius = new CornerRadius(33), Background = Brushes.White,
+                Width = 66, Height = 66, CornerRadius = new CornerRadius(33), Background = new SolidColorBrush(Color.FromRgb(0xEC, 0xEE, 0xF1)),
                 BorderBrush = new SolidColorBrush(Color.FromRgb(0x16, 0x17, 0x1A)), BorderThickness = new Thickness(2), Cursor = Cursors.Hand,
                 Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Black, BlurRadius = 18, ShadowDepth = 4, Opacity = 0.30 },
                 // o Esquadro fica dentro do círculo, com respiro, e nunca passa da borda quando pula ou balança
