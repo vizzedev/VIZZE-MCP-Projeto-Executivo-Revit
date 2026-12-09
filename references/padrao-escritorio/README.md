@@ -53,7 +53,7 @@ diferente. Exemplo: `VIZZE_COTA EXECUTIVO 1-50` (no padrão: `VIZZE_Cota Executi
 | 1.5 Linha de recuo | [1-layout/1.5-linha-de-recuo.md](1-layout/1.5-linha-de-recuo.md) | sem ocorrência no padrão |
 | 1.6 Linhas de projeção | [1-layout/1.6-linhas-de-projecao.md](1-layout/1.6-linhas-de-projecao.md) | confirma (tracejado, ARIAL 1,8), corrige (estilo do beiral; tipo), contradiz (texto girado) |
 | 1.7 Norte | [1-layout/1.7-norte-layout.md](1-layout/1.7-norte-layout.md) | confirma (dentro da vista, ~18 mm), contradiz (quina dos fundos, não a da rua), corrige (família) | **CONFIRMADO 09/12** (resp. 27) |
-| 1.8 Textos do layout | [1-layout/1.8-textos-layout.md](1-layout/1.8-textos-layout.md) | acrescenta — **CONFIRMADO 09/12** (resp. E1–E11; tamanho e tipo da região do ralo pendentes) |
+| 1.8 Textos do layout | [1-layout/1.8-textos-layout.md](1-layout/1.8-textos-layout.md) | acrescenta — **CONFIRMADO 09/12** (resp. E1–E11; ralo 10 × 10 cm confirmado) |
 | 1.9 Acesso no layout | [1-layout/1.9-acesso-layout.md](1-layout/1.9-acesso-layout.md) | acrescenta — **CONFIRMADO 09/12** (resp. D3: na calçada) |
 
 ### 2. Implantação
@@ -116,7 +116,7 @@ Todas as plantas a 1:50; legendas a 1:25 (tomadas, paginação) e 1:50 (forro).
 | 6.4b Cotas do forro (proposta) | [6-eletrica-forro-paginacao/6.4b-cotas-do-forro-PROPOSTA.md](6-eletrica-forro-paginacao/6.4b-cotas-do-forro-PROPOSTA.md) | acrescenta |
 | 6.5 Paginação | [6-eletrica-forro-paginacao/6.5-paginacao.md](6-eletrica-forro-paginacao/6.5-paginacao.md) | contradiz (símbolos + legenda + seta, não texto "PISO …"), confirma (ampliações das áreas molhadas) — **CONFIRMADO 09/12** (resp. 4) |
 | 6.5b Cotas e níveis da paginação (proposta) | [6-eletrica-forro-paginacao/6.5b-cotas-e-niveis-da-paginacao-PROPOSTA.md](6-eletrica-forro-paginacao/6.5b-cotas-e-niveis-da-paginacao-PROPOSTA.md) | acrescenta |
-| 6.6 Planta de hidro e gás | [6-eletrica-forro-paginacao/6.6-planta-de-hidro-e-gas.md](6-eletrica-forro-paginacao/6.6-planta-de-hidro-e-gas.md) | acrescenta — **CONFIRMADO 09/12** (resp. 23) |
+| 6.6 Planta de hidro e gás | [6-eletrica-forro-paginacao/6.6-planta-de-hidro-e-gas.md](6-eletrica-forro-paginacao/6.6-planta-de-hidro-e-gas.md) | acrescenta — **CONFIRMADO 09/12** (resp. 23); legenda confirmada) |
 
 ### Detalhamentos e caderno de pintura (folhas 1/5 a 5/5 do detalhamento)
 

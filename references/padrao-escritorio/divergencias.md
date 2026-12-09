@@ -5,10 +5,7 @@ de ação (seção "Regra confirmada pelo arquiteto (09/12/2026)") e o roteiro d
 [README](README.md#o-que-muda-nos-scripts).
 
 ## Pendente
-1. **Legenda da planta de hidro** (6.6): a resposta C5 deu escala e posição, mas não a legenda. **Proposta:** legenda própria com os símbolos que existem no template: `VIZZE_PONTOS HIDRÁULICOS` (água fria; água quente + fria), `VIZZE_PONTO GÁS`, `VIZZE_GÁS`, `VIZZE_RALO LINEAR 10X10` e `VIZZE_RALO LINEAR 110CM`. Não há símbolo de ponto de esgoto no template. → Aprova essa legenda? Entra um símbolo de esgoto (qual família)?
-2. **Região do ralo** (1.8, resposta E10): o arquiteto pediu a região preenchida de ralo em todo banheiro, mas não o
-   tamanho nem o tipo. **Proposta:** 10 × 10 cm, tipo `VIZZE_PREENCHIMENTO PRETO` (existe no template; o padrão não tem
-   região de ralo). → Aprova? Em que plantas ela aparece além do layout (executivo, paginação, hidro)?
+Nada pendente.
 
 ## Decidido em 09/12/2026
 1. Escala de cortes e fachadas: 1:50; 1:75 quando a 1:50 não couber na folha.
@@ -84,3 +81,9 @@ de ação (seção "Regra confirmada pelo arquiteto (09/12/2026)") e o roteiro d
   houver (E5), altura do muro calculada pelo nível da calçada (E7), "ponto do ralo" com chamada + região de ralo em todo
   banheiro, ao lado do vaso e dentro do box (E10).
 - Não escreve: altura de bancada (E6), rótulos de elemento (E8), notas de mobiliário (E9), especificação de porta (E11).
+
+## Decidido em 09/12/2026, 15:34 (as duas últimas pendências)
+Resposta do arquiteto: "sua resposta das perguntas 1 e 2 estão corretas".
+1. Região do ralo (1.8): 10 × 10 cm, `VIZZE_PREENCHIMENTO PRETO`, só na planta de layout.
+2. Legenda da planta de hidro (6.6): água fria, água quente, esgoto e gás. O símbolo de esgoto ainda não existe no
+   template; até existir, a linha da legenda sai só com o texto.
