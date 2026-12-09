@@ -89,5 +89,19 @@ fachadas são sempre 1:50 (ver [divergencias.md](divergencias.md)).
 | 5.6 Níveis e cotas das fachadas | [5-cortes-fachadas/5.6-niveis-e-cotas-das-fachadas.md](5-cortes-fachadas/5.6-niveis-e-cotas-das-fachadas.md) | contradiz (não há cotas dos dois lados; total dentro), confirma (sequência e níveis) |
 | 5.7 Hachura cinza (proposta) | [5-cortes-fachadas/5.7-hachura-cinza-cortes-fachadas-PROPOSTA.md](5-cortes-fachadas/5.7-hachura-cinza-cortes-fachadas-PROPOSTA.md) | acrescenta |
 
+### 6. Elétrica, iluminação, forro e paginação
+Todas as plantas a 1:50; legendas a 1:25 (tomadas, paginação) e 1:50 (forro).
+
+| Ação | Arquivo | Situação |
+|---|---|---|
+| 6.1 Cotas das tomadas | [6-eletrica-forro-paginacao/6.1-cotas-das-tomadas.md](6-eletrica-forro-paginacao/6.1-cotas-das-tomadas.md) | contradiz (um trecho até a referência mais próxima, não cadeia de parede a parede), corrige (tipo) |
+| 6.2 Cotas da iluminação | [6-eletrica-forro-paginacao/6.2-cotas-da-iluminacao.md](6-eletrica-forro-paginacao/6.2-cotas-da-iluminacao.md) | confirma (parede → luminária → parede pela fileira), acrescenta (marcenaria como limite) |
+| 6.3 Textos de tomadas e iluminação | [6-eletrica-forro-paginacao/6.3-textos-de-tomadas-e-iluminacao.md](6-eletrica-forro-paginacao/6.3-textos-de-tomadas-e-iluminacao.md) | acrescenta (número de comando luminária ↔ tecla), contradiz (1,0 mm sem chamada, h em cm) |
+| 6.4 Textos do forro | [6-eletrica-forro-paginacao/6.4-textos-do-forro.md](6-eletrica-forro-paginacao/6.4-textos-do-forro.md) | corrige ("NOME / FORRO H: 2,70m" com fundo, sem identificador) |
+| 6.4b Cotas do forro (proposta) | [6-eletrica-forro-paginacao/6.4b-cotas-do-forro-PROPOSTA.md](6-eletrica-forro-paginacao/6.4b-cotas-do-forro-PROPOSTA.md) | acrescenta |
+| 6.5 Paginação | [6-eletrica-forro-paginacao/6.5-paginacao.md](6-eletrica-forro-paginacao/6.5-paginacao.md) | contradiz (símbolos + legenda + seta, não texto "PISO …"), confirma (ampliações das áreas molhadas) |
+| 6.5b Cotas e níveis da paginação (proposta) | [6-eletrica-forro-paginacao/6.5b-cotas-e-niveis-da-paginacao-PROPOSTA.md](6-eletrica-forro-paginacao/6.5b-cotas-e-niveis-da-paginacao-PROPOSTA.md) | acrescenta |
+| 6.6 Pontos de água e gás na planta de tomadas (proposta) | [6-eletrica-forro-paginacao/6.6-pontos-hidraulicos-na-planta-eletrica-PROPOSTA.md](6-eletrica-forro-paginacao/6.6-pontos-hidraulicos-na-planta-eletrica-PROPOSTA.md) | acrescenta |
+
 Os próximos grupos ( 3 e 4 Pavimento e cobertura, 5 Cortes e fachadas, 6 Elétrica, forro e paginação,
 7 Folhas) entram aqui conforme ficam prontos. Ver também [folhas.md](folhas.md) e [divergencias.md](divergencias.md).
