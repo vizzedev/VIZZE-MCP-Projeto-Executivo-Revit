@@ -8,7 +8,9 @@
 //   corte      — chamadas com linha de chamada (vermelho) dos elementos cortados: telha, laje, forro, pingadeira, caixa d'água, boiler (nome do
 //                tipo); em cada ambiente cortado: "REVEST. <acabamento da parede>" e "PISO <acabamento do piso>"
 //   fachada    — chamadas dos materiais de acabamento externo das paredes vistas e do telhado
-//   forro      — "FORRO= 2,80m" sob o nome de cada ambiente (altura do forro sobre o piso)
+//   forro      — no meio de cada ambiente, texto COM FUNDO (opaco) com nome do ambiente, altura e tipo do forro
+//                (resposta nº 13 + C9 do arquiteto, 09/12/2026): "SALA" / "FORRO= 2,80m" / "<TIPO DO FORRO>". Usa um tipo de
+//                texto opaco do tamanho da nota; se não houver, cria "<tipo da nota> FUNDO" (cópia com fundo opaco).
 //   tomadas / iluminacao — rótulo com linha de chamada nas peças que fogem do padrão: alturas padrão 0,30 / 1,10 / 2,40 m
 //                (resposta nº 14 do arquiteto, 09/12/2026; antes 0,30 / 0,70 / 1,10 / 1,40 / 2,20); peça em outra altura
 //                ganha a altura em texto ("Tomada h= 90cm"); com Comentários preenchidos também ("Ponto p/ geladeira h= 1,10m");
@@ -48,6 +50,15 @@ Func<TextNoteType, int> Cor = tt => tt.get_Parameter(BuiltInParameter.LINE_COLOR
 Func<TextNoteType, bool> Vermelho = tt => { int c = Cor(tt); return (c & 255) > 120 && ((c >> 8) & 255) < 60 && ((c >> 16) & 255) < 60; };
 var tChamada = tiposT.Where(Vermelho).Where(tt => Tam(tt) >= 1.5).OrderBy(tt => Math.Abs(Tam(tt) - 1.8)).FirstOrDefault() ?? tiposT.OrderBy(tt => Math.Abs(Tam(tt) - 1.8)).First();
 var tNota = tiposT.Where(tt => !Vermelho(tt) && Tam(tt) >= 1.5).OrderBy(tt => Math.Abs(Tam(tt) - 1.8)).ThenBy(tt => SemAcento(tt.Name).Contains("PRETO") ? 0 : 1).FirstOrDefault() ?? tChamada;
+/* texto do forro com fundo opaco (resposta C9): TEXT_BACKGROUND 0 = opaco */
+TextNoteType tFundo = null;
+Func<TextNoteType> TipoFundo = () => {
+    if (tFundo != null) return tFundo;
+    tFundo = tiposT.Where(tt => !Vermelho(tt) && tt.get_Parameter(BuiltInParameter.TEXT_BACKGROUND)?.AsInteger() == 0 && Math.Abs(Tam(tt) - Tam(tNota)) < 0.05).OrderBy(tt => SemAcento(tt.Name).Contains("FUNDO") ? 0 : 1).FirstOrDefault();
+    if (tFundo == null) { var nmF = tNota.Name + " FUNDO"; tFundo = new FilteredElementCollector(document).OfClass(typeof(TextNoteType)).Cast<TextNoteType>().FirstOrDefault(tt => tt.Name == nmF);
+        if (tFundo == null) { tFundo = tNota.Duplicate(nmF) as TextNoteType; tFundo.get_Parameter(BuiltInParameter.TEXT_BACKGROUND)?.Set(0); } }
+    return tFundo;
+};
 // nome limpo de um tipo: sem prefixo do escritório, sem "Acabamento", em maiúsculas
 Func<string, string> Limpo = n => { var s = n ?? ""; s = System.Text.RegularExpressions.Regex.Replace(s, @"^(VIZZE|VZ|CBC)[-_ ]", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
     s = System.Text.RegularExpressions.Regex.Replace(s, @"^Acabamento\s+", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase); return s.Trim().ToUpper(); };
@@ -105,7 +116,7 @@ using (var t = new Transaction(document, "Skill: textos")) {
         if (vista == null) { log.AppendLine(nome + ": vista não encontrada"); continue; }
         var modo = Modo(vista); if (modo == "") { log.AppendLine(nome + ": modo não reconhecido (informe em parameters[1])"); continue; }
         double esc = vista.Scale; Func<double, double> Pap = mm => F(mm / 1000.0 * esc);   // mm no papel → pés no modelo
-        var existentes = new FilteredElementCollector(document, vista.Id).OfClass(typeof(TextNote)).Cast<TextNote>().Where(x => x.GetTypeId() == tChamada.Id || x.Text.StartsWith("FORRO=") || x.Text.StartsWith("PROJEÇÃO ") || x.Text.StartsWith("Medidas livres")
+        var existentes = new FilteredElementCollector(document, vista.Id).OfClass(typeof(TextNote)).Cast<TextNote>().Where(x => x.GetTypeId() == tChamada.Id || x.Text.StartsWith("FORRO=") || (modo == "forro" && x.Text.Contains("FORRO= ")) || x.Text.StartsWith("PROJEÇÃO ") || x.Text.StartsWith("Medidas livres")
             || (modo == "paginacao" && (x.Text.StartsWith("PISO ") || x.Text.StartsWith("RALOS CONFORME") || x.Text.StartsWith("ÁREAS EXTERNAS: CANALETA")))
             || (modo == "corte" && x.GetTypeId() == tNota.Id && (x.Text.StartsWith("REVEST. ") || x.Text.StartsWith("PISO "))) || (modo == "cobertura" && x.GetTypeId() == tNota.Id && x.Text.Contains("i = "))).ToList();
         if (existentes.Count > 0) { if (refazer) document.Delete(existentes.Select(x => x.Id).ToList()); else { log.AppendLine(nome + " [" + modo + "]: já tem " + existentes.Count + " anotações da skill — pulada (use \"refazer\")"); continue; } }
@@ -157,7 +168,9 @@ using (var t = new Transaction(document, "Skill: textos")) {
                 var c = Sob(forros.Cast<Element>(), lp.Point, b.Min.Z + F(1.0), b.Max.Z + F(1.0));
                 if (c == null) { avisos.Add(NomeAmb(r) + ": sem forro"); continue; }
                 double h = (c.get_BoundingBox(null).Min.Z - b.Min.Z) * 0.3048;
-                Texto("FORRO= " + h.ToString("0.00", new System.Globalization.CultureInfo("pt-BR")) + "m", new XYZ(lp.Point.X, lp.Point.Y - Pap(6), z), optC);
+                /* resposta nº 13 + C9: nome, altura e tipo do forro, com fundo */
+                var tf = TipoFundo(); var optF = new TextNoteOptions(tf.Id) { HorizontalAlignment = HorizontalTextAlignment.Center };
+                Texto(NomeAmb(r).ToUpper() + "\r" + "FORRO= " + h.ToString("0.00", new System.Globalization.CultureInfo("pt-BR")) + "m" + "\r" + Limpo(document.GetElement(c.GetTypeId())?.Name).ToUpper(), new XYZ(lp.Point.X, lp.Point.Y, z), optF);
             }
         }
         else if (modo == "tomadas" || modo == "iluminacao") {

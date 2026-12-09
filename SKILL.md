@@ -151,6 +151,8 @@ Valem por cima do que `02_proposta.cs` e `06_cotar_pranchas.cs` (modo `layout`) 
   `06_cotar_pranchas.cs`, `06_anotar_cortes.cs`, `06_anotar_fachadas.cs`, `02_cotas_lote.cs`, `06_implantacao.cs`.
 - **Cotas das tomadas** (resposta nº 7 + C15, 09/12/2026): uma cadeia contínua por parede com tomada, parede → tomada →
   tomada → parede; só tomadas e parede (porta, pilar e interruptor não entram) — `06_cotar_pranchas.cs` modo `tomadas`.
+- **Texto do forro** (resposta nº 13 + C9, 09/12/2026): no meio de cada ambiente, com fundo opaco, nome + "FORRO= h" +
+  tipo do forro — `06_textos.cs` modo `forro`.
 - **Cota do lote por fora, próxima dos muros, em TODOS os lados** (frente, laterais e fundos) — rotina
   `scripts/02_cotas_lote.cs` (`[vistas]`, `"refazer"`; padrão: TODAS as plantas — resposta nº 21 do arquiteto, 09/12/2026 —, menos as EXECUTIVO, que já têm o total do
   terreno na 3ª linha do `06_anotar_planta.cs`, e as ampliações). Uma cota

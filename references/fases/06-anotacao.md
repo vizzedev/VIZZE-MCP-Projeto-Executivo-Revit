@@ -111,7 +111,7 @@ Levantamento das anotações do projeto de referência (14 pranchas ARQ + DET) e
 | Cobertura | TELHA METÁLICA + inclinação, PINGADEIRA, CALHA, PROJEÇÃO EDIFICAÇÃO | tipo do telhado + "i = x%", PROJEÇÃO EDIFICAÇÃO |
 | Cortes | chamadas vermelhas (telha, laje, forro, pingadeira, calha); "REVEST. …" e "PISO …" por ambiente | chamadas pelo nome do tipo (coluna à direita, escalonadas 4 mm); REVEST./PISO por ambiente cortado |
 | Fachadas | materiais externos (pintura, pedra, vidro, porta), telha | material da camada externa das paredes + telhado |
-| Forro | "FORRO= 2,70m" por ambiente | altura do forro sobre o piso |
+| Forro | texto com fundo: nome do ambiente, "FORRO= 2,70m" e o tipo do forro (resposta nº 13 + C9 do arquiteto, 09/12/2026) | altura do forro sobre o piso |
 | Tomadas/iluminação | "Tomada h= 70cm", "Ponto p/ geladeira h= 1,10m", "Ponto de espera para LED" | peças fora das alturas da legenda (0,30/1,10/2,40 — resposta nº 14 do arquiteto, 09/12/2026) ou com Comentários |
 | DET bancadas | cubas/torneiras com fabricante, pedra, rodabase, "Medidas livres, não considerado 2cm embutimento." | louças (família/tipo/fabricante), material da bancada, a nota de medidas livres |
 
