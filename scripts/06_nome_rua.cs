@@ -6,7 +6,11 @@
 //   O texto lê sempre da esquerda para a direita ou de baixo para cima (nunca de cabeça para baixo).
 // parameters[0] = nome da rua (obrigatório)
 // parameters[1] = asfalto: "sim" | "nao"
-// parameters[2] = vistas separadas por ";" (vazio = plantas com "IMPLANTA" no nome — layout e executiva)
+// Resposta D4 do arquiteto (09/12/2026): o nome da rua vai na IMPLANTAÇÃO e na PLANTA EXECUTIVA, alinhado com o canto da
+//   planta (a ponta da divisa esquerda, olhando da rua). Na planta executiva: nome em "VIZZE_TEXTO ARIAL 2,5 PRETO" e
+//   "RUA POSSUI PAV. ASFÁLTICA" em "VIZZE_TEXTO ARIAL 1,5 PRETO" (o tamanho da 3.5); na implantação, como antes.
+// parameters[2] = vistas separadas por ";" (vazio = plantas com "IMPLANTA" no nome — layout e executiva — e as plantas
+//                 EXECUTIVO do térreo)
 // parameters[3] = "refazer" apaga antes os textos da rua e "RUA POSSUI…" dessas vistas (achados pelo conteúdo)
 // Frente = lado do lote mais próximo do ambiente CALÇADA. Abre o recorte da vista se o texto ficar fora.
 // Uma transação "Skill: nome da rua". Não salva.
@@ -105,7 +109,10 @@ var up = vertical ? -XYZ.BasisX : XYZ.BasisY;            // "para cima" do texto
 var va = up.DotProduct(n) < 0 ? VerticalTextAlignment.Top : VerticalTextAlignment.Bottom;   // corpo do texto cresce para fora
 var ha = esqNoMin ? HorizontalTextAlignment.Left : HorizontalTextAlignment.Right;
 var lista = P(2) != "" ? P(2).Split(';').Select(s => s.Trim()).ToList() : null;
-var vistas = new FilteredElementCollector(doc).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().Where(v => !v.IsTemplate && (lista != null ? lista.Contains(v.Name) : Sem(v.Name).Contains("IMPLANTA"))).ToList();
+var vistas = new FilteredElementCollector(doc).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().Where(v => !v.IsTemplate && (lista != null ? lista.Contains(v.Name) : Sem(v.Name).Contains("IMPLANTA") || (Sem(v.Name).Contains("EXECUTIVO") && Sem(v.Name).Contains("TERREO")))).ToList();
+/* planta executiva (resposta D4): tamanhos da 3.5 */
+var tExNome = (AcharNomeVZ(tipos, NomesVZ("texto_arial_2_5_preto", new[] { "VIZZE_TEXTO ARIAL 2,5 PRETO" })) as TextNoteType) ?? tPeq;
+var tExAsf = (AcharNomeVZ(tipos, NomesVZ("texto_arial_1_5_preto", new[] { "VIZZE_TEXTO ARIAL 1,5 PRETO" })) as TextNoteType) ?? tPeq;
 if (vistas.Count == 0) return "Nenhuma implantação encontrada.";
 EventHandler<Autodesk.Revit.DB.Events.FailuresProcessingEventArgs> __avisos = (__s, __e) => { __e.GetFailuresAccessor().DeleteAllWarnings(); };
 doc.Application.FailuresProcessing += __avisos;
@@ -118,16 +125,17 @@ using (var tr = new Transaction(doc, "Skill: nome da rua")) {
         if (ja.Count > 0) doc.Delete(ja);
         double s = v.Scale, z = v.GenLevel != null ? v.GenLevel.Elevation : 0;
         Func<double, double, XYZ> Pt = (alongo, perpend) => vertical ? new XYZ(perpend, alongo, z) : new XYZ(alongo, perpend, z);
-        var t1 = TextNote.Create(doc, v.Id, Pt(ancoraAo, perp), rua, new TextNoteOptions(tGrande.Id) { HorizontalAlignment = ha, VerticalAlignment = va, Rotation = ang });
+        bool exec = !Sem(v.Name).Contains("IMPLANTA");
+        var t1 = TextNote.Create(doc, v.Id, Pt(ancoraAo, perp), rua, new TextNoteOptions((exec ? tExNome : tGrande).Id) { HorizontalAlignment = ha, VerticalAlignment = va, Rotation = ang });
         var extra = new List<TextNote> { t1 };
-        if (asfalto) extra.Add(TextNote.Create(doc, v.Id, Pt(ancoraAo, perp + sinal * MM(7.7) * s), "RUA POSSUI PAV. ASFÁLTICA", new TextNoteOptions(tPeq.Id) { HorizontalAlignment = ha, VerticalAlignment = va, Rotation = ang }));
+        if (asfalto) extra.Add(TextNote.Create(doc, v.Id, Pt(ancoraAo, perp + sinal * MM(exec ? 4.0 : 7.7) * s), "RUA POSSUI PAV. ASFÁLTICA", new TextNoteOptions((exec ? tExAsf : tPeq).Id) { HorizontalAlignment = ha, VerticalAlignment = va, Rotation = ang }));
         doc.Regenerate();
         if (v.CropBoxActive) {
             var cb = v.CropBox; var mn = cb.Min; var mx = cb.Max;
             foreach (var t in extra) { var b = t.get_BoundingBox(v); if (b == null) continue; mn = new XYZ(Math.Min(mn.X, b.Min.X - MM(5) * s), Math.Min(mn.Y, b.Min.Y - MM(5) * s), mn.Z); mx = new XYZ(Math.Max(mx.X, b.Max.X + MM(5) * s), Math.Max(mx.Y, b.Max.Y + MM(5) * s), mx.Z); }
             if (!mn.IsAlmostEqualTo(cb.Min) || !mx.IsAlmostEqualTo(cb.Max)) { cb.Min = mn; cb.Max = mx; v.CropBox = cb; log.AppendLine("  recorte de " + v.Name + " aberto para o texto"); }
         }
-        log.AppendLine(v.Name + ": \"" + rua + "\"" + (asfalto ? " + \"RUA POSSUI PAV. ASFÁLTICA\"" : "") + " junto à calçada, alinhado ao muro esquerdo");
+        log.AppendLine(v.Name + ": \"" + rua + "\"" + (asfalto ? " + \"RUA POSSUI PAV. ASFÁLTICA\"" : "") + " junto à calçada, alinhado com o canto da planta (divisa esquerda)");
     }
     tr.Commit();
 }

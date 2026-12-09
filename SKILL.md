@@ -394,6 +394,8 @@ Rotina: `07_tabelas_esquadrias.cs` ["refazer" sobrescreve o que já estiver pree
 - **Nome da rua:** `06_nome_rua.cs` [rua; asfalto; vistas; "refazer"] — 0,25 m além da borda da calçada, alinhado ao muro
   esquerdo (olhando da rua), "RUA POSSUI PAV. ASFÁLTICA" 7,7 mm de papel para fora; lê sempre da esquerda para a direita ou
   de baixo para cima. O `06_implantacao.cs` fica só para lotes vizinhos, número e recuos (rua vazia = não escreve a rua).
+  Vai na implantação **e na planta executiva do térreo**, alinhado com o canto da planta (resposta D4, 09/12/2026); na
+  executiva em 2,5 mm (asfalto em 1,5 mm).
 - **Recuos: linha + cota + texto** (resposta nº 19 do arquiteto, 09/12/2026): `06_implantacao.cs` desenha cada linha de recuo,
   cota da divisa até ela (VIZZE_COTA EXECUTIVO da escala) e escreve ao longo dela "RECUO FRONTAL 4,00 m" (DE FUNDO, LATERAL
   ESQUERDO, LATERAL DIREITO).
