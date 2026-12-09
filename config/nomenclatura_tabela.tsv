@@ -776,9 +776,10 @@ FilledRegionType		VZ-Cortineiro Iluminado	VIZZE_CORTINEIRO ILUMINADO	template
 FilledRegionType		FORRO DE GESSO JUNTA PAULISTA	VIZZE_FORRO DE GESSO COM JUNTA PAULISTA	projeto padrão	
 FilledRegionType		VZ-Forro de Gesso com Junta Paulista	VIZZE_FORRO DE GESSO COM JUNTA PAULISTA	template	
 FilledRegionType		VZ-Forro de Lambril de Madeira	VIZZE_FORRO DE LAMBRIL DE MADEIRA	template	
-FilledRegionType		GRAMA	VIZZE_GRAMA VERDE	projeto padrão	CONFLITO no projeto padrão com: VERDE GRAMA
-FilledRegionType		VERDE GRAMA	VIZZE_GRAMA VERDE	projeto padrão	CONFLITO no projeto padrão com: GRAMA
-FilledRegionType		VZ-Grama Verde	VIZZE_GRAMA VERDE	template	
+FilledRegionType		GRAMA	VIZZE_GRAMA	projeto padrão	UNIFICAR (decidido pelo arquiteto, 09/12/2026): se o documento tiver mais de um, os elementos passam para um só e o duplicado é apagado
+FilledRegionType		VERDE GRAMA	VIZZE_GRAMA	projeto padrão	UNIFICAR (decidido pelo arquiteto, 09/12/2026): se o documento tiver mais de um, os elementos passam para um só e o duplicado é apagado
+FilledRegionType		VIZZE_GRAMA VERDE	VIZZE_GRAMA	template (v2)	UNIFICAR (decidido pelo arquiteto, 09/12/2026): se o documento tiver mais de um, os elementos passam para um só e o duplicado é apagado
+FilledRegionType		VZ-Grama Verde	VIZZE_GRAMA	template	UNIFICAR (decidido pelo arquiteto, 09/12/2026): se o documento tiver mais de um, os elementos passam para um só e o duplicado é apagado
 FilledRegionType		INTERTRAVADO DE CONCRETO	VIZZE_INTERTRAVADO DE CONCRETO	projeto padrão	CONFLITO no projeto padrão com: PISO INTERTRAVADO
 FilledRegionType		PISO INTERTRAVADO	VIZZE_INTERTRAVADO DE CONCRETO	projeto padrão	CONFLITO no projeto padrão com: INTERTRAVADO DE CONCRETO
 FilledRegionType		VZ-Intertravado de Concreto	VIZZE_INTERTRAVADO DE CONCRETO	template	
@@ -802,8 +803,8 @@ FilledRegionType		RASGO ILUMINADO NO GESSO	VIZZE_RASGO ILUMINADO NO GESSO	projet
 FilledRegionType		SANCA ILUMINADA REBAIXO DE 12CM	VIZZE_SANCA ILUMINADA REBAIXO DE 12CM	projeto padrão	
 FilledRegionType		SANCA INVERTIDA ILUMINADO	VIZZE_SANCA INVERTIDA ILUMINADO	projeto padrão	
 FilledRegionType		VZ-Sombra	VIZZE_SOMBRA	template	
-FilledRegionType		EARTH	VIZZE_TERRA	projeto padrão	CONFLITO no projeto padrão com: TERRA
-FilledRegionType		TERRA	VIZZE_TERRA	projeto padrão	CONFLITO no projeto padrão com: EARTH
+FilledRegionType		EARTH	VIZZE_TERRA	projeto padrão	UNIFICAR (decidido pelo arquiteto, 09/12/2026): se o documento tiver mais de um, os elementos passam para um só e o duplicado é apagado
+FilledRegionType		TERRA	VIZZE_TERRA	projeto padrão	UNIFICAR (decidido pelo arquiteto, 09/12/2026): se o documento tiver mais de um, os elementos passam para um só e o duplicado é apagado
 FilledRegionType		VZ-Terra	VIZZE_TERRA	template	
 FilledRegionType		TUBULAÇÃO	VIZZE_TUBULAÇÃO	projeto padrão	
 FilledRegionType		VERDE	VIZZE_VERDE	projeto padrão	

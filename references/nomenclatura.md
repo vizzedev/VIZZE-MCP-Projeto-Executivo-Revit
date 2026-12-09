@@ -35,8 +35,8 @@ na ordem de `config/nomenclatura.json`; quando só acha um nome antigo, usa e av
 Sem o json por perto (usuários que recebem as rotinas pelo suplemento), vale a mesma lista escrita dentro do script.
 Modelos de vista são comparados sem o prefixo (`VZ-PLANTA BAIXA EXECUTIVO`, `.VIZZE_PLANTA BAIXA_Executivo` e
 `VIZZE_PLANTA BAIXA EXECUTIVO` são o mesmo modelo). Carimbos são procurados sem diferenciar maiúsculas. O que as rotinas
-criam (região do lote, hachura, estilo de recuo, família do meio-fio) já nasce com o nome novo. A troca do master pelo
-v2 continua sendo decisão do escritório.
+criam (região do lote, hachura, estilo de recuo, família do meio-fio) já nasce com o nome novo. O v2 vale só na
+máquina do arquiteto; a troca do master da rede fica para o final das demais rotinas (decisão de 09/12/2026).
 
 ## Resumo da tabela
 
@@ -47,7 +47,7 @@ v2 continua sendo decisão do escritório.
 | Tipo de texto | 48 |
 | Família | 378 |
 | Tipo de família | 321 |
-| Região preenchida | 52 |
+| Região preenchida | 53 |
 | Estilo de linha | 23 |
 | Padrão de preenchimento | 9 |
 | Padrão de linha | 1 |
@@ -58,7 +58,7 @@ v2 continua sendo decisão do escritório.
 | Tipo de parede | 19 |
 | Tipo de piso | 49 |
 | Tipo de forro | 3 |
-| **Total** | **1181** |
+| **Total** | **1182** |
 
 ## Conflitos (decidir antes de renomear no projeto)
 
@@ -81,14 +81,10 @@ v2 continua sendo decisão do escritório.
 | Família | VIZZE_SIMBOLO PINTURA | VIZZE_SÍMBOLO PINTURA | CONFLITO no projeto padrão com: VZ-Símbolo Caderno de Pintura |
 | Família | VZ-Símbolo Caderno de Pintura | VIZZE_SÍMBOLO PINTURA | CONFLITO no projeto padrão com: VIZZE_SIMBOLO PINTURA |
 | Região preenchida | CINZA | VIZZE_CINZA | CONFLITO no projeto padrão: "VIZZE_CINZA" já existe |
-| Região preenchida | GRAMA | VIZZE_GRAMA VERDE | CONFLITO no projeto padrão com: VERDE GRAMA |
-| Região preenchida | VERDE GRAMA | VIZZE_GRAMA VERDE | CONFLITO no projeto padrão com: GRAMA |
 | Região preenchida | INTERTRAVADO DE CONCRETO | VIZZE_INTERTRAVADO DE CONCRETO | CONFLITO no projeto padrão com: PISO INTERTRAVADO |
 | Região preenchida | PISO INTERTRAVADO | VIZZE_INTERTRAVADO DE CONCRETO | CONFLITO no projeto padrão com: INTERTRAVADO DE CONCRETO |
 | Região preenchida | PRETO | VIZZE_PREENCHIMENTO PRETO | CONFLITO no projeto padrão com: VIZZE_PRETO |
 | Região preenchida | VIZZE_PRETO | VIZZE_PREENCHIMENTO PRETO | CONFLITO no projeto padrão com: PRETO |
-| Região preenchida | EARTH | VIZZE_TERRA | CONFLITO no projeto padrão com: TERRA |
-| Região preenchida | TERRA | VIZZE_TERRA | CONFLITO no projeto padrão com: EARTH |
 | Modelo de vista | .VIZZE_PLANTA BAIXA_Layout | VIZZE_PLANTA BAIXA LAYOUT | CONFLITO no projeto padrão: "VIZZE_PLANTA BAIXA LAYOUT" já existe |
 | Modelo de vista | .VIZZE_PLANTA DE FORRO | VIZZE_PLANTA DE FORRO | CONFLITO no projeto padrão: "VIZZE_PLANTA DE FORRO" já existe |
 | Filtro | VZ-FORRO LAMBRIL | VIZZE_FORRO LAMBRIL | CONFLITO no projeto padrão: "VIZZE_FORRO LAMBRIL" já existe |
@@ -107,6 +103,26 @@ v2 continua sendo decisão do escritório.
 | Material | .Vidro | VIZZE_VIDRO | CONFLITO no projeto padrão com: VZ-Vidro, VIZZE_Vidro |
 | Material | VIZZE_Vidro | VIZZE_VIDRO | CONFLITO no template com: VZ-Vidro; CONFLITO no projeto padrão com: VZ-Vidro, .Vidro |
 | Material | VZ-Vidro | VIZZE_VIDRO | CONFLITO no template com: VIZZE_Vidro; CONFLITO no projeto padrão com: VIZZE_Vidro, .Vidro |
+
+## Decidido pelo arquiteto (09/12/2026)
+
+- Regiões de grama e terra padronizadas para **VIZZE_GRAMA** e **VIZZE_TERRA**. Onde um documento tiver mais de um
+  nome do par (ex.: GRAMA e VERDE GRAMA), `00_padronizar_nomes.cs` passa as regiões para um só tipo e apaga o duplicado
+  (no modo simular, só lista).
+- Modelos de vista sem padrão "1,5", "A" e "v" do projeto padrão: apagados em 09/12/2026 (nenhuma vista os usava;
+  arquivo não salvo pela rotina).
+
+| Classe | Antigo | Novo | Onde | Decisão |
+|---|---|---|---|---|
+| Região preenchida | GRAMA | VIZZE_GRAMA | projeto padrão | unificar |
+| Região preenchida | VERDE GRAMA | VIZZE_GRAMA | projeto padrão | unificar |
+| Região preenchida | VIZZE_GRAMA VERDE | VIZZE_GRAMA | template (v2) | unificar |
+| Região preenchida | VZ-Grama Verde | VIZZE_GRAMA | template | unificar |
+| Região preenchida | EARTH | VIZZE_TERRA | projeto padrão | unificar |
+| Região preenchida | TERRA | VIZZE_TERRA | projeto padrão | unificar |
+| Modelo de vista | 1,5 | 1,5 | projeto padrão | apagado |
+| Modelo de vista | A | A | projeto padrão | apagado |
+| Modelo de vista | v | v | projeto padrão | apagado |
 
 ## Chaves usadas pelos scripts (`config/nomenclatura.json`)
 
@@ -147,7 +163,7 @@ v2 continua sendo decisão do escritório.
 | `regiao_calha_metalica` | VIZZE_CALHA METÁLICA | CALHA, VZ-Calha Metálica |
 | `regiao_lote` | VIZZE_LOTE DO PROJETO | VZ-Lote do Projeto |
 | `regiao_area_permeavel` | VIZZE_ÁREA PERMEÁVEL | VIZZE_ÁREA PERMEÁVEL, VZ-Área Permeável |
-| `regiao_grama` | VIZZE_GRAMA VERDE | GRAMA, VERDE GRAMA, VZ-Grama Verde |
+| `regiao_grama` | VIZZE_GRAMA | GRAMA, VERDE GRAMA, VIZZE_GRAMA VERDE, VZ-Grama Verde |
 | `padrao_hachura_lote` | VIZZE_HACHURA CRUZADA 45 | VZ-Hachura Cruzada 45 |
 | `material_calcada` | VIZZE_CALÇADA | VZ-Calçada |
 | `linha_recuo` | VIZZE_PROJEÇÃO RECUO | VZ-Projeção Recúo, VZ-RECUO |
@@ -969,9 +985,10 @@ v2 continua sendo decisão do escritório.
 | FORRO DE GESSO JUNTA PAULISTA | VIZZE_FORRO DE GESSO COM JUNTA PAULISTA | projeto padrão |  |
 | VZ-Forro de Gesso com Junta Paulista | VIZZE_FORRO DE GESSO COM JUNTA PAULISTA | template |  |
 | VZ-Forro de Lambril de Madeira | VIZZE_FORRO DE LAMBRIL DE MADEIRA | template |  |
-| GRAMA | VIZZE_GRAMA VERDE | projeto padrão | CONFLITO no projeto padrão com: VERDE GRAMA |
-| VERDE GRAMA | VIZZE_GRAMA VERDE | projeto padrão | CONFLITO no projeto padrão com: GRAMA |
-| VZ-Grama Verde | VIZZE_GRAMA VERDE | template |  |
+| GRAMA | VIZZE_GRAMA | projeto padrão | UNIFICAR (decidido pelo arquiteto, 09/12/2026): se o documento tiver mais de um, os elementos passam para um só e o duplicado é apagado |
+| VERDE GRAMA | VIZZE_GRAMA | projeto padrão | UNIFICAR (decidido pelo arquiteto, 09/12/2026): se o documento tiver mais de um, os elementos passam para um só e o duplicado é apagado |
+| VIZZE_GRAMA VERDE | VIZZE_GRAMA | template (v2) | UNIFICAR (decidido pelo arquiteto, 09/12/2026): se o documento tiver mais de um, os elementos passam para um só e o duplicado é apagado |
+| VZ-Grama Verde | VIZZE_GRAMA | template | UNIFICAR (decidido pelo arquiteto, 09/12/2026): se o documento tiver mais de um, os elementos passam para um só e o duplicado é apagado |
 | INTERTRAVADO DE CONCRETO | VIZZE_INTERTRAVADO DE CONCRETO | projeto padrão | CONFLITO no projeto padrão com: PISO INTERTRAVADO |
 | PISO INTERTRAVADO | VIZZE_INTERTRAVADO DE CONCRETO | projeto padrão | CONFLITO no projeto padrão com: INTERTRAVADO DE CONCRETO |
 | VZ-Intertravado de Concreto | VIZZE_INTERTRAVADO DE CONCRETO | template |  |
@@ -995,8 +1012,8 @@ v2 continua sendo decisão do escritório.
 | SANCA ILUMINADA REBAIXO DE 12CM | VIZZE_SANCA ILUMINADA REBAIXO DE 12CM | projeto padrão |  |
 | SANCA INVERTIDA ILUMINADO | VIZZE_SANCA INVERTIDA ILUMINADO | projeto padrão |  |
 | VZ-Sombra | VIZZE_SOMBRA | template |  |
-| EARTH | VIZZE_TERRA | projeto padrão | CONFLITO no projeto padrão com: TERRA |
-| TERRA | VIZZE_TERRA | projeto padrão | CONFLITO no projeto padrão com: EARTH |
+| EARTH | VIZZE_TERRA | projeto padrão | UNIFICAR (decidido pelo arquiteto, 09/12/2026): se o documento tiver mais de um, os elementos passam para um só e o duplicado é apagado |
+| TERRA | VIZZE_TERRA | projeto padrão | UNIFICAR (decidido pelo arquiteto, 09/12/2026): se o documento tiver mais de um, os elementos passam para um só e o duplicado é apagado |
 | VZ-Terra | VIZZE_TERRA | template |  |
 | TUBULAÇÃO | VIZZE_TUBULAÇÃO | projeto padrão |  |
 | VERDE | VIZZE_VERDE | projeto padrão |  |
@@ -1062,8 +1079,8 @@ v2 continua sendo decisão do escritório.
 
 | Antigo | Novo | Onde | Nota |
 |---|---|---|---|
-| 1,5 | 1,5 | projeto padrão | sem padrão: apagar ou renomear? (pergunta) |
-| A | A | projeto padrão | sem padrão: apagar ou renomear? (pergunta) |
+| 1,5 | 1,5 | projeto padrão | APAGADO no projeto padrão em 09/12/2026 (decisão do arquiteto; nenhuma vista usava) |
+| A | A | projeto padrão | APAGADO no projeto padrão em 09/12/2026 (decisão do arquiteto; nenhuma vista usava) |
 | VZ-3D | VIZZE_3D | template |  |
 | .VIZZE_3D_Fundo Cinza Claro | VIZZE_3D FUNDO CINZA CLARO | projeto padrão |  |
 | VZ-3D FUNDO CINZA CLARO | VIZZE_3D FUNDO CINZA CLARO | template |  |
@@ -1150,7 +1167,7 @@ v2 continua sendo decisão do escritório.
 | .VIZZE_TABELA_Título 2.5mm Branco_Corpo 2mm | VIZZE_TABELA TÍTULO 2,5 BRANCO CORPO 2,0 | projeto padrão |  |
 | .VIZZE_VOLUMETRIA | VIZZE_VOLUMETRIA | projeto padrão |  |
 | VZ-VOLUMETRIA | VIZZE_VOLUMETRIA | template |  |
-| v | v | projeto padrão | sem padrão: apagar ou renomear? (pergunta) |
+| v | v | projeto padrão | APAGADO no projeto padrão em 09/12/2026 (decisão do arquiteto; nenhuma vista usava) |
 
 ## Filtro
 

@@ -265,10 +265,11 @@
     "categoria": "Região preenchida"
   },
   "regiao_grama": {
-    "nome": "VIZZE_GRAMA VERDE",
+    "nome": "VIZZE_GRAMA",
     "antigos": [
       "GRAMA",
       "VERDE GRAMA",
+      "VIZZE_GRAMA VERDE",
       "VZ-Grama Verde"
     ],
     "categoria": "Região preenchida"

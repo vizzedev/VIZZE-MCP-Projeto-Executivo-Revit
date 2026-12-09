@@ -15,6 +15,8 @@
 // Estilo de linha não tem renomear na API: cria o estilo novo com a mesma cor, espessura e padrão, passa para ele as linhas e
 // apaga o antigo. Se a borda de alguma região preenchida usa o antigo, ele fica (a API não troca o estilo dessas bordas).
 // Conflito (já existe outro item com o nome novo, ou dois antigos indo para o mesmo novo): não renomeia, só avisa.
+// Exceção: linhas da tabela marcadas UNIFICAR (decisão do arquiteto): os elementos passam para um tipo só e o duplicado
+// é apagado (no modo simular, só lista).
 // Uma transação "Skill: padronizar nomes" (Ctrl+Z desfaz, se não salvar como).
 Func<int, string> P = i => parameters.Length > i ? ((parameters[i] as string) ?? "").Trim() : "";
 var caminhoDoc = P(0); var modo = P(1) == "" ? "simular" : P(1).ToLower(); var caminhoTab = P(2); var salvarComo = P(3);
@@ -102,8 +104,29 @@ var destinoRepetido = new HashSet<string>(existentes.GroupBy(c => c[0] + "|" + (
 Transaction t = null;
 if (modo == "aplicar") { t = new Transaction(doc, "Skill: padronizar nomes"); t.Start(); }
 try {
+    // UNIFICAR (decisão do arquiteto na tabela): nomes diferentes da mesma coisa no mesmo documento viram um tipo só.
+    // Fica o que já tem o nome novo; senão o mais usado. Os elementos dos outros passam para ele e os outros são apagados.
+    var unificados = new HashSet<string>(); var log2 = new List<string>();
+    foreach (var g in tab.Where(c => porClasse.ContainsKey(c[0]) && c.Length > 5 && c[5].Contains("UNIFICAR")).GroupBy(c => c[0] + "|" + c[3])) {
+        string cl = g.First()[0], novo = g.First()[3];
+        var membros = porClasse[cl].Where(e => e.Name == novo || g.Any(c => c[2] == e.Name)).ToList();
+        if (membros.Count < 2) continue;   // um só: renomeia no laço normal
+        var uso = membros.ToDictionary(e => e.Id, e => new FilteredElementCollector(doc).WhereElementIsNotElementType().Where(x => x.GetTypeId() == e.Id).Select(x => x.Id).ToList());
+        var fica = membros.FirstOrDefault(e => e.Name == novo) ?? membros.OrderByDescending(e => uso[e.Id].Count).First();
+        foreach (var e in membros.Where(e => e.Id != fica.Id)) {
+            log2.Add(cl + ": UNIFICAR \"" + e.Name + "\" (" + uso[e.Id].Count + " elementos) -> \"" + fica.Name + "\", apagar \"" + e.Name + "\"");
+            unificados.Add(cl + "|" + e.Name);
+            if (modo == "aplicar") { foreach (var id in uso[e.Id]) doc.GetElement(id).ChangeTypeId(fica.Id); doc.Delete(e.Id); }
+        }
+        unificados.Add(cl + "|" + fica.Name); unificados.Add(cl + "|" + novo);
+        if (fica.Name != novo) { log2.Add(cl + ": " + fica.Name + " -> " + novo); if (modo == "aplicar") fica.Name = novo; }
+        foreach (var c in g) unificados.Add(cl + "|" + c[2]);
+        Ok(cl);
+    }
+    foreach (var x in log2) log.AppendLine(x);
     foreach (var c in existentes.OrderBy(c => c[0] == "FamilySymbol" ? 1 : 0)) {
         string cl = c[0], famAnt = c[1], antigo = c[2], novo = c[3];
+        if (unificados.Contains(cl + "|" + antigo)) continue;
         if (destinoRepetido.Contains(cl + "|" + famAnt + "|" + antigo)) { conflitos.Add(cl + ": \"" + antigo + "\" -> \"" + novo + "\" (outro nome antigo também vai para este)"); continue; }
         if (cl == "LineStyle") {
             // objetos Category ficam inválidos depois de criar/apagar subcategorias: busca de novo a cada estilo
