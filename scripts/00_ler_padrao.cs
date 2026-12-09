@@ -360,7 +360,8 @@ if (oQue.Contains("navegador")) {
         var controla = new List<object>();
         try { var nao = new HashSet<long>(t.GetNonControlledTemplateParameterIds().Select(x => x.Value)); foreach (var pid in t.GetTemplateParameterIds()) if (!nao.Contains(pid.Value)) controla.Add(pid.Value < 0 ? ((BuiltInParameter)(int)pid.Value).ToString() : (NomeEl(pid) ?? pid.Value.ToString(ci))); } catch { }
         List<object> usa; usoTemplate.TryGetValue(t.Id.Value, out usa);
-        modelos.Add(D("nome", t.Name, "tipo", t.ViewType.ToString(), "escala", t.Scale, "detalhe", t.DetailLevel.ToString(), "controla", controla, "filtros", t.GetFilters().Select(x => (object)NomeEl(x)).ToList(), "usado_em", usa ?? new List<object>()));
+        var filtrosT = new List<object>(); try { foreach (var fid in t.GetFilters()) filtrosT.Add(NomeEl(fid)); } catch { }
+        modelos.Add(D("nome", t.Name, "tipo", t.ViewType.ToString(), "escala", t.Scale, "detalhe", t.DetailLevel.ToString(), "controla", controla, "filtros", filtrosT, "usado_em", usa ?? new List<object>()));
     }
     nav["modelos_de_vista"] = modelos;
 
