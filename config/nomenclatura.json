@@ -421,5 +421,10 @@
       "VIZZE_PAGINAÇÃO DE PISO"
     ],
     "categoria": "Símbolos de anotação genérica"
+  },
+  "regiao_cinza": {
+    "nome": "VIZZE_CINZA",
+    "antigos": [],
+    "categoria": "Região preenchida"
   }
 }

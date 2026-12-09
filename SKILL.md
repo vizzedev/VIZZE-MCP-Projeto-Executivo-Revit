@@ -113,6 +113,8 @@ Toda rotina vale para casas de um ou mais pavimentos ("PAV. X N.A" com ambientes
   como linha de nível. `05_terra_cortes.cs` [vistas; cota da calçada; "refazer"; profundidade]: com a cota (ex.: −0,30 m) move
   o nível CALÇADA e passa calçada e asfalto para ele; ajusta o recorte inferior à base da terra. Rode de novo ("refazer")
   sempre que criar ou mover um corte.
+  **Faixa cinza das fachadas** (resposta nº 24 + C18, 09/12/2026): a mesma rotina põe "VIZZE_CINZA" em toda elevação
+  FACHADA, na largura do lote, da calçada até 1,50 m abaixo do piso do térreo (5º parâmetro "sem_fachadas" desliga).
 - Pranchas: em geral **um pavimento por folha**; se couber, dois na mesma folha. Decida com o modo `"testar"` de
   `05_montar_folhas_gerais.cs` (ver `references/gabarito-folhas.md`) e numere `i/N` pela quantidade final de folhas.
 - Áreas: construída por pavimento + total (`calcular_areas_indices.cs`).
