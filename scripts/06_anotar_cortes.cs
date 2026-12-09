@@ -417,7 +417,7 @@ if (modo == "elementos" || modo == "tudo") {
                 if (unicos.Count == 0 && semFace.Count == 0) { log.AppendLine("  " + v.Name + ": nenhum elemento a identificar (laje, forro, telha, calha, pingadeira, caixa d'água, boiler)"); continue; }
                 /* texto vermelho de reserva para equipamento (resposta nº 11 + C14) */
                 var tiposTx = new FilteredElementCollector(doc).OfClass(typeof(TextNoteType)).Cast<TextNoteType>().ToList();
-                var tVerm = AcharNomeVZ(tiposTx.Cast<Element>(), esc >= 75 ? new[] { "VIZZE_TEXTO ARIAL 1,5 VERMELHO" } : new[] { "VIZZE_TEXTO ARIAL 1,0 VERMELHO" }) as TextNoteType
+                var tVerm = AcharNomeVZ(tiposTx.Cast<Element>(), esc >= 75 ? NomesVZ("texto_arial_1_5_vermelho", new[] { "VIZZE_TEXTO ARIAL 1,5 VERMELHO" }) : NomesVZ("texto_arial_1_0_vermelho", new[] { "VIZZE_TEXTO ARIAL 1,0 VERMELHO" })) as TextNoteType
                     ?? tiposTx.Where(tt => Sem(tt.Name).Contains("VERMELHO")).OrderBy(tt => Math.Abs((tt.get_Parameter(BuiltInParameter.TEXT_SIZE)?.AsDouble() ?? 0) * 304.8 - (esc >= 75 ? 1.5 : 1.0))).FirstOrDefault();
                 int nTxt = 0;
                 Action<Element, XYZ, XYZ> TextoEquip = (e, ponto, cabeca) => {
