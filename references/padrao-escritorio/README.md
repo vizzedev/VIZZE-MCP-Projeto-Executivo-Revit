@@ -1,0 +1,38 @@
+# Padrão do escritório por ação
+
+Regras deduzidas do projeto padrão do escritório (cliente). As fontes são a leitura direta do modelo (vistas, famílias,
+tipos, textos e posições), feita em 09/12/2026, e um check de 3 revisões por tipo de vista, todos sem divergência no
+fechamento. Cada arquivo corresponde a **uma ação** da vista, numerada como no menu (`addin/menu.json`). As propostas
+de ação nova têm código provisório e `PROPOSTA` no nome.
+
+**Situação:** tudo aqui é *deduzido* e precisa de aprovação do arquiteto. O SKILL.md e os scripts **não foram
+alterados**. Cada arquivo marca o que **confirma**, **corrige**, **acrescenta** ou **contradiz** o SKILL.md ou o
+script atual, cita a linha e lista as perguntas para o arquiteto.
+
+Formato da regra: `QUANDO [gatilho] → COLOCAR [família : tipo] → EM [posição: mm no papel e m no modelo] → REFERENCIADO A
+[elemento/face] → DEPOIS DE [dependência]; SE [variação] → [ajuste]`.
+
+## Achado transversal: nomes de tipo
+Os scripts procuram tipos **VZ-…** ("VZ-Cota Interna", "VZ-Nível Planta", "VZ-Norte", "VZ-Projeção…",
+"VZ-Cota 1-50"). O template do escritório usa **VIZZE_…** (VIZZE_COTA INTERNA, VIZZE_NIVEL PLANTA (PROJETO),
+VIZZE_NORTE, VIZZE_PROJEÇÃO PAV. SUPERIOR/INFERIOR, VIZZE_Cota Executivo). Quando o nome não é achado, o script usa o
+primeiro tipo da categoria. Ou seja, num projeto com o template do escritório as rotinas colocam o tipo errado sem
+avisar.
+
+## Índice
+
+### 1. Layout
+| Ação | Arquivo | Situação frente ao SKILL.md / script |
+|---|---|---|
+| 1.1 Cotas internas | [1-layout/1.1-cotas-internas.md](1-layout/1.1-cotas-internas.md) | contradiz (0,05 m × 0,20 m; os dois lados), corrige (tipo), acrescenta (cotas de posição VIZZE_Cota Executivo) |
+| 1.2 Cotas externas do lote | [1-layout/1.2-cotas-externas-lote.md](1-layout/1.2-cotas-externas-lote.md) | contradiz (planta de layout sem cota do lote), corrige (0,61 m na implantação; tipo) |
+| 1.3 Identificação de ambientes | [1-layout/1.3-identificacao-ambientes.md](1-layout/1.3-identificacao-ambientes.md) | confirma (tipo com perímetro), acrescenta (desviar de móveis; externos sem identificador) |
+| 1.4 Níveis dos pisos | [1-layout/1.4-niveis-dos-pisos.md](1-layout/1.4-niveis-dos-pisos.md) | confirma (1,4 mm abaixo do identificador), contradiz (só onde o piso ≠ 0,00; dois nos WCs), corrige (tipo) |
+| 1.5 Linha de recuo | [1-layout/1.5-linha-de-recuo.md](1-layout/1.5-linha-de-recuo.md) | sem ocorrência no padrão |
+| 1.6 Linhas de projeção | [1-layout/1.6-linhas-de-projecao.md](1-layout/1.6-linhas-de-projecao.md) | confirma (tracejado, ARIAL 1,8), corrige (estilo do beiral; tipo), contradiz (texto girado) |
+| 1.7 Norte | [1-layout/1.7-norte-layout.md](1-layout/1.7-norte-layout.md) | confirma (dentro da vista, ~18 mm), contradiz (quina dos fundos, não a da rua), corrige (família) |
+| 1.8 Textos do layout (proposta) | [1-layout/1.8-textos-layout-PROPOSTA.md](1-layout/1.8-textos-layout-PROPOSTA.md) | acrescenta |
+| 1.9 Acesso no layout (proposta) | [1-layout/1.9-acesso-layout-PROPOSTA.md](1-layout/1.9-acesso-layout-PROPOSTA.md) | acrescenta; contradiz (na rua, não na calçada) |
+
+Os próximos grupos (2 Implantação, 3 e 4 Pavimento e cobertura, 5 Cortes e fachadas, 6 Elétrica, forro e paginação,
+7 Folhas) entram aqui conforme ficam prontos. Ver também [folhas.md](folhas.md) e [divergencias.md](divergencias.md).
