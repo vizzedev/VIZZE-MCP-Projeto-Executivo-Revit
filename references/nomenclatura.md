@@ -94,8 +94,8 @@ máquina do arquiteto; a troca do master da rede fica para o final das demais ro
 - Regiões de grama e terra padronizadas para **VIZZE_GRAMA** e **VIZZE_TERRA**. Onde um documento tiver mais de um
   nome do par (ex.: GRAMA e VERDE GRAMA), `00_padronizar_nomes.cs` passa as regiões para um só tipo e apaga o duplicado
   (no modo simular, só lista).
-- Modelos de vista sem padrão "1,5", "A" e "v" do projeto padrão: apagados em 09/12/2026 (nenhuma vista os usava;
-  arquivo não salvo pela rotina).
+- O projeto padrão (Alberto e Kalline) **não é alterado**: só o template base recebe a nomenclatura. Os modelos de vista
+  sem padrão "1,5", "A" e "v" continuam nele (nenhuma vista os usa).
 - Materiais duplicados do template (".ACABAMENTO_…"/".SUBSTRATO_…" × "VZ-…", e VIZZE_Vidro × VZ-Vidro): "começa sempre
   com o mesmo prefixo". No v2 ficou, em cada par, o material mais usado, com o nome VIZZE_; os usos do outro (camadas e
   parâmetros de material) passaram para ele e o duplicado foi apagado. Nenhum ficou como DUPLICADO.
