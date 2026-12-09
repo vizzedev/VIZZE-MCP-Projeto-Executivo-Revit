@@ -53,7 +53,7 @@ diferente. Exemplo: `VIZZE_COTA EXECUTIVO 1-50` (no padrão: `VIZZE_Cota Executi
 | 1.5 Linha de recuo | [1-layout/1.5-linha-de-recuo.md](1-layout/1.5-linha-de-recuo.md) | sem ocorrência no padrão |
 | 1.6 Linhas de projeção | [1-layout/1.6-linhas-de-projecao.md](1-layout/1.6-linhas-de-projecao.md) | confirma (tracejado, ARIAL 1,8), corrige (estilo do beiral; tipo), contradiz (texto girado) |
 | 1.7 Norte | [1-layout/1.7-norte-layout.md](1-layout/1.7-norte-layout.md) | confirma (dentro da vista, ~18 mm), contradiz (quina dos fundos, não a da rua), corrige (família) | **CONFIRMADO 09/12** (resp. 27) |
-| 1.8 Textos do layout (proposta) | [1-layout/1.8-textos-layout-PROPOSTA.md](1-layout/1.8-textos-layout-PROPOSTA.md) | acrescenta |
+| 1.8 Textos do layout | [1-layout/1.8-textos-layout.md](1-layout/1.8-textos-layout.md) | acrescenta — **CONFIRMADO 09/12** (resp. E1–E11; tamanho e tipo da região do ralo pendentes) |
 | 1.9 Acesso no layout | [1-layout/1.9-acesso-layout.md](1-layout/1.9-acesso-layout.md) | acrescenta — **CONFIRMADO 09/12** (resp. D3: na calçada) |
 
 ### 2. Implantação
