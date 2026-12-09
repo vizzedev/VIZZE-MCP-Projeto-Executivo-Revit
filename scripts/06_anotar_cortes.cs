@@ -12,8 +12,10 @@
 //               Muro = parede cortada que não delimita ambiente interno e tem até 3 m acima do térreo.
 //               INTERNAS: integrais, contínuas (06_cotar_pranchas, modo corte), como já era.
 //               Níveis: símbolo e nome de todos do mesmo lado (o da maioria); pontas estendidas para o texto não cruzar as cotas.
-//   ambientes — em cada ambiente cortado, centralizados no trecho cortado, um embaixo do outro: identificador "VZ-Identificador
-//               de Ambiente Corte" (base 6 mm de papel acima do piso) e, logo abaixo, o nível do piso acabado ("VIZZE_NÍVEL CORTE").
+//   ambientes — em cada ambiente cortado, no meio do trecho cortado (resposta nº 9 + C11 do arquiteto, 09/12/2026): bloco
+//               NOME + ÁREA + PERÍMETRO (tipo "VIZZE_NOME + ÁREA + PERÍMETRO" do identificador de ambiente; senão o de corte),
+//               alinhado ao centro, com a base 13 mm (papel) acima do piso; o nível ("VIZZE_NÍVEL CORTE") com a origem no
+//               piso acabado, no mesmo eixo. (Antes: base a 6 mm.)
 //   elementos — identificador de material ("VIZZE_IDENTIFICADOR DE MATERIAL CORTE", Descrição do material) em telha, laje,
 //               forro, pingadeira, calha, rufo, caixa d'água, boiler; "REVEST." e "PISO" (texto) em cada ambiente.
 // parameters[2] = "refazer" apaga antes o que a rotina faz em cada modo (cotas do tipo da escala, identificadores de
@@ -272,7 +274,9 @@ if (modo == "cotas" || modo == "tudo") {
 // ---------- AMBIENTES E NÍVEIS ----------
 if (modo == "ambientes" || modo == "tudo") {
     log.AppendLine("AMBIENTES E NÍVEIS:");
-    var tagCorte = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_RoomTags).OfClass(typeof(FamilySymbol)).Cast<FamilySymbol>().FirstOrDefault(s => Sem(s.FamilyName).Contains("CORTE"));
+    var tagsAmb = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_RoomTags).OfClass(typeof(FamilySymbol)).Cast<FamilySymbol>().ToList();
+    var tagCorte = tagsAmb.FirstOrDefault(s => Sem(s.Name).Contains("NOME") && Sem(s.Name).Contains("AREA") && Sem(s.Name).Contains("PERIMETRO"))
+        ?? tagsAmb.FirstOrDefault(s => Sem(s.FamilyName).Contains("CORTE"));
     var nivelCorte = new FilteredElementCollector(doc).OfClass(typeof(SpotDimensionType)).Cast<SpotDimensionType>().FirstOrDefault(s => Sem(s.Name).Contains("NIVEL CORTE"));
     if (tagCorte == null) log.AppendLine("  ⚠ identificador \"VIZZE_IDENTIFICADOR DE AMBIENTE CORTE\" não carregado — usa o padrão do projeto");
     if (nivelCorte == null) log.AppendLine("  ⚠ tipo de cota de elevação \"VIZZE_NÍVEL CORTE\" não encontrado — usa o padrão do projeto");
@@ -313,11 +317,11 @@ if (modo == "ambientes" || modo == "tudo") {
                     var tg = doc.Create.NewRoomTag(new LinkElementId(r.Id), new UV(0, 0), v.Id);
                     if (tg != null) {
                         if (tagCorte != null) tg.ChangeTypeId(tagCorte.Id);
-                        // centralizado no trecho cortado; a base do identificador fica 6 mm (papel) acima do piso, logo acima do nível
+                        /* centralizado no trecho cortado; base do bloco a 13 mm (papel) acima do piso (resposta nº 9) */
                         var alvo = Pt(hm, zPiso + F(1.0)); var atual = (tg.Location as LocationPoint)?.Point ?? tg.TagHeadPosition;
                         ElementTransformUtils.MoveElement(doc, tg.Id, alvo - atual); doc.Regenerate();
                         var bt = tg.get_BoundingBox(v);
-                        if (bt != null) { var cH = ((bt.Min + bt.Max) / 2).DotProduct(dirH); ElementTransformUtils.MoveElement(doc, tg.Id, dirH.Multiply(hm - cH) + XYZ.BasisZ.Multiply(zPiso + Pap(6) - bt.Min.Z)); }
+                        if (bt != null) { var cH = ((bt.Min + bt.Max) / 2).DotProduct(dirH); ElementTransformUtils.MoveElement(doc, tg.Id, dirH.Multiply(hm - cH) + XYZ.BasisZ.Multiply(zPiso + Pap(13) - bt.Min.Z)); }
                         nT++;
                     }
                 } catch (Exception ex) { log.AppendLine("  ⚠ " + v.Name + " / " + r.Name + ": identificador — " + ex.Message); }

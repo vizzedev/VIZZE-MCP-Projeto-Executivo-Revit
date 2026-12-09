@@ -311,7 +311,8 @@ Rotina: `07_tabelas_esquadrias.cs` ["refazer" sobrescreve o que já estiver pree
   4 mm depois do muro/divisa e ANTES dos símbolos dos níveis (as pontas das linhas de nível da vista vão para fora o bastante
   para o texto do nível não cruzar as cotas); todos os níveis com símbolo do MESMO lado (nível desenhado ao contrário, como a
   CALÇADA, ficava do lado oposto); níveis a menos de 4 mm um do outro: só um mostra o nome (N.A > pavimento > demais);
-  ambientes: "VIZZE_IDENTIFICADOR DE AMBIENTE CORTE" e nível "VIZZE_NÍVEL CORTE" CENTRALIZADOS, um embaixo do outro; "PISO …"
+  ambientes: bloco NOME + ÁREA + PERÍMETRO no meio do ambiente, alinhado ao centro, base 13 mm acima do piso, e o nível
+  "VIZZE_NÍVEL CORTE" com a origem no piso acabado (resposta nº 9 + C11 do arquiteto, 09/12/2026); "PISO …"
   junto da parede esquerda; materiais com IDENTIFICADOR DE MATERIAL ("VIZZE_IDENTIFICADOR DE MATERIAL CORTE", mostra a
   Descrição do material — preencha a Descrição) — o Revit só resolve o texto na vista ABERTA e conforme onde o
   identificador nasce: a rotina abre cada corte e testa posições até o texto ser a Descrição esperada; calha usa o
