@@ -79,12 +79,31 @@ namespace VZExecutivo
             return vazio ? null : p;
         }
 
+        /// <summary>Marcador das referências do passo, só para o relatório visual (não entra no texto do log):
+        /// "   ⌖ criados:1,2,3" ou "   ⌖ alterados:4,5". Os criados têm preferência; sem nenhum, vão os alterados.</summary>
+        public const string Marcador = "   ⌖ ";
+        static void Referencias(Action<string> progresso, List<ElementId> criados, List<ElementId> alterados)
+        {
+            if (progresso == null) return;
+            var novos = new HashSet<ElementId>(criados);
+            var lista = novos.Count > 0 ? novos.ToList() : alterados.Distinct().ToList();
+            if (lista.Count == 0) return;
+            progresso(Marcador + (novos.Count > 0 ? "criados:" : "alterados:") + string.Join(",", lista.Take(2000).Select(i => i.Value)));
+        }
+
         public static string Executar(Document doc, Catalogo cat, List<Item> itens, Dictionary<string, string> campos, bool simular, Action<string> progresso)
         {
             var log = new StringBuilder();
             Action<string> L = s => { log.AppendLine(s); progresso?.Invoke(s); };
             EventHandler<Autodesk.Revit.DB.Events.FailuresProcessingEventArgs> avisos = (s, e) => e.GetFailuresAccessor().DeleteAllWarnings();
             doc.Application.FailuresProcessing += avisos;
+            // o que cada script criou ou alterou: vai para o relatório (clicar leva a tela até o item)
+            var criados = new List<ElementId>(); var alterados = new List<ElementId>();
+            EventHandler<Autodesk.Revit.DB.Events.DocumentChangedEventArgs> mudou = (s, e) =>
+            {
+                try { if (!e.GetDocument().Equals(doc)) return; criados.AddRange(e.GetAddedElementIds()); alterados.AddRange(e.GetModifiedElementIds()); } catch { }
+            };
+            doc.Application.DocumentChanged += mudou;
             var tg = new TransactionGroup(doc, simular ? "Skill: simulação do menu" : "Skill: rotinas do menu");
             tg.Start();
             int ok = 0, falhas = 0;
@@ -105,6 +124,7 @@ namespace VZExecutivo
                         {
                             var pars = ex.parametros.Select(p => Expandir(doc, p, campos, vista)).ToList();
                             if (pars.Any(p => p == null)) { L("   – " + ex.script + ": nenhuma vista do filtro no projeto, pulado"); continue; }
+                            criados.Clear(); alterados.Clear();
                             try
                             {
                                 var res = m.Invoke(null, new object[] { doc, pars.Cast<object>().ToArray() });
@@ -115,6 +135,7 @@ namespace VZExecutivo
                             }
                             catch (TargetInvocationException tie) { L("   ✗ " + ex.script + (vista != null ? " [" + vista + "]" : "") + ": " + (tie.InnerException?.Message ?? tie.Message)); falhas++; }
                             catch (Exception e) { L("   ✗ " + ex.script + ": " + e.Message); falhas++; }
+                            Referencias(progresso, criados, alterados);
                         }
                     }
                 }
@@ -124,6 +145,7 @@ namespace VZExecutivo
                 if (simular) { if (tg.HasStarted()) tg.RollBack(); L("— SIMULAÇÃO: nada foi gravado."); }
                 else if (tg.HasStarted()) tg.Assimilate();
                 doc.Application.FailuresProcessing -= avisos;
+                doc.Application.DocumentChanged -= mudou;
             }
             L("Concluído: " + ok + " execução(ões) ok, " + falhas + " com erro." + (simular ? "" : " Ctrl+Z desfaz tudo. O projeto não foi salvo."));
             return log.ToString();

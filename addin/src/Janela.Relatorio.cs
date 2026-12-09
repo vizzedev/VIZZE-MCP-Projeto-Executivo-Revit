@@ -14,7 +14,7 @@ namespace VZExecutivo
     /// É montado lendo as linhas que o Executor escreve; o texto completo continua no Relatório de baixo.</summary>
     public partial class Janela
     {
-        class RPasso { public string st = "ok", script, vista, msg, fazer; public readonly StringBuilder det = new StringBuilder(); }
+        class RPasso { public string st = "ok", script, vista, msg, fazer; public readonly StringBuilder det = new StringBuilder(); public List<long> ids = new List<long>(); public bool criados; }
         class RRotina { public string id, titulo; public readonly List<RPasso> passos = new List<RPasso>(); public string St => passos.Any(p => p.st == "er") ? "er" : passos.Count > 0 && passos.All(p => p.st == "pu") ? "pu" : "ok"; }
         class Resultado { public bool simular, terminou; public DateTime quando = DateTime.Now; public string falhaGeral; public readonly List<RRotina> itens = new List<RRotina>(); }
 
@@ -71,7 +71,14 @@ namespace VZExecutivo
             var r = resultado.itens.LastOrDefault();
             var p = r?.passos.LastOrDefault();
             Match m;
-            if (s.StartsWith("▶ "))
+            if (s.StartsWith(Executor.Marcador))
+            {
+                if (p == null) return;
+                var t = s.Substring(Executor.Marcador.Length); int i = t.IndexOf(':');
+                p.criados = t.StartsWith("criados");
+                p.ids = t.Substring(i + 1).Split(',').Select(x => long.TryParse(x, out var v) ? v : 0).Where(v => v > 0).ToList();
+            }
+            else if (s.StartsWith("▶ "))
             {
                 var t = s.Substring(2).Trim(); int i = t.IndexOf(' ');
                 var item = cat.Todos().FirstOrDefault(x => x.id == (i > 0 ? t.Substring(0, i) : t));
@@ -231,7 +238,14 @@ namespace VZExecutivo
                 Text = st == "er" ? "erro em " + pe + " de " + i.passos.Count : st == "pu" ? "pulada" : vistas > 0 ? Qtd(vistas, "vista", "vistas") : Qtd(po, "passo", "passos"),
                 FontSize = 12, Foreground = st == "er" ? Alerta : Texto2, FontWeight = st == "er" ? FontWeights.SemiBold : FontWeights.Normal, VerticalAlignment = VerticalAlignment.Center
             };
-            DockPanel.SetDock(q, Dock.Right); cab.Children.Add(q);
+            DockPanel.SetDock(q, Dock.Right);
+            var irRot = AlvoRotina(i);
+            if (irRot != null)
+            {
+                var bIr = BotaoIr("Ver no Revit", irRot); bIr.Margin = new Thickness(0, 0, 10, 0);
+                DockPanel.SetDock(bIr, Dock.Right); cab.Children.Add(bIr);
+            }
+            cab.Children.Add(q);
             var bola = new Border { Width = 22, Height = 22, CornerRadius = new CornerRadius(11), Background = st == "er" ? Alerta : st == "pu" ? Cinza : Verde, VerticalAlignment = VerticalAlignment.Center, Child = new TextBlock { Text = st == "er" ? "!" : st == "pu" ? "–" : "✓", Foreground = Branco, FontSize = 12, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
             DockPanel.SetDock(bola, Dock.Left); cab.Children.Add(bola);
             var id = new TextBlock { Text = i.id, Foreground = Texto3, FontSize = 11.5, Width = 34, Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
@@ -249,8 +263,16 @@ namespace VZExecutivo
                 l.Inlines.Add(new System.Windows.Documents.Run(p.st == "ok" ? "Feito  " : p.st == "er" ? "Erro  " : "Pulado  ") { FontWeight = FontWeights.SemiBold, Foreground = p.st == "ok" ? Verde : p.st == "er" ? Alerta : Texto3 });
                 l.Inlines.Add(new System.Windows.Documents.Run(p.script) { Foreground = Texto });
                 if (p.vista != null) l.Inlines.Add(new System.Windows.Documents.Run("  ·  " + p.vista) { Foreground = Texto2 });
-                b.Children.Add(l);
-                if (p.det.Length > 0) b.Children.Add(new TextBlock { Text = p.det.ToString(), FontSize = 12, Foreground = Texto2, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0) });
+                var irPasso = AlvoPasso(p);
+                if (irPasso != null)
+                {
+                    var linhaPasso = new DockPanel();
+                    var bIr = BotaoIr(irPasso.Rotulo, irPasso); bIr.VerticalAlignment = VerticalAlignment.Top; bIr.Margin = new Thickness(8, 2, 0, 0);
+                    DockPanel.SetDock(bIr, Dock.Right); linhaPasso.Children.Add(bIr); linhaPasso.Children.Add(l);
+                    b.Children.Add(linhaPasso);
+                }
+                else b.Children.Add(l);
+                if (p.det.Length > 0) b.Children.Add(Detalhes(p));
                 if (p.st == "er") b.Children.Add(CaixaErro(p.msg, p.fazer, new Thickness(0)));
                 else if (p.msg != null) b.Children.Add(new TextBlock { Text = p.msg, FontSize = 12, Foreground = Texto2, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0) });
                 passos.Children.Add(b);
