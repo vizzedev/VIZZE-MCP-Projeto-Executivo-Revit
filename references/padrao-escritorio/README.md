@@ -43,5 +43,30 @@ avisar.
 | 2.4 Cotas das hachuras | [2-implantacao/2.4-cotas-das-hachuras.md](2-implantacao/2.4-cotas-das-hachuras.md) | contradiz (layout: por fora, a 0,43 m; executiva: cadeias de divisa a divisa), corrige (tipos) |
 | 2.5 Árvores (proposta) | [2-implantacao/2.5-arvores-implantacao-PROPOSTA.md](2-implantacao/2.5-arvores-implantacao-PROPOSTA.md) | acrescenta |
 
+### 3. Plantas de pavimento (executivo)
+| Ação | Arquivo | Situação |
+|---|---|---|
+| 3.1 Anotação da planta | [3-pavimento/3.1-anotacao-da-planta.md](3-pavimento/3.1-anotacao-da-planta.md) | confirma (3 linhas externas), corrige (4,3/10/15,6 mm; tipos), contradiz (cotas internas existem; todos os ambientes com nível) |
+| 3.2 Identificadores no eixo | [3-pavimento/3.2-identificadores-no-eixo.md](3-pavimento/3.2-identificadores-no-eixo.md) | confirma |
+| 3.3 Projeções | [3-pavimento/3.3-projecoes-tracejadas.md](3-pavimento/3.3-projecoes-tracejadas.md) | corrige (estilos), acrescenta (projeção azul de enterrados) |
+| 3.4 Meio-fio | [3-pavimento/3.4-meio-fio-sarjeta-rebaixo.md](3-pavimento/3.4-meio-fio-sarjeta-rebaixo.md) | contradiz (meio-fio simples, sem rebaixo modelado) |
+| 3.5 Textos | [3-pavimento/3.5-textos-planta-executiva.md](3-pavimento/3.5-textos-planta-executiva.md) | corrige (rua 2,5 mm a ~1,9 m da guia), acrescenta (pontos de ligação com chamada) |
+| 3.6 Norte | [3-pavimento/3.6-norte-executivo.md](3-pavimento/3.6-norte-executivo.md) | contradiz (quina dos fundos), corrige (3–5 mm além das cotas) |
+| 3.7 Tabelas | [3-pavimento/3.7-tabelas-de-esquadrias.md](3-pavimento/3.7-tabelas-de-esquadrias.md) | confirma (campos e posição), corrige (larguras de coluna) |
+| 3.8 Acessos | [3-pavimento/3.8-simbolos-de-acesso.md](3-pavimento/3.8-simbolos-de-acesso.md) | confirma (na calçada), corrige (ponta na divisa, centrado no portão) |
+| 3.9 Cotas internas do executivo (proposta) | [3-pavimento/3.9-cotas-internas-executivo-PROPOSTA.md](3-pavimento/3.9-cotas-internas-executivo-PROPOSTA.md) | contradiz o script (que as apaga) |
+| 3.10 Identificador de bancadas (proposta) | [3-pavimento/3.10-identificador-bancadas-PROPOSTA.md](3-pavimento/3.10-identificador-bancadas-PROPOSTA.md) | acrescenta |
+| 3.11 Caimento de piso (proposta) | [3-pavimento/3.11-caimento-de-piso-PROPOSTA.md](3-pavimento/3.11-caimento-de-piso-PROPOSTA.md) | acrescenta |
+
+### 4. Cobertura
+| Ação | Arquivo | Situação |
+|---|---|---|
+| 4.1 Cotas | [4-cobertura/4.1-cotas-da-cobertura.md](4-cobertura/4.1-cotas-da-cobertura.md) | contradiz (cadeias por dentro, não nas 4 faces) |
+| 4.2 Textos das águas | [4-cobertura/4.2-textos-das-aguas.md](4-cobertura/4.2-textos-das-aguas.md) | contradiz (texto Effra, não identificador de telhado) |
+| 4.3 Norte | [4-cobertura/4.3-norte-cobertura.md](4-cobertura/4.3-norte-cobertura.md) | contradiz (quina dos fundos) |
+| 4.4 Calhas | [4-cobertura/4.4-calhas.md](4-cobertura/4.4-calhas.md) | contradiz (só texto, sem identificador nem faixa) |
+| 4.5 Inclinação | [4-cobertura/4.5-inclinacao-e-tipo-de-telhado.md](4-cobertura/4.5-inclinacao-e-tipo-de-telhado.md) | confirma (30 % cerâmica, 8–10 % metálica), corrige (família) |
+| 4.6 Projeções na cobertura (proposta) | [4-cobertura/4.6-projecoes-cobertura-PROPOSTA.md](4-cobertura/4.6-projecoes-cobertura-PROPOSTA.md) | acrescenta |
+
 Os próximos grupos ( 3 e 4 Pavimento e cobertura, 5 Cortes e fachadas, 6 Elétrica, forro e paginação,
 7 Folhas) entram aqui conforme ficam prontos. Ver também [folhas.md](folhas.md) e [divergencias.md](divergencias.md).

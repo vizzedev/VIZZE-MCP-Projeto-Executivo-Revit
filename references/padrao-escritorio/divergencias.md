@@ -26,3 +26,12 @@ SKILL.md. Pontos ligados a uma ação ficam também no arquivo da ação.
   escritório.
 - IMPLANTAÇÃO ANTIGA (fora de folha) tem o nome da rua com outra grafia e 4 linhas finas de 84 m. É sobra de estudo.
 - 5 linhas `LINHA CINZA` (24,1 m) na implantação de layout, sem regra clara.
+
+## Pavimento e cobertura
+- PAVIMENTO SUPERIOR EXECUTIVO existe, mas está vazia: sem anotação e fora de folha. A casa é térrea, e o superior parece
+  sobra do template.
+- Família de identificador de janela com o tipo "Identificador da porta". O mesmo nome de tipo aparece em
+  VIZZE_COMPONENTE DE GABINETE.
+- Identificadores B06–B10 a 237–337 mm do ponto de inserção das famílias de bancada: a origem dessas famílias está
+  fora da peça.
+- Meio-fio (Modelos genéricos "Meio Fio") entre −0,60 e −0,40 m. Conferir com o nível da calçada.
