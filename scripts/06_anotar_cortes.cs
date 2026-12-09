@@ -6,8 +6,11 @@
 //   cotas     — INTERNAS (06_cotar_pranchas, modo corte): por ambiente cortado, piso acabado → forro → laje (com a espessura)
 //               → até a cobertura; linha total à esquerda com o piso de cada pavimento.
 //               EXTERNAS (esta rotina): de cada lado, 4 mm depois do muro ou da divisa (antes do símbolo do nível), piso acabado do térreo → topo do muro
-//               → topo da alvenaria mais alta (platibanda). Muro = parede cortada que não delimita ambiente interno e tem até
-//               3 m acima do térreo (a platibanda também não delimita ambiente, mas é alta).
+//               → PONTO MAIS ALTO DA COBERTURA (resposta nº 3 do arquiteto, 09/12/2026: do chão até o ponto mais alto do
+//               telhado; antes ia até a alvenaria mais alta). Referência no topo: face horizontal ou aresta horizontal mais alta
+//               do telhado cortado/visto; se o telhado não der referência acima da alvenaria, fica a alvenaria mais alta, com aviso.
+//               Muro = parede cortada que não delimita ambiente interno e tem até 3 m acima do térreo.
+//               INTERNAS: integrais, contínuas (06_cotar_pranchas, modo corte), como já era.
 //               Níveis: símbolo e nome de todos do mesmo lado (o da maioria); pontas estendidas para o texto não cruzar as cotas.
 //   ambientes — em cada ambiente cortado, centralizados no trecho cortado, um embaixo do outro: identificador "VZ-Identificador
 //               de Ambiente Corte" (base 6 mm de papel acima do piso) e, logo abaixo, o nível do piso acabado ("VIZZE_NÍVEL CORTE").
@@ -110,7 +113,7 @@ EventHandler<Autodesk.Revit.DB.Events.FailuresProcessingEventArgs> __avisos = (_
 if (modo == "cotas" || modo == "tudo") {
     log.AppendLine("COTAS INTERNAS (piso → forro → laje → cobertura):");
     Rodar("06_cotar_pranchas.cs", new[] { nomes, "corte", refazer ? "refazer" : "" });
-    log.AppendLine("COTAS EXTERNAS (piso → muro → platibanda):");
+    log.AppendLine("COTAS EXTERNAS (piso → muro → ponto mais alto da cobertura):");
     doc.Application.FailuresProcessing += __avisos;
     try {
     using (var t = new Transaction(doc, "Skill: cotas externas dos cortes")) {
@@ -155,14 +158,30 @@ if (modo == "cotas" || modo == "tudo") {
                         if (pisoRef == null || pf.Origin.Z > pisoZ) { pisoRef = pf.Reference; pisoZ = pf.Origin.Z; } } }
             }
             if (pisoRef == null) { log.AppendLine("  " + v.Name + ": piso acabado do térreo não encontrado no corte"); continue; }
+            /* ponto mais alto da cobertura (resposta nº 3, 09/12/2026): face ou aresta horizontal mais alta dos telhados da vista */
+            Reference topoRef = maisAlta.Item3; double topoZ = maisAlta.Item2; string topoDe = "alvenaria mais alta"; double zTelhadoMax = double.MinValue;
+            var candTopo = new List<Tuple<double, Reference, int>>();
+            foreach (var rf in new FilteredElementCollector(doc, v.Id).OfCategory(BuiltInCategory.OST_Roofs).WhereElementIsNotElementType()) {
+                GeometryElement ge; try { ge = rf.get_Geometry(go); } catch { continue; }
+                foreach (var g in ge) { var so = g as Solid; if (so == null || so.Faces.Size == 0) continue;
+                    foreach (Face fc in so.Faces) { var pf = fc as PlanarFace; if (pf != null && pf.Reference != null && pf.FaceNormal.Z > 0.999) candTopo.Add(Tuple.Create(pf.Origin.Z, pf.Reference, 0)); }
+                    foreach (Edge ed in so.Edges) { var cv = ed.AsCurve(); if (cv == null) continue; var a0 = cv.GetEndPoint(0); var a1 = cv.GetEndPoint(1);
+                        zTelhadoMax = Math.Max(zTelhadoMax, Math.Max(a0.Z, a1.Z));
+                        if (ed.Reference == null || Math.Abs(a0.Z - a1.Z) > F(0.001)) continue;
+                        var dd = (a1 - a0).Normalize(); candTopo.Add(Tuple.Create(a0.Z, ed.Reference, Math.Abs(dd.DotProduct(dirV)) < 0.99 ? 1 : 2)); } }
+            }
+            var melhorTopo = candTopo.Where(c => c.Item1 > topoZ + F(0.01)).OrderByDescending(c => Math.Round(c.Item1 * 304.8)).ThenBy(c => c.Item3).FirstOrDefault();
+            if (melhorTopo != null) { topoRef = melhorTopo.Item2; topoZ = melhorTopo.Item1; topoDe = "ponto mais alto da cobertura"; }
+            if (zTelhadoMax > topoZ + F(0.05)) log.AppendLine("  ⚠ " + v.Name + ": o telhado vai até " + (zTelhadoMax * 0.3048).ToString("0.00") + " m, mas não deu referência horizontal lá; a cota externa vai até " + topoDe + " (" + (topoZ * 0.3048).ToString("0.00") + " m)");
             int n = 0; var hExts = new double[] { double.NaN, double.NaN };
             foreach (var lado in new[] { -1, 1 }) {
                 var muros = cortadas.Where(c => c.Item4 && (lado < 0 ? c.Item1 < hP0 + F(0.01) : c.Item1 > hP1 - F(0.01))).OrderBy(c => lado * c.Item1).ToList();
                 var muro = muros.LastOrDefault();   // o mais de fora
                 var refs = new ReferenceArray(); refs.Append(pisoRef);
                 double zTopo = pisoZ;
-                if (muro != null && muro.Item2 > pisoZ + F(0.05) && muro.Item2 < maisAlta.Item2 - F(0.05)) { refs.Append(muro.Item3); zTopo = muro.Item2; }
-                refs.Append(maisAlta.Item3); zTopo = maisAlta.Item2;
+                if (muro != null && muro.Item2 > pisoZ + F(0.05) && muro.Item2 < topoZ - F(0.05)) { refs.Append(muro.Item3); zTopo = muro.Item2; }
+                var refsAlv = new ReferenceArray(); foreach (Reference rr in refs) refsAlv.Append(rr); refsAlv.Append(maisAlta.Item3);
+                refs.Append(topoRef); zTopo = topoZ;
                 // colada no desenho (regra 30/11/2026): 4 mm (papel) depois do muro cortado ou da divisa do lote — o que estiver mais
                 // para fora, limitado ao recorte da vista — e sempre antes do símbolo do nível (ponta da linha de nível)
                 var hLote = lote.SelectMany(b => new[] { b.Min.DotProduct(dirH), b.Max.DotProduct(dirH), new XYZ(b.Min.X, b.Max.Y, 0).DotProduct(dirH), new XYZ(b.Max.X, b.Min.Y, 0).DotProduct(dirH) }).ToList();
@@ -177,7 +196,9 @@ if (modo == "cotas" || modo == "tudo") {
                     if (lado * (hExt - ponta) > -Pap(3)) hExt = ponta - lado * Pap(3); }   // não passa do símbolo do nível
                 hExts[lado < 0 ? 0 : 1] = hExt;
                 try {
-                    var dm = doc.Create.NewDimension(v, Line.CreateBound(Pt(hExt, pisoZ), Pt(hExt, zTopo)), refs);
+                    Dimension dm;
+                    try { dm = doc.Create.NewDimension(v, Line.CreateBound(Pt(hExt, pisoZ), Pt(hExt, zTopo)), refs); }
+                    catch when (topoRef != maisAlta.Item3) { dm = doc.Create.NewDimension(v, Line.CreateBound(Pt(hExt, pisoZ), Pt(hExt, maisAlta.Item2)), refsAlv); log.AppendLine("  ⚠ " + v.Name + ": a referência do telhado não aceitou cota; ficou até a alvenaria mais alta"); }
                     if (tipo != null) dm.ChangeTypeId(tipo.Id);
                     n++;
                 } catch (Exception ex) { log.AppendLine("  ⚠ " + v.Name + " lado " + (lado < 0 ? "esquerdo" : "direito") + ": " + ex.Message); }
@@ -240,7 +261,7 @@ if (modo == "cotas" || modo == "tudo") {
                 if (mantidos.Any(z => Math.Abs(z - p.Item1.Elevation) < Pap(4))) { try { p.Item1.HideBubbleInView(ladoEsq ? p.Item2 : p.Item3, v); log.AppendLine("  " + v.Name + ": símbolo do nível " + p.Item1.Name + " escondido (coincide com outro nível)"); } catch { } }
                 else mantidos.Add(p.Item1.Elevation);
             }
-            log.AppendLine("  " + v.Name + ": " + n + " cadeia(s) externa(s) — piso " + (pisoZ * 0.3048).ToString("0.00") + " → " + (cortadas.Any(c => c.Item4) ? "muro → " : "(sem muro cortado) → ") + "alvenaria mais alta " + (maisAlta.Item2 * 0.3048).ToString("0.00") + " m");
+            log.AppendLine("  " + v.Name + ": " + n + " cadeia(s) externa(s) — piso " + (pisoZ * 0.3048).ToString("0.00") + " → " + (cortadas.Any(c => c.Item4) ? "muro → " : "(sem muro cortado) → ") + topoDe + " " + (topoZ * 0.3048).ToString("0.00") + " m");
         }
         t.Commit();
     }

@@ -296,7 +296,8 @@ Rotina: `07_tabelas_esquadrias.cs` ["refazer" sobrescreve o que já estiver pree
   VIZZE_MODELAGEM FACHADA (ele controla V/G; a vista sozinha não aceita).
 - **Cortes** (30/11/2026, `06_anotar_cortes.cs` — menu 5.2 cotas, 5.3 identificação, 5.5 ambientes e níveis):
   cotas internas INTEGRAIS (uma cadeia por alinhamento, do piso do térreo até a cobertura, sem quebrar por pavimento; sob
-  telhado inclinado termina no nível COBERTURA); cotas externas piso → topo do muro → alvenaria mais alta (platibanda),
+  telhado inclinado termina no nível COBERTURA); cotas externas piso → topo do muro → PONTO MAIS ALTO DA COBERTURA (resposta nº 3 do arquiteto, 09/12/2026; sem referência
+  horizontal no telhado fica a alvenaria mais alta, com aviso),
   4 mm depois do muro/divisa e ANTES dos símbolos dos níveis (as pontas das linhas de nível da vista vão para fora o bastante
   para o texto do nível não cruzar as cotas); todos os níveis com símbolo do MESMO lado (nível desenhado ao contrário, como a
   CALÇADA, ficava do lado oposto); níveis a menos de 4 mm um do outro: só um mostra o nome (N.A > pavimento > demais);
