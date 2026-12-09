@@ -11,8 +11,10 @@ Resposta 15 e 22 do arquiteto. **Confirmado pelo arquiteto, 09/12/2026.**
   couber em duas folhas) e escolhe o que cabe.
 - Cotas da pedra: **automáticas** (espessura, profundidade, frontão, altura do piso).
 
-Dúvidas novas:
+Respostas às dúvidas novas:
 - Se não couber em duas folhas nem a 1:50, tira vistas (fica só 3D + topo) ou reduz a escala?
+  → Resposta: "reduz escala e divide em folhas". **confirmado pelo arquiteto, 09/12/2026 (resposta C10)**.
+  → Regra: Se não couber, a rotina reduz a escala e divide em mais folhas.
 
 ## 3. Regras
 - **R1. Vistas.**

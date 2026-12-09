@@ -10,8 +10,10 @@ Resposta 17 do arquiteto. **Confirmado pelo arquiteto, 09/12/2026.**
 
 - O caderno de pintura **entra no detalhamento** (folhas A3 do grupo DETALHAMENTO, depois de esquadrias e bancadas).
 
-Dúvidas novas:
+Respostas às dúvidas novas:
 - De onde vem o número do símbolo: um parâmetro do material da parede?
+  → Resposta: "pode ser anotação de texto enumerado do 01 até 'infinito'". **confirmado pelo arquiteto, 09/12/2026 (resposta C20)**.
+  → Regra: O número é uma nota de texto numerada em sequência (01, 02, 03, …), um por tinta/acabamento.
 
 ## 3. Regras
 - **R1. Símbolo numerado em cada parede pintada.**

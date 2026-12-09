@@ -10,8 +10,10 @@ Resposta 22 e 29 do arquiteto. **Confirmado pelo arquiteto, 09/12/2026.**
 - Cotas de largura × altura: **automáticas**, 2 cotas na elevação de cada montagem.
 - Marca: **sempre com identificador** (nunca texto solto), alinhado em cima da linha da parede.
 
-Dúvidas novas:
+Respostas às dúvidas novas:
 - "Em cima da linha da parede" vale também para a elevação, ou só para a planta?
+  → Resposta: "na elevação ele fica centralizado na esquadria, a 150cm do piso referência do nível". **confirmado pelo arquiteto, 09/12/2026 (resposta C21)**.
+  → Regra: Na planta, o identificador fica alinhado sobre a linha da parede; na elevação, centralizado na esquadria, a 1,50 m do piso de referência do nível.
 
 ## 3. Regras
 - **R1. Uma montagem por marca.**

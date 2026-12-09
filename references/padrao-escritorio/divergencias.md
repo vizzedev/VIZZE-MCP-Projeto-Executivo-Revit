@@ -5,29 +5,7 @@ de ação (seção "Regra confirmada pelo arquiteto (09/12/2026)") e o roteiro d
 [README](README.md#o-que-muda-nos-scripts).
 
 ## Pendente
-
-### Dúvidas novas abertas pelas respostas (em ordem de impacto)
-1. **Circuito** (6.3): a rotina lê o número do circuito do circuito elétrico do Revit (sistema) ou de um parâmetro de texto na luminária e no interruptor?
-2. **Cotas internas do executivo** (3.9): por onde passam as 2 cadeias de cada direção? Proposta: pelas duas faixas de ambientes com mais paredes.
-3. **Folha 2** (7.2): cobertura + situação (o menu) ou cobertura + maquetes eletrônicas (o padrão)? A resposta 2 não tratou.
-4. **Folha do forro** (7.3b): com ou sem as elevações de iluminação dos ambientes? A resposta 2 não tratou.
-5. **Planta de hidro** (6.6): escala e posição da prancha (proposta: 1:50, logo depois de tomadas e iluminação)? Tem legenda própria, e com quais símbolos?
-6. **Carimbo** (2.1): quais campos do carimbo recebem as áreas calculadas (terreno, construída, permeável, taxa de ocupação)?
-7. **Fachada frontal sem muro** (7.2c): com "4 fachadas", ela deixa de existir ou vira perspectiva?
-8. **Paginação** (6.5): o texto "PISO <acabamento>" no centro do ambiente continua junto com o símbolo?
-9. **Forro** (6.4): o texto do forro continua com o nome do ambiente e a altura ("FORRO H: 2,70m"), além do tipo?
-10. **Bancadas** (detalhamento): se não couber em 2 folhas nem a 1:50, tira vistas (só 3D + topo) ou reduz a escala?
-11. **Cortes, nível** (5.5): o nível fica logo abaixo do perímetro (bloco único) ou com a origem no piso e o texto alinhado ao bloco?
-12. **Fachadas, cota total** (5.6): a cota total (piso → ponto mais alto) continua como linha separada, ou a cadeia integral basta?
-13. **Fachadas, materiais** (5.4): distância da cadeia de cota até a cabeça do identificador em cada lado (o SKILL.md usa 15 mm)?
-14. **Equipamentos no corte** (5.3): "ficar melhor" no teste = sem sobreposição e com face para marcar? (proposta)
-15. **Tomadas** (6.1): porta e pilar no meio da parede entram como ponto da cadeia?
-16. **Cortes, externa** (5.2): a cadeia externa fica a 3,4 mm (o padrão) ou a 4 mm (SKILL.md:299) da face?
-17. **Implantação** (2.4): a que distância da face do polígono fica a cota? Proposta: 4,3 mm, como a 1ª linha do executivo.
-18. **Faixa cinza das fachadas** (5.7): mesma profundidade da terra dos cortes (1,50 m abaixo do piso)?
-19. **Pontos especiais** (6.3): as notas seguem 1,0 mm, sem chamada (o padrão)?
-20. **Caderno de pintura**: o número do símbolo vem de um parâmetro do material da parede?
-21. **Esquadrias**: "identificador alinhado em cima da linha da parede" vale também na elevação, ou só na planta?
+1. **Legenda da planta de hidro** (6.6): a resposta C5 deu escala e posição, mas não a legenda. **Proposta:** legenda própria com os símbolos que existem no template: `VIZZE_PONTOS HIDRÁULICOS` (água fria; água quente + fria), `VIZZE_PONTO GÁS`, `VIZZE_GÁS`, `VIZZE_RALO LINEAR 10X10` e `VIZZE_RALO LINEAR 110CM`. Não há símbolo de ponto de esgoto no template. → Aprova essa legenda? Entra um símbolo de esgoto (qual família)?
 
 ## Decidido em 09/12/2026
 1. Escala de cortes e fachadas: 1:50; 1:75 quando a 1:50 não couber na folha.
@@ -65,3 +43,26 @@ de ação (seção "Regra confirmada pelo arquiteto (09/12/2026)") e o roteiro d
 33. Hachura da grama: manter a identidade visual, num padrão de preenchimento do escritório.
 34. Área com 3 casas decimais, perímetro com 2.
 35. Meio-fio sempre no nível da calçada.
+
+## Decidido em 09/12/2026 (dúvidas novas, seção C)
+- C1. Número do comando: parâmetro Comentários da luminária; o número aparece no interruptor que a liga.
+- C2. Cadeias internas do executivo: pelas duas faixas de ambientes com mais paredes (a proposta).
+- C3. Folha 2: cobertura + maquete.
+- C4. Folha do forro: sem as elevações de iluminação.
+- C5. Planta de hidro: mesma escala da de tomadas; prancha depois de iluminação e tomadas (a legenda segue pendente).
+- C6. Carimbo: todos os parâmetros de área e de cálculo urbanístico.
+- C7. Fachada frontal sem muro: continua existindo.
+- C8. Paginação: o texto "PISO <acabamento>" continua junto com o símbolo.
+- C9. Forro: nome, altura e tipo do forro.
+- C10. Bancadas que não cabem: reduz a escala e divide em folhas.
+- C11. Cortes: o nível com a origem no piso acabado.
+- C12. Fachadas: a cadeia integral basta (sem linha total).
+- C13. Identificador de material: 15 mm da cadeia de cotas.
+- C14. Equipamentos no corte: identificador primeiro.
+- C15. Tomadas: só tomadas e parede (porta e pilar não).
+- C16. Cota externa dos cortes: 4 mm.
+- C17. Cotas das hachuras: 4 mm da face do polígono.
+- C18. Faixa cinza das fachadas: 1,50 m abaixo do piso.
+- C19. Pontos especiais: como no padrão (1,0 mm, sem chamada).
+- C20. Caderno de pintura: nota de texto numerada de 01 em diante.
+- C21. Identificador de esquadria na elevação: centralizado na esquadria, a 1,50 m do piso de referência do nível.

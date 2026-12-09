@@ -15,7 +15,8 @@ de ação nova ainda não decididas têm código provisório e `PROPOSTA` no nom
 
 **Situação do resto:** o que não foi perguntado continua *deduzido* do padrão. O SKILL.md e os scripts **não foram
 alterados** neste branch; o roteiro da mudança está em [O que muda nos scripts](#o-que-muda-nos-scripts). As dúvidas
-que as respostas abriram estão em [divergencias.md](divergencias.md).
+que as respostas abriram foram respondidas (seção C, 09/12/2026); só a legenda da planta de hidro segue pendente, em
+[divergencias.md](divergencias.md).
 
 Formato da regra: `QUANDO [gatilho] → COLOCAR [família : tipo] → EM [posição: mm no papel e m no modelo] → REFERENCIADO A
 [elemento/face] → DEPOIS DE [dependência]; SE [variação] → [ajuste]`.
@@ -133,11 +134,11 @@ Coordenadas em mm a partir do canto inferior esquerdo do carimbo. Substitui, ond
 | Regras comuns (carimbo, títulos, conteúdo, numeração) | [7-folhas/7-regras-comuns-das-folhas.md](7-folhas/7-regras-comuns-das-folhas.md) | confirma (VISTAS e i/N), acrescenta (carimbo DETALHES 7–11; conteúdo em texto), corrige (DETALHAMENTO i/5) — **CONFIRMADO 09/12** (resp. 16) |
 | 7.0 Folha da proposta | [7-folhas/7.0-folha-da-proposta.md](7-folhas/7.0-folha-da-proposta.md) | confirma, acrescenta (implantação de layout) — **CONFIRMADO 09/12** (resp. 30) |
 | 7.1 Folha do executivo | [7-folhas/7.1-folha-do-executivo.md](7-folhas/7.1-folha-do-executivo.md) | confirma (arranjo), corrige (posições das legendas e tabelas) |
-| 7.2 Folha da cobertura | [7-folhas/7.2-folha-cobertura.md](7-folhas/7.2-folha-cobertura.md) | contradiz (1:50 e maquetes, sem situação) |
+| 7.2 Folha da cobertura | [7-folhas/7.2-folha-cobertura.md](7-folhas/7.2-folha-cobertura.md) | contradiz (1:50 e maquetes, sem situação) — **CONFIRMADO 09/12** (resp. C3) |
 | 7.2b Folhas dos cortes | [7-folhas/7.2b-folhas-dos-cortes.md](7-folhas/7.2b-folhas-dos-cortes.md) | contradiz (3 cortes a 1:75 numa folha; 2 a 1:50 na outra) — **CONFIRMADO 09/12** (resp. 1, 2) |
 | 7.2c Folhas das fachadas | [7-folhas/7.2c-folhas-das-fachadas.md](7-folhas/7.2c-folhas-das-fachadas.md) | contradiz (3 fachadas na 1ª; perspectiva embaixo), acrescenta (frontal sem muro) — **CONFIRMADO 09/12** (resp. 1, 2) |
 | 7.3 Folhas de tomadas e iluminação | [7-folhas/7.3-folhas-de-tomadas-e-iluminacao.md](7-folhas/7.3-folhas-de-tomadas-e-iluminacao.md) | contradiz (uma folha para cada, 1:50) — **CONFIRMADO 09/12** (resp. 2) |
-| 7.3b Folha do forro | [7-folhas/7.3b-folha-do-forro.md](7-folhas/7.3b-folha-do-forro.md) | contradiz (sem elevações de iluminação) |
+| 7.3b Folha do forro | [7-folhas/7.3b-folha-do-forro.md](7-folhas/7.3b-folha-do-forro.md) | contradiz (sem elevações de iluminação) — **CONFIRMADO 09/12** (resp. C4) |
 | 7.3d Folhas da paginação | [7-folhas/7.3d-folhas-da-paginacao.md](7-folhas/7.3d-folhas-da-paginacao.md) | confirma (linha por ambiente molhado), corrige (até 6 elevações; 1:50; folha própria) |
 | 7.6 QR code / 7.7 folhas vazias | [7-folhas/7.6-qr-code-e-7.7-folhas-vazias.md](7-folhas/7.6-qr-code-e-7.7-folhas-vazias.md) | sem dado no padrão |
 | 7.8 Folhas do detalhamento A3 | [7-folhas/7.8-folhas-do-detalhamento-A3.md](7-folhas/7.8-folhas-do-detalhamento-A3.md) | confirma (portas, janelas, bancadas + tabelas), acrescenta (caderno de pintura) |
