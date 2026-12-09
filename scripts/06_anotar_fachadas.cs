@@ -75,10 +75,27 @@ Func<IEnumerable<View>, string, View> ModeloVZ = (mods, nome) => {
 };
 
 var lista = P(0) != "" ? P(0).Split(';').Select(s => s.Trim()).Where(s => s != "").ToList() : null;
-var fachadas = new FilteredElementCollector(doc).OfClass(typeof(ViewSection)).Cast<ViewSection>()
+Func<List<ViewSection>> AcharFachadas = () => new FilteredElementCollector(doc).OfClass(typeof(ViewSection)).Cast<ViewSection>()
     .Where(v => !v.IsTemplate && v.ViewType == ViewType.Elevation && (lista != null ? lista.Contains(v.Name) : Sem(v.Name).StartsWith("FACHADA")))
     .OrderBy(v => v.Name).ToList();
-if (fachadas.Count == 0) return "ERRO: nenhuma fachada encontrada (elevação com nome \"FACHADA …\")";
+var fachadas = AcharFachadas();
+// vista que não existe é criada em vez de dar erro (pedido do Vizze, 09/12/2026): roda 05_criar_fachadas.cs (cria as 4 fachadas e, se faltar, a planta do térreo) pelo suplemento
+Func<string> CriarVistas = () => {
+    var __asm = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "VZExecutivo");
+    var __arq = __asm?.GetType("VZExecutivo.Catalogo")?.GetMethod("ArquivoScript")?.Invoke(null, new object[] { "05_criar_fachadas.cs" }) as string;
+    if (__arq == null) { try { var __cfg = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SkillExecutivoRevit", "config.json"); var __m = System.Text.RegularExpressions.Regex.Match(System.IO.File.ReadAllText(__cfg), "\"pastaBase\"\\s*:\\s*\"([^\"]*)\""); if (__m.Success) { var __c = System.IO.Path.Combine(__m.Groups[1].Value.Replace("\\\\", "\\"), "skill", "scripts", "05_criar_fachadas.cs"); if (System.IO.File.Exists(__c)) __arq = __c; } } catch { } }
+    if (__asm == null || __arq == null) return "ERRO: rotina 05_criar_fachadas.cs não encontrada — clique em Recarregar menu";
+    var __mi = (System.Reflection.MethodInfo)__asm.GetType("VZExecutivo.Executor").GetMethod("Compilar").Invoke(null, new object[] { __arq });
+    return (__mi.Invoke(null, new object[] { doc, new object[] { "", "VIZZE_ELEVAÇÃO FACHADA", "", "50", "" } }) ?? "").ToString().Trim();
+};
+if (fachadas.Count == 0 && lista == null) {
+    var rCriar = CriarVistas();
+    if (rCriar.StartsWith("ERRO")) return "ERRO: nenhuma fachada no projeto e não consegui criar: " + rCriar.Substring(5).Trim();
+    log.AppendLine("Não havia fachadas: criadas pela 05_criar_fachadas.cs");
+    foreach (var l in rCriar.Split('\n').Select(l => l.Trim()).Where(l => l != "")) log.AppendLine("  " + l);
+    fachadas = AcharFachadas();
+}
+if (fachadas.Count == 0) return "ERRO: nenhuma fachada encontrada (elevação com nome \"FACHADA …\")" + (lista != null ? ": " + string.Join(", ", lista) : "");
 
 // paredes que delimitam ambientes internos (separam prédio de muro); parede empilhada conta pela dona
 var ambientes = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Rooms).WhereElementIsNotElementType().Cast<Autodesk.Revit.DB.Architecture.Room>().Where(r => r.Area > 0).ToList();

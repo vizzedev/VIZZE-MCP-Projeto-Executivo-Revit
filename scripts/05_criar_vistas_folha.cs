@@ -14,7 +14,7 @@
 //   iluminacao/forro/paginacao/ar/hidro → + 05_recortar_plantas.cs (recorte no lote + 1 m nas que estão sem recorte)
 //   cobertura → + PLANTA DE SITUAÇÃO (05_situacao.cs) se não existir e se houver lote, quadra, rua e esquina
 //   cortes    → 05_propor_cortes.cs se não houver nenhum CORTE; 05_perspectivas.cs (pula as existentes); 05_terra_cortes.cs
-//   fachadas  → 05_criar_fachadas.cs se não houver nenhuma FACHADA; 05_perspectivas.cs
+//   fachadas  → 05_criar_fachadas.cs para as fachadas do escritório que faltam (e a planta que hospeda os marcadores); 05_perspectivas.cs
 //   forro     → nada além da planta (resposta C4 do arquiteto, 09/12/2026: folha do forro sem elevações de iluminação)
 //   paginacao → 05_vistas_ambientes.cs "paginacao" só para os ambientes de amb_pag sem "PAGINAÇÃO DE PISO <nome>"
 // No fim: região de recorte oculta em todas as vistas (o recorte continua valendo).
@@ -77,8 +77,18 @@ if (folha == "cortes") {
     Rodar("05_terra_cortes.cs", new[] { "", "", "refazer" });
 }
 if (folha == "fachadas") {
-    if (Comeca("FACHADA") > 0) log.AppendLine("fachadas: " + Comeca("FACHADA") + " já existem (mantidas)");
-    else Rodar("05_criar_fachadas.cs", new[] { "", "VIZZE_ELEVAÇÃO FACHADA", pavBase != null ? pavBase.Name : "", "50", "" });
+    // as 4 do escritório; se o projeto já tem só algumas delas, cria as que faltam (as existentes ficam como estão). Se usa
+    // outros nomes de fachada ("FACHADA LESTE"…), não mexe. 05_criar_fachadas.cs cria a planta do térreo se ela não existir.
+    var padrao = new[] { "FACHADA FRONTAL", "FACHADA POSTERIOR", "FACHADA LATERAL DIREITA", "FACHADA LATERAL ESQUERDA" };
+    var existentes = Vistas().Where(v => v.ViewType == ViewType.Elevation && Sem(v.Name).StartsWith("FACHADA")).Select(v => Sem(v.Name).Trim()).ToList();
+    var faltam = padrao.Where(n => !existentes.Contains(Sem(n))).ToList();
+    var outros = existentes.Any(n => !padrao.Any(pd => n == Sem(pd) || n.StartsWith(Sem(pd) + " ")));
+    if (faltam.Count == 0) log.AppendLine("fachadas: as 4 já existem (mantidas)");
+    else if (existentes.Count > 0 && outros) log.AppendLine("fachadas: " + existentes.Count + " já existem com nomes do projeto (mantidas)");
+    else {
+        if (existentes.Count > 0) log.AppendLine("fachadas: faltavam " + string.Join(", ", faltam) + " — criando");
+        Rodar("05_criar_fachadas.cs", new[] { "", "VIZZE_ELEVAÇÃO FACHADA", pavBase != null ? pavBase.Name : "", "50", "" });
+    }
     Rodar("05_perspectivas.cs", new[] { "", "auto", "", "" });   // laterais (precisam só da FACHADA FRONTAL); as dos cortes, se houver cortes
 }
 Func<string, List<string>> Lista = s => s.Split(',').Select(x => x.Trim()).Where(x => x != "").ToList();

@@ -1,8 +1,9 @@
-// SKILL EXECUTIVO REVIT — Fase 5: criar as 4 fachadas
+﻿// SKILL EXECUTIVO REVIT — Fase 5: criar as 4 fachadas
 // send_code_to_revit · transactionMode "none"
 // parameters[0] = prefixo do nome ("" no uso real; "SKILL " em teste)
 // parameters[1] = modelo de vista (vazio = "VIZZE_ELEVAÇÃO FACHADA"; acha também os nomes antigos)
-// parameters[2] = nível da planta onde os marcadores ficam (ex.: "PAV. TERREO N.A")
+// parameters[2] = nível da planta onde os marcadores ficam (ex.: "PAV. TERREO N.A"; vazio = pavimento mais baixo). Sem planta
+//   nesse nível, cria uma. Só cria as fachadas que faltam (nome já existente é mantido).
 // parameters[3] = escala (padrão 50: resposta nº 1 do arquiteto, 09/12/2026; 1:75 só quando não couber, decidido na montagem da folha)
 // parameters[4] = lado da frente, se quiser forçar: "N" (+Y), "S" (−Y), "L" (+X), "O" (−X). Vazio = detecta pela posição do ambiente CALÇADA.
 // Enquadramento: na horizontal, paredes + telhados com 1 m de margem; na vertical, do nível mais baixo − 0,5 m ao topo + 0,5 m.
@@ -64,6 +65,7 @@ Func<double,double> M = v => v * 0.3048; Func<double,double> F = v => v / 0.3048
 // extensão em planta por paredes e telhados (pisos externos — rua, calçada pública — ficam de fora); pisos só para a cota mais baixa
 var filtro = new LogicalOrFilter(new List<ElementFilter>{ new ElementClassFilter(typeof(Wall)), new ElementClassFilter(typeof(RoofBase)) });
 var bbs = new FilteredElementCollector(document).WherePasses(filtro).WhereElementIsNotElementType().ToElements().Select(e => e.get_BoundingBox(null)).Where(b => b != null).ToList();
+if (bbs.Count == 0) return "ERRO: o modelo não tem paredes nem telhados para enquadrar as fachadas.";
 double x0 = bbs.Min(b => b.Min.X), x1 = bbs.Max(b => b.Max.X), y0 = bbs.Min(b => b.Min.Y), y1 = bbs.Max(b => b.Max.Y), z1 = bbs.Max(b => b.Max.Z);
 var pisos = new FilteredElementCollector(document).OfClass(typeof(Floor)).ToElements().Select(e => e.get_BoundingBox(null))
     .Where(b => b != null && b.Min.X >= x0 - F(0.5) && b.Max.X <= x1 + F(0.5) && b.Min.Y >= y0 - F(0.5) && b.Max.Y <= y1 + F(0.5)).ToList();
@@ -89,8 +91,37 @@ var dirDireita = new XYZ(dirFrente.Y, -dirFrente.X, 0);   // quem olha a fachada
 Func<XYZ,string> Lado = d => fora.First(kv => kv.Value.IsAlmostEqualTo(d)).Key;
 var nomes = new Dictionary<string,string> { { Lado(dirFrente), "FACHADA FRONTAL" }, { Lado(-dirFrente), "FACHADA POSTERIOR" }, { Lado(-dirDireita), "FACHADA LATERAL DIREITA" }, { Lado(dirDireita), "FACHADA LATERAL ESQUERDA" } };
 
-var planta = new FilteredElementCollector(document).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().FirstOrDefault(v => !v.IsTemplate && v.ViewType == ViewType.FloorPlan && v.GenLevel != null && (nomeNivel == null || v.GenLevel.Name == nomeNivel));
-if (planta == null) return "ERRO: nenhuma planta do nível " + nomeNivel + " para hospedar os marcadores.";
+// planta que hospeda os marcadores (pedido do Vizze, 09/12/2026: se a vista não existe, cria em vez de dar erro).
+// Nível: o informado; se vier vazio ou não existir, o pavimento mais baixo "PAV. … N.A"; senão o nível mais baixo que tem
+// planta; senão o nível mais baixo. Planta: uma planta de piso desse nível; se não houver, cria uma (fica no projeto).
+var niveis = new FilteredElementCollector(document).OfClass(typeof(Level)).Cast<Level>().OrderBy(l => l.Elevation).ToList();
+if (niveis.Count == 0) return "ERRO: o projeto não tem níveis.";
+var plantasPiso = new FilteredElementCollector(document).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().Where(v => !v.IsTemplate && v.ViewType == ViewType.FloorPlan && v.GenLevel != null).ToList();
+Func<string, string> Up = s => (s ?? "").Trim().ToUpperInvariant();
+var nivelMarc = string.IsNullOrWhiteSpace(nomeNivel) ? null : niveis.FirstOrDefault(l => Up(l.Name) == Up(nomeNivel));
+if (nivelMarc == null) {
+    nivelMarc = niveis.FirstOrDefault(l => Up(l.Name).StartsWith("PAV.") && Up(l.Name).EndsWith("N.A"))
+        ?? niveis.FirstOrDefault(l => plantasPiso.Any(v => v.GenLevel.Id == l.Id)) ?? niveis[0];
+    log.AppendLine((string.IsNullOrWhiteSpace(nomeNivel) ? "Nível dos marcadores não informado" : "Nível \"" + nomeNivel + "\" não existe") + ": uso " + nivelMarc.Name);
+}
+var planta = plantasPiso.Where(v => v.GenLevel.Id == nivelMarc.Id).OrderBy(v => v.GetPrimaryViewId() != ElementId.InvalidElementId).FirstOrDefault();
+if (planta == null) {
+    var tipoPlanta = new FilteredElementCollector(document).OfClass(typeof(ViewFamilyType)).Cast<ViewFamilyType>().Where(t => t.ViewFamily == ViewFamily.FloorPlan)
+        .OrderByDescending(t => Up(t.Name).Contains("EXECUTIVO")).FirstOrDefault();
+    if (tipoPlanta == null) return "ERRO: o projeto não tem tipo de vista de planta de piso para criar a planta do nível " + nivelMarc.Name + ".";
+    using (var tp = new Transaction(document, "Skill: planta para os marcadores das fachadas")) {
+        tp.Start();
+        planta = ViewPlan.Create(document, tipoPlanta.Id, nivelMarc.Id);
+        var nomeP = "PLANTA " + nivelMarc.Name; int n = 2;
+        var usados = new HashSet<string>(new FilteredElementCollector(document).OfClass(typeof(View)).Cast<View>().Select(v => Up(v.Name)));
+        while (usados.Contains(Up(nomeP))) nomeP = "PLANTA " + nivelMarc.Name + " (" + n++ + ")";
+        try { planta.Name = nomeP; } catch { }
+        tp.Commit();
+    }
+    log.AppendLine("Não havia planta do nível " + nivelMarc.Name + ": criei \"" + planta.Name + "\" para hospedar os marcadores.");
+}
+// fachada que já existe com o mesmo nome não é refeita (só cria as que faltam)
+var nomesExist = new HashSet<string>(new FilteredElementCollector(document).OfClass(typeof(View)).Cast<View>().Where(v => !v.IsTemplate).Select(v => Up(v.Name)));
 var tipos = new FilteredElementCollector(document).OfClass(typeof(ViewFamilyType)).Cast<ViewFamilyType>().Where(t => t.ViewFamily == ViewFamily.Elevation).ToList();
 var tipoElev = tipos.FirstOrDefault(t => t.Name.ToUpper().Contains("FACHADA")) ?? tipos.First();
 var __modelos = new FilteredElementCollector(document).OfClass(typeof(View)).Cast<View>().Where(v => v.IsTemplate).ToList();
@@ -106,6 +137,7 @@ using (var t = new Transaction(document, "Skill: criar fachadas")) {
     t.Start();
     foreach (var kv in fora) {
         var d = kv.Value;
+        if (nomesExist.Contains(Up(prefixo + nomes[kv.Key]))) { criadas.Add(prefixo + nomes[kv.Key] + ": já existe (mantida)"); continue; }
         var pos = new XYZ(d.X > 0 ? x1 + afast : d.X < 0 ? x0 - afast : cx, d.Y > 0 ? y1 + afast : d.Y < 0 ? y0 - afast : cy, planta.GenLevel.Elevation);
         var marcador = ElevationMarker.CreateElevationMarker(document, tipoElev.Id, pos, escala);
         ViewSection vista = null;

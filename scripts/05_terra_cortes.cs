@@ -74,9 +74,26 @@ if (props.Count == 0) return "ERRO: sem linha de propriedade do lote.";
 var lote = props.OrderByDescending(e => e.get_Parameter(BuiltInParameter.PROPERTY_AREA)?.AsDouble() ?? 0).First();
 var lb = lote.get_BoundingBox(null); double x0 = lb.Min.X, y0 = lb.Min.Y, x1 = lb.Max.X, y1 = lb.Max.Y;
 var nomes = P(0) == "" ? new List<string>() : P(0).Split(';').Select(s => s.Trim()).Where(s => s != "").ToList();
-var cortes = new FilteredElementCollector(document).OfClass(typeof(ViewSection)).Cast<ViewSection>().Where(v => !v.IsTemplate && v.ViewType == ViewType.Section &&
+Func<List<ViewSection>> AcharCortes = () => new FilteredElementCollector(document).OfClass(typeof(ViewSection)).Cast<ViewSection>().Where(v => !v.IsTemplate && v.ViewType == ViewType.Section &&
     (nomes.Count > 0 ? nomes.Contains(v.Name) : N(v.Name).StartsWith("CORTE") || (v.ViewType == ViewType.Section && System.Text.RegularExpressions.Regex.IsMatch(v.Name.Trim(), "^[A-Z]$")))).ToList();
-if (cortes.Count == 0) return "ERRO: nenhum corte encontrado.";
+var cortes = AcharCortes();
+// vista que não existe é criada em vez de dar erro (pedido do Vizze, 09/12/2026): roda 05_propor_cortes.cs (propõe os cortes A–D pelos ambientes) pelo suplemento
+Func<string> CriarVistas = () => {
+    var __asm = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "VZExecutivo");
+    var __arq = __asm?.GetType("VZExecutivo.Catalogo")?.GetMethod("ArquivoScript")?.Invoke(null, new object[] { "05_propor_cortes.cs" }) as string;
+    if (__arq == null) { try { var __cfg = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SkillExecutivoRevit", "config.json"); var __m = System.Text.RegularExpressions.Regex.Match(System.IO.File.ReadAllText(__cfg), "\"pastaBase\"\\s*:\\s*\"([^\"]*)\""); if (__m.Success) { var __c = System.IO.Path.Combine(__m.Groups[1].Value.Replace("\\\\", "\\"), "skill", "scripts", "05_propor_cortes.cs"); if (System.IO.File.Exists(__c)) __arq = __c; } } catch { } }
+    if (__asm == null || __arq == null) return "ERRO: rotina 05_propor_cortes.cs não encontrada — clique em Recarregar menu";
+    var __mi = (System.Reflection.MethodInfo)__asm.GetType("VZExecutivo.Executor").GetMethod("Compilar").Invoke(null, new object[] { __arq });
+    return (__mi.Invoke(null, new object[] { document, new object[] { "", "VIZZE_CORTE EXECUTIVO", "", "50", "" } }) ?? "").ToString().Trim();
+};
+if (cortes.Count == 0 && nomes.Count == 0) {
+    var rCriar = CriarVistas();
+    if (rCriar.StartsWith("ERRO")) return "ERRO: nenhum corte no projeto e não consegui criar: " + rCriar.Substring(5).Trim();
+    log.AppendLine("Não havia cortes: propostos pela 05_propor_cortes.cs (confira as linhas em planta)");
+    foreach (var l in rCriar.Split('\n').Select(l => l.Trim()).Where(l => l != "")) log.AppendLine("  " + l);
+    cortes = AcharCortes();
+}
+if (cortes.Count == 0) return "ERRO: nenhum corte encontrado" + (nomes.Count > 0 ? ": " + string.Join(", ", nomes) : ".");
 EventHandler<Autodesk.Revit.DB.Events.FailuresProcessingEventArgs> __avisos = (__s, __e) => { __e.GetFailuresAccessor().DeleteAllWarnings(); };
 document.Application.FailuresProcessing += __avisos;
 try {

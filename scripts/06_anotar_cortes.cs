@@ -75,10 +75,27 @@ Func<IEnumerable<View>, string, View> ModeloVZ = (mods, nome) => {
 
 // cortes
 var lista = P(0) != "" ? P(0).Split(';').Select(s => s.Trim()).Where(s => s != "").ToList() : null;
-var cortes = new FilteredElementCollector(doc).OfClass(typeof(ViewSection)).Cast<ViewSection>()
+Func<List<ViewSection>> AcharCortes = () => new FilteredElementCollector(doc).OfClass(typeof(ViewSection)).Cast<ViewSection>()
     .Where(v => !v.IsTemplate && v.ViewType == ViewType.Section && (lista != null ? lista.Contains(v.Name) : (Sem(v.Name).StartsWith("CORTE") || System.Text.RegularExpressions.Regex.IsMatch(v.Name.Trim(), "^[A-Z]$"))))
     .OrderBy(v => v.Name).ToList();
-if (cortes.Count == 0) return "ERRO: nenhum corte encontrado (nome \"CORTE …\" ou só a letra)";
+var cortes = AcharCortes();
+// vista que não existe é criada em vez de dar erro (pedido do Vizze, 09/12/2026): roda 05_propor_cortes.cs (propõe os cortes A–D pelos ambientes) pelo suplemento
+Func<string> CriarVistas = () => {
+    var __asm = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "VZExecutivo");
+    var __arq = __asm?.GetType("VZExecutivo.Catalogo")?.GetMethod("ArquivoScript")?.Invoke(null, new object[] { "05_propor_cortes.cs" }) as string;
+    if (__arq == null) { try { var __cfg = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SkillExecutivoRevit", "config.json"); var __m = System.Text.RegularExpressions.Regex.Match(System.IO.File.ReadAllText(__cfg), "\"pastaBase\"\\s*:\\s*\"([^\"]*)\""); if (__m.Success) { var __c = System.IO.Path.Combine(__m.Groups[1].Value.Replace("\\\\", "\\"), "skill", "scripts", "05_propor_cortes.cs"); if (System.IO.File.Exists(__c)) __arq = __c; } } catch { } }
+    if (__asm == null || __arq == null) return "ERRO: rotina 05_propor_cortes.cs não encontrada — clique em Recarregar menu";
+    var __mi = (System.Reflection.MethodInfo)__asm.GetType("VZExecutivo.Executor").GetMethod("Compilar").Invoke(null, new object[] { __arq });
+    return (__mi.Invoke(null, new object[] { doc, new object[] { "", "VIZZE_CORTE EXECUTIVO", "", "50", "" } }) ?? "").ToString().Trim();
+};
+if (cortes.Count == 0 && lista == null) {
+    var rCriar = CriarVistas();
+    if (rCriar.StartsWith("ERRO")) return "ERRO: nenhum corte no projeto e não consegui criar: " + rCriar.Substring(5).Trim();
+    log.AppendLine("Não havia cortes: propostos pela 05_propor_cortes.cs (confira as linhas em planta)");
+    foreach (var l in rCriar.Split('\n').Select(l => l.Trim()).Where(l => l != "")) log.AppendLine("  " + l);
+    cortes = AcharCortes();
+}
+if (cortes.Count == 0) return "ERRO: nenhum corte encontrado (nome \"CORTE …\" ou só a letra)" + (lista != null ? ": " + string.Join(", ", lista) : "");
 var nomes = string.Join(";", cortes.Select(v => v.Name));
 
 // outras rotinas, pelo suplemento (pasta-base no PC de desenvolvimento; rotinas do GitHub nos PCs dos usuários)
