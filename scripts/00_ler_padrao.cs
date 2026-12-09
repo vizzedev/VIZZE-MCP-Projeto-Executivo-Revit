@@ -197,6 +197,7 @@ Dictionary<string, object> Ficha(Element e, View v, Func<XYZ, List<object>> pape
                 d["texto"] = tn.Text; d["ponto_mm"] = papel(tn.Coord); d["ponto_m"] = Pm(tn.Coord);
                 d["alinhamento"] = tn.HorizontalAlignment.ToString() + "/" + tn.VerticalAlignment.ToString();
                 d["largura_caixa_mm"] = tn.Width * 304.8; d["linhas_chamada"] = tn.GetLeaders().Count;
+                try { var lds = new List<object>(); foreach (Leader ld in tn.GetLeaders()) lds.Add(D("fim_mm", papel(ld.End), "cotovelo_mm", papel(ld.Elbow), "ancora_mm", papel(ld.Anchor))); if (lds.Count > 0) d["chamadas_mm"] = lds; } catch { }
                 try { d["rotacao_graus"] = Math.Atan2(tn.BaseDirection.DotProduct(v.UpDirection), tn.BaseDirection.DotProduct(v.RightDirection)) * 180 / Math.PI; } catch { }
                 if (tt != null) d["estilo_texto"] = D("fonte", LP(tt, BuiltInParameter.TEXT_FONT), "altura", LP(tt, BuiltInParameter.TEXT_SIZE),
                     "largura", LP(tt, BuiltInParameter.TEXT_WIDTH_SCALE), "negrito", LP(tt, BuiltInParameter.TEXT_STYLE_BOLD), "cor_int", LP(tt, BuiltInParameter.LINE_COLOR),
@@ -225,11 +226,28 @@ Dictionary<string, object> Ficha(Element e, View v, Func<XYZ, List<object>> pape
                 try { var ln = dm.Curve as Line; if (ln != null) { d["direcao"] = new List<object> { ln.Direction.DotProduct(v.RightDirection), ln.Direction.DotProduct(v.UpDirection) }; d["linha_cota_mm"] = papel(ln.Origin); } } catch { }
                 var refs = new List<object>(); try { foreach (Reference r in dm.References) refs.Add(Ref(r)); } catch { }
                 d["referencias"] = refs;
-                if (dm is SpotDimension sd) { try { d["ponto_mm"] = papel(sd.Origin); d["chamada"] = sd.HasLeader; } catch { } }
+                if (dm is SpotDimension sd) {
+                    try { d["ponto_mm"] = papel(sd.Origin); d["chamada"] = sd.HasLeader; } catch { }
+                    if (sd.HasLeader) { try { var l = D(); try { l["fim_mm"] = papel(sd.LeaderEndPosition); } catch { l["fim"] = "no ponto de origem (sem posição própria na API)"; l["fim_mm"] = papel(sd.Origin); } try { l["ombro_mm"] = papel(sd.LeaderShoulderPosition); } catch { } if (l.Count > 0) d["chamadas_mm"] = new List<object> { l }; } catch { } }
+                    /* elevação/coordenada/inclinação de ponto: ValueString vem vazio; o valor exibido está nos parâmetros da instância */
+                    if (!d.ContainsKey("valor") || d["valor"] == null) {
+                        var sup = LP(sd, BuiltInParameter.SPOT_ELEV_SINGLE_OR_UPPER_VALUE); var inf = LP(sd, BuiltInParameter.SPOT_ELEV_LOWER_VALUE);
+                        if (!string.IsNullOrEmpty(sup)) { d["valor"] = sup; d["valor_origem"] = "SPOT_ELEV_SINGLE_OR_UPPER_VALUE"; }
+                        if (!string.IsNullOrEmpty(inf)) d["valor_inferior"] = inf;
+                        if (!d.ContainsKey("valor") || d["valor"] == null) {
+                            try { foreach (Parameter p in sd.Parameters) { var nm = p.Definition?.Name ?? ""; if (nm.StartsWith("Valor") || nm.Contains("Inclina") || nm.Contains("Coordenada")) { var vv = ValorParam(p); if (!string.IsNullOrEmpty(vv)) { d["valor"] = vv; d["valor_origem"] = nm; break; } } } } catch { }
+                        }
+                        var exib = LP(sd, BuiltInParameter.SPOT_ELEV_DISPLAY_ELEVATIONS); if (exib != null) d["exibir"] = exib;
+                    }
+                }
                 break;
             }
             case IndependentTag it: {
                 d["texto"] = it.TagText; d["chamada"] = it.HasLeader; d["orientacao"] = it.TagOrientation.ToString();
+                if (it.HasLeader) {
+                    try { d["chamada_condicao"] = it.LeaderEndCondition.ToString(); } catch { }
+                    try { var lds = new List<object>(); foreach (var rf in it.GetTaggedReferences()) { var l = D(); try { l["fim_mm"] = papel(it.GetLeaderEnd(rf)); } catch { l["fim"] = it.LeaderEndCondition == LeaderEndCondition.Attached ? "anexado ao elemento" : "não lido"; } try { if (it.HasLeaderElbow(rf)) l["cotovelo_mm"] = papel(it.GetLeaderElbow(rf)); } catch { } if (l.Count > 0) lds.Add(l); } if (lds.Count > 0) d["chamadas_mm"] = lds; } catch { }
+                }
                 try { d["cabeca_mm"] = papel(it.TagHeadPosition); d["cabeca_m"] = Pm(it.TagHeadPosition); } catch { }
                 try { d["identificador_de_material"] = it.IsMaterialTag ? (object)true : null; } catch { }
                 var alvos = new List<object>();
@@ -239,6 +257,7 @@ Dictionary<string, object> Ficha(Element e, View v, Func<XYZ, List<object>> pape
             }
             case SpatialElementTag st: {
                 d["chamada"] = st.HasLeader;
+                if (st.HasLeader) { try { var l = D(); try { l["fim_mm"] = papel(st.LeaderEnd); } catch { } try { if (st.HasElbow) l["cotovelo_mm"] = papel(st.LeaderElbow); } catch { } if (l.Count > 0) d["chamadas_mm"] = new List<object> { l }; } catch { } }
                 try { d["cabeca_mm"] = papel(st.TagHeadPosition); d["cabeca_m"] = Pm(st.TagHeadPosition); } catch { }
                 try { if (st is Autodesk.Revit.DB.Architecture.RoomTag rt && rt.Room != null) d["referencia"] = D("id", IdV(rt.Room.Id), "categoria", "Ambientes", "nome", rt.Room.Name, "numero", rt.Room.Number, "area_m2", rt.Room.Area * FT * FT, "nivel", rt.Room.Level?.Name); } catch { }
                 try { if (st is Autodesk.Revit.DB.Architecture.RoomTag rt2) d["texto"] = rt2.TagText; } catch { }
@@ -466,11 +485,26 @@ Dictionary<string, object> Varrer(View v) {
         } catch (Exception ex) { erros++; itens.Add(D("id", IdV(e.Id), "erro_leitura", ex.Message)); }
     }
     // camada 11: anotações da vista que estão ocultas (o coletor da vista não devolve)
-    var ocultos = new List<object>();
+    var ocultos = new List<object>(); var naoExibidos = new List<object>(); int internos = 0;
     try {
         foreach (var e in new FilteredElementCollector(document).OwnedByView(v.Id).WhereElementIsNotElementType()) {
             if (vistos.Contains(e.Id.Value)) continue;
-            try { if (e.IsHidden(v)) ocultos.Add(Ficha(e, v, papel, true)); } catch { }
+            try {
+                if (e.IsHidden(v)) { ocultos.Add(Ficha(e, v, papel, true)); continue; }
+                /* elementos internos do Revit (croquis de regiões, planos de trabalho, caminho do sol): não são desenho da vista */
+                var cnm = e.Category?.Name ?? "";
+                if (e is Sketch || e is SketchPlane || e is SunAndShadowSettings || e.Category == null || cnm.StartsWith("<") || cnm == "Cotas de croqui automáticas" || cnm == "Caminho do sol" || cnm == "Eixo do plano de trabalho"
+                    || (e is CurveElement ce0 && (ce0.LineStyle?.Name ?? "").StartsWith("<Croqui"))) { internos++; continue; }
+                /* próprio da vista, não oculto, mas o coletor não devolve: registra com o motivo provável */
+                var f = Ficha(e, v, papel, true);
+                string motivo = "não exibido (motivo não identificado)";
+                try { if (e.Category != null && v.CanCategoryBeHidden(e.Category.Id) && v.GetCategoryHidden(e.Category.Id)) motivo = "categoria oculta na vista (V/G)"; } catch { }
+                try { if (motivo.StartsWith("não") && v.GetFilters().Any(fid => !v.GetFilterVisibility(fid))) motivo = "provável filtro de vista que oculta"; } catch { }
+                try { var ws = e.WorksetId; if (motivo.StartsWith("não") && document.IsWorkshared && !v.IsWorksetVisible(ws)) motivo = "subprojeto oculto"; } catch { }
+                try { var pc = e.get_Parameter(BuiltInParameter.PHASE_CREATED); if (pc != null) f["fase_criada"] = ValorParam(pc); var pd = e.get_Parameter(BuiltInParameter.PHASE_DEMOLISHED); if (pd != null && pd.HasValue) f["fase_demolida"] = ValorParam(pd); } catch { }
+                try { var dop = e.DesignOption; if (dop != null) f["opcao_projeto"] = dop.Name; } catch { }
+                f["motivo"] = motivo; naoExibidos.Add(f);
+            } catch { }
         }
         if (procurarOcultos && !(v is ViewSheet) && !(v is ViewSchedule)) {
             if (modeloTodo == null) modeloTodo = new FilteredElementCollector(document).WhereElementIsNotElementType().Where(x => x.Category != null && x.Category.CategoryType == CategoryType.Model && x.ViewSpecific == false).ToList();
@@ -478,8 +512,8 @@ Dictionary<string, object> Varrer(View v) {
         }
     } catch { }
     ficha["contagem_por_categoria"] = new Dictionary<string, object>(contagem.OrderBy(x => x.Key).ToDictionary(x => x.Key, x => x.Value));
-    ficha["conferencia"] = D("elementos_devolvidos_pela_api", total, "fichas", itens.Count, "ignorados_vistas_internas", total - itens.Count, "erros_leitura", erros, "ocultos_registrados", ocultos.Count);
-    ficha["itens"] = itens; ficha["ocultos"] = ocultos;
+    ficha["conferencia"] = D("elementos_devolvidos_pela_api", total, "fichas", itens.Count, "ignorados_vistas_internas", total - itens.Count, "erros_leitura", erros, "ocultos_registrados", ocultos.Count, "nao_exibidos_registrados", naoExibidos.Count, "internos_ignorados", internos);
+    ficha["itens"] = itens; ficha["ocultos"] = ocultos; ficha["nao_exibidos"] = naoExibidos;
     return ficha;
 }
 
