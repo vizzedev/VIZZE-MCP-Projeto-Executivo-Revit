@@ -103,5 +103,13 @@ Todas as plantas a 1:50; legendas a 1:25 (tomadas, paginação) e 1:50 (forro).
 | 6.5b Cotas e níveis da paginação (proposta) | [6-eletrica-forro-paginacao/6.5b-cotas-e-niveis-da-paginacao-PROPOSTA.md](6-eletrica-forro-paginacao/6.5b-cotas-e-niveis-da-paginacao-PROPOSTA.md) | acrescenta |
 | 6.6 Pontos de água e gás na planta de tomadas (proposta) | [6-eletrica-forro-paginacao/6.6-pontos-hidraulicos-na-planta-eletrica-PROPOSTA.md](6-eletrica-forro-paginacao/6.6-pontos-hidraulicos-na-planta-eletrica-PROPOSTA.md) | acrescenta |
 
+### Detalhamentos e caderno de pintura (folhas 1/5 a 5/5 do detalhamento)
+
+| Ação | Arquivo | Situação |
+|---|---|---|
+| Detalhamento de esquadrias (proposta) | [6d-detalhamentos-e-pintura/esquadrias-PROPOSTA.md](6d-detalhamentos-e-pintura/esquadrias-PROPOSTA.md) | confirma (montagem por marca, topo + face, 1:50), acrescenta (cotas L × H, marca no centro) |
+| Detalhamento de bancadas (proposta) | [6d-detalhamentos-e-pintura/bancadas-PROPOSTA.md](6d-detalhamentos-e-pintura/bancadas-PROPOSTA.md) | contradiz (1:50, não 1:25; 2 elevações), acrescenta (cotas da pedra) |
+| Caderno de pintura (proposta) | [6d-detalhamentos-e-pintura/caderno-de-pintura-PROPOSTA.md](6d-detalhamentos-e-pintura/caderno-de-pintura-PROPOSTA.md) | acrescenta (símbolo numerado por face + legenda cor/fabricante) |
+
 Os próximos grupos ( 3 e 4 Pavimento e cobertura, 5 Cortes e fachadas, 6 Elétrica, forro e paginação,
 7 Folhas) entram aqui conforme ficam prontos. Ver também [folhas.md](folhas.md) e [divergencias.md](divergencias.md).
