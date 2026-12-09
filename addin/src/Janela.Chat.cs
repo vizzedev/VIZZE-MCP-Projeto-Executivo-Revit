@@ -84,7 +84,7 @@ namespace VZExecutivo
         void Responder(string texto)
         {
             Registrar(false, texto);
-            Comentar(texto, 20);
+            Comentar(texto, 20, -1);
         }
 
         async void Enviar()
@@ -98,7 +98,7 @@ namespace VZExecutivo
             catch (Exception ex) { r = "Ih! Deu erro ao fazer isso: " + ex.Message; }
             if (r != null) { Responder(r); return; }
             if (Cerebro == null) { Responder("Ainda não entendi essa. Tente \"ajuda\" para ver o que eu sei fazer."); return; }
-            Comentar("Hmm, deixa eu pensar…", 30);
+            Comentar("Hmm, deixa eu pensar…", 30, -1);
             esquadro.Estado("rodando");
             try { Responder(await Cerebro(frase, Contexto()) ?? "Não consegui uma resposta agora."); }
             catch (Exception ex) { Responder("Não consegui pensar nisso agora (" + ex.Message + ")."); }
@@ -151,7 +151,7 @@ namespace VZExecutivo
         static string Contar(int n, string um, string varios) => n == 1 ? "1 " + um : n + " " + varios;
 
         string Ajuda() => "Eu sei: marcar ou desmarcar (\"marcar cortes\", \"marcar 1.3 e 1.5\", \"limpar\"), abrir uma disciplina (\"abrir fachadas\"), "
-            + "preencher dado (\"rua = Rua das Flores\"), \"o que falta?\", \"simular\", \"aplicar\", \"buscar recuo\", \"o que faz a 1.5?\", \"o que deu errado?\", \"retrair menu\" e \"recolher\".";
+            + "preencher dado (\"rua = Rua das Flores\"), \"o que falta?\", \"simular\", \"aplicar\", \"buscar recuo\", \"o que faz a 1.5?\", \"o que deu errado?\", \"retrair menu\", \"recolher\" e \"comentar tudo\" / \"só o importante\" / \"silencioso\".";
 
         /// <summary>Entende a frase e faz o que foi pedido. Devolve a resposta, ou null se não entendeu.</summary>
         string Entender(string frase)
@@ -161,6 +161,10 @@ namespace VZExecutivo
             var disc = DisciplinaCitada(m);
 
             if (Regex.IsMatch(m, @"^(oi|ola|bom dia|boa tarde|boa noite|e ai|opa)\b")) return "Oi! Pode mandar uma ordem ou uma dúvida. Se quiser, diga \"ajuda\".";
+            if (Tem(m, "comentar tudo", "comenta tudo", "comente tudo", "fala mais", "fale mais", "falar mais", "narra tudo")) return TrocarModoFala("tudo");
+            if (Tem(m, "so o importante", "so importante", "fala menos", "fale menos", "falar menos", "modo normal")) return TrocarModoFala("importante");
+            if (Tem(m, "silencio", "silencioso", "fica quieto", "fique quieto", "cala a boca", "nao fala", "nao comenta")) return TrocarModoFala("silencioso");
+            if (Tem(m, "modo de fala", "quanto voce fala", "como voce fala")) return "Agora estou no modo \"" + NomeModo(ModoFala) + "\". Diga \"comentar tudo\", \"só o importante\" ou \"silencioso\" (ou clique em mim com o botão direito).";
             if (Tem(m, "ajuda", "comandos", "o que voce faz", "o que voce sabe", "como funciona")) return Ajuda();
             if (Tem(m, "obrigad", "valeu")) return "Por nada! Tô no esquadro aqui.";
 
