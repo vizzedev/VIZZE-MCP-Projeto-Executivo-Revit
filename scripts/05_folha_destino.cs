@@ -3,8 +3,9 @@
 // As folhas do caderno ficam nos grupos do Navegador (parâmetro de folha VISTAS = EXECUTIVO, DETALHAMENTO ou PROPOSTA).
 // Nunca cria folha solta: usa a folha do grupo EXECUTIVO na posição da chave; se faltar, cria já no grupo (VISTAS =
 // EXECUTIVO, ETAPA DO PROJETO e carimbo copiados de uma folha do grupo).
-// Ordem do caderno: 1 executivo · 2 cobertura + situação · 3 cortes · 4 fachadas · 5 iluminação e tomadas ·
-//   forro de cada pavimento · paginação de cada pavimento · ar-condicionado (se houver planta) · hidro e gás (se houver).
+// Ordem do caderno (hidro logo depois de iluminação e tomadas — resposta C5 do arquiteto, 09/12/2026):
+// 1 executivo · 2 cobertura + maquetes · 3 cortes · 4 fachadas · 5 iluminação e tomadas · hidro e gás ·
+//   forro de cada pavimento · paginação de cada pavimento · ar-condicionado (se houver planta).
 //   N = total; numeração i/N. Folhas do grupo com outro total são renumeradas (k/9 → k/N).
 // parameters[0] = chave: executivo | cobertura | cortes | fachadas | iluminacao | forro:<PAV> | paginacao:<PAV> | ar | hidro
 //   (<PAV> = trecho do nome do nível, ex. TERREO, SUPERIOR)
@@ -30,10 +31,10 @@ var ordem = new List<string> { "executivo", "cobertura" };
 for (int q = 1; q <= fCortes; q++) ordem.Add("cortes:" + q);
 for (int q = 1; q <= fFach; q++) ordem.Add("fachadas:" + q);
 ordem.Add("iluminacao");
+if (vistas.Any(n => n.Contains("HIDRO E GAS"))) ordem.Add("hidro");   /* resposta C5 (09/12/2026): logo depois de iluminação e tomadas; HIDROSSANITÁRIO do template não conta */
 foreach (var p in pavs) ordem.Add("forro:" + Tag(p));
 foreach (var p in pavs) ordem.Add("paginacao:" + Tag(p));
 if (vistas.Any(n => n.Contains("AR CONDICIONADO"))) ordem.Add("ar");
-if (vistas.Any(n => n.Contains("HIDRO E GAS"))) ordem.Add("hidro");   // HIDROSSANITÁRIO do template não conta
 int idx = -1;
 for (int k = 0; k < ordem.Count && idx < 0; k++) {
     var o = ordem[k];

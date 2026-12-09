@@ -7,7 +7,8 @@
 // sem recorte (como o arquiteto faz — a vista mostra o lote inteiro).
 // Por pavimento com ambientes ("PAV. X N.A"): EXECUTIVO, PONTOS DE TOMADA, ILUMINAÇÃO E INTERRUPTORES, FORRO, PAGINAÇÃO DE PISO.
 // Plantas complementares (checklist executivo), só quando a equipe modelou os pontos naquele pavimento:
-//   AR CONDICIONADO (equipamentos mecânicos), HIDRO E GÁS (peças hidráulicas, acessórios de tubulação, "GÁS"),
+//   AR CONDICIONADO (equipamentos mecânicos), HIDRO E GÁS (peças hidráulicas, acessórios de tubulação, "GÁS"; na MESMA
+//   escala da planta de tomadas do pavimento — resposta nº 23 + C5 do arquiteto, 09/12/2026),
 //   ILUMINAÇÃO EXTERNA (no pavimento mais baixo, luminárias fora dos ambientes internos: jardim, arandelas, balizadores).
 //   Modelo de vista: o do escritório com esse nome; se não houver, o da planta executiva / pontos elétricos (avisa).
 // Uma vez: COBERTURA EXECUTIVO (nível com "COBERTURA") e IMPLANTAÇÃO (nível mais alto).
@@ -83,7 +84,9 @@ foreach (var nv in niveis.Where(l => l.Name.ToUpper().StartsWith("PAV.") && l.Na
     if (NoNivel(new[] { BuiltInCategory.OST_MechanicalEquipment }, null) > 0)
         specs.Add(Tuple.Create("PAVIMENTO " + pav + " AR CONDICIONADO", ViewFamily.FloorPlan, "AR CONDICIONADO", pm + "PLANTA BAIXA AR CONDICIONADO|" + pm + "PLANTA BAIXA EXECUTIVO", nv, 75, BuiltInCategory.OST_MechanicalEquipment));
     if (NoNivel(new[] { BuiltInCategory.OST_PlumbingFixtures, BuiltInCategory.OST_PipeAccessory }, null) > 0)
-        specs.Add(Tuple.Create("PAVIMENTO " + pav + " HIDRO E GÁS", ViewFamily.FloorPlan, "HIDRO", pm + "PLANTA BAIXA HIDRO E GÁS|" + pm + "PLANTA BAIXA PONTOS ELÉTRICOS", nv, 75, BuiltInCategory.OST_PlumbingFixtures));
+        specs.Add(Tuple.Create("PAVIMENTO " + pav + " HIDRO E GÁS", ViewFamily.FloorPlan, "HIDRO", pm + "PLANTA BAIXA HIDRO E GÁS|" + pm + "PLANTA BAIXA PONTOS ELÉTRICOS", nv,
+            /* resposta C5: mesma escala da planta de tomadas (a que existe; senão a da regra) */
+            new FilteredElementCollector(document).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().Where(v => !v.IsTemplate && v.Name == "PAVIMENTO " + pav + " PONTOS DE TOMADA").Select(v => v.Scale).DefaultIfEmpty(75).First(), BuiltInCategory.OST_PlumbingFixtures));
     bool maisBaixo = !niveis.Any(l => l.Elevation < nv.Elevation - 1.0 / 0.3048 && l.Name.ToUpper().StartsWith("PAV.") && rooms.Any(r => r.LevelId == l.Id));
     if (maisBaixo && NoNivel(new[] { BuiltInCategory.OST_LightingFixtures }, e => { var b = e.get_BoundingBox(null); var c = new XYZ((b.Min.X + b.Max.X) / 2, (b.Min.Y + b.Max.Y) / 2, nv.Elevation + 1.0 / 0.3048);
             return !rooms.Any(r => { var nn = (r.get_Parameter(BuiltInParameter.ROOM_NAME).AsString() ?? "").ToUpper(); if (nn.Contains("CALÇADA") || nn.Contains("JARDIM") || nn.Contains("QUINTAL") || nn.Contains("EXTERNA")) return false; try { return r.IsPointInRoom(c); } catch { return false; } }); }) > 0)

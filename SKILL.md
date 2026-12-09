@@ -310,9 +310,9 @@ Rotina: `07_tabelas_esquadrias.cs` ["refazer" sobrescreve o que já estiver pree
 - **Folhas só nos grupos do Navegador** (regra do arquiteto, 27/11/2026): o template organiza as folhas pelo parâmetro de folha
   **VISTAS** = EXECUTIVO (i/N), DETALHAMENTO (i/4) ou PROPOSTA (1/1). Nunca crie folha solta (VISTAS vazio cai em "???").
   No menu, o número da folha é `auto:<chave>` e `05_folha_destino.cs` acha a folha do grupo EXECUTIVO pela ordem do caderno:
-  1 executivo · 2 cobertura + maquetes eletrônicas (resposta C3, 09/12/2026) · cortes (2 por folha) · fachadas (2 por folha) · iluminação e tomadas · forro de cada pavimento, sem elevações de iluminação (resposta C4) ·
-  paginação de cada pavimento · ar (só com planta "AR CONDICIONADO") · hidro (só com planta "HIDRO E GÁS"; as
-  "HIDROSSANITÁRIO" do template não contam). N = total; o grupo é renumerado k/N; folha que falta é criada já no grupo
+  1 executivo · 2 cobertura + maquetes eletrônicas (resposta C3, 09/12/2026) · cortes (2 por folha) · fachadas (2 por folha) · iluminação e tomadas · hidro (só com planta "HIDRO E GÁS", na escala da planta de tomadas; resposta C5) · forro de cada pavimento, sem elevações de iluminação (resposta C4) ·
+  paginação de cada pavimento · ar (só com planta "AR CONDICIONADO") (as
+  "HIDROSSANITÁRIO" do template não contam como hidro). N = total; o grupo é renumerado k/N; folha que falta é criada já no grupo
   (VISTAS, ETAPA DO PROJETO e carimbo copiados). Item 7.7 (`05_limpar_folhas.cs`) apaga as folhas fora dos grupos que
   ficaram vazias (legendas e tabelas não contam; folha aberta numa aba é pulada com aviso).
 - **Região de recorte sempre oculta** em todas as vistas (regra do arquiteto, 30/11/2026); o recorte continua valendo. O Revit
