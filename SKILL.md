@@ -162,6 +162,9 @@ Valem por cima do que `02_proposta.cs` e `06_cotar_pranchas.cs` (modo `layout`) 
   chamada "SOLEIRA DE PEDRA / <material>" — `06_textos.cs` modo `paginacao`. O tipo do símbolo na legenda é escolhido à mão.
 - **Pontos especiais** (tomadas e iluminação fora do padrão ou com Comentários; resposta C19, 09/12/2026): como no padrão,
   "VIZZE_TEXTO ARIAL 1,0 VERMELHO" junto do ponto, sem linha de chamada — `06_textos.cs` modos `tomadas`/`iluminacao`.
+- **Número do comando** (resposta C1, 09/12/2026): o número vem do Comentários da luminária; `06_circuitos.cs` (menu 6.3b)
+  escreve-o junto da luminária e do interruptor que a liga (ID do interruptor igual; sem ID, o mais próximo no ambiente,
+  com aviso), em "VIZZE_TEXTO ARIAL 1,0 VERMELHO". O `06_textos.cs` não repete esse número como nota.
 - **Cota do lote por fora, próxima dos muros, em TODOS os lados** (frente, laterais e fundos) — rotina
   `scripts/02_cotas_lote.cs` (`[vistas]`, `"refazer"`; padrão: TODAS as plantas — resposta nº 21 do arquiteto, 09/12/2026 —, menos as EXECUTIVO, que já têm o total do
   terreno na 3ª linha do `06_anotar_planta.cs`, e as ampliações). Uma cota

@@ -158,7 +158,7 @@ using (var t = new Transaction(document, "Skill: textos")) {
         if (vista == null) { log.AppendLine(nome + ": vista não encontrada"); continue; }
         var modo = Modo(vista); if (modo == "") { log.AppendLine(nome + ": modo não reconhecido (informe em parameters[1])"); continue; }
         double esc = vista.Scale; Func<double, double> Pap = mm => F(mm / 1000.0 * esc);   // mm no papel → pés no modelo
-        var existentes = new FilteredElementCollector(document, vista.Id).OfClass(typeof(TextNote)).Cast<TextNote>().Where(x => x.GetTypeId() == tChamada.Id || ((modo == "tomadas" || modo == "iluminacao") && x.GetTypeId() == tEsp.Id) || x.Text.StartsWith("FORRO=") || (modo == "forro" && x.Text.Contains("FORRO= ")) || x.Text.StartsWith("PROJEÇÃO ") || x.Text.StartsWith("Medidas livres")
+        var existentes = new FilteredElementCollector(document, vista.Id).OfClass(typeof(TextNote)).Cast<TextNote>().Where(x => x.GetTypeId() == tChamada.Id || ((modo == "tomadas" || modo == "iluminacao") && x.GetTypeId() == tEsp.Id && !System.Text.RegularExpressions.Regex.IsMatch(x.Text.Trim(), @"^\d{1,3}(\s*,\s*\d{1,3})*$")) || x.Text.StartsWith("FORRO=") || (modo == "forro" && x.Text.Contains("FORRO= ")) || x.Text.StartsWith("PROJEÇÃO ") || x.Text.StartsWith("Medidas livres")
             || (modo == "paginacao" && (x.Text.StartsWith("PISO ") || x.Text.StartsWith("SOLEIRA DE PEDRA") || x.Text.StartsWith("RALOS CONFORME") || x.Text.StartsWith("ÁREAS EXTERNAS: CANALETA")))
             || (modo == "corte" && x.GetTypeId() == tNota.Id && (x.Text.StartsWith("REVEST. ") || x.Text.StartsWith("PISO "))) || (modo == "cobertura" && x.GetTypeId() == tNota.Id && x.Text.Contains("i = "))).ToList();
         if (existentes.Count > 0) { if (refazer) document.Delete(existentes.Select(x => x.Id).ToList()); else { log.AppendLine(nome + " [" + modo + "]: já tem " + existentes.Count + " anotações da skill — pulada (use \"refazer\")"); continue; } }
@@ -222,6 +222,8 @@ using (var t = new Transaction(document, "Skill: textos")) {
             foreach (var c in cats) foreach (var fi in new FilteredElementCollector(document, vista.Id).OfCategory(c).WhereElementIsNotElementType().OfType<FamilyInstance>()) {
                 var lp = fi.Location as LocationPoint; if (lp == null) continue;
                 var com = fi.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.AsString(); if (string.IsNullOrWhiteSpace(com)) com = fi.Symbol.get_Parameter(BuiltInParameter.ALL_MODEL_TYPE_COMMENTS)?.AsString();
+                /* luminária: Comentários só com número = número do comando (resposta C1), escrito pelo 06_circuitos.cs */
+                if (modo == "iluminacao" && com != null && System.Text.RegularExpressions.Regex.IsMatch(com.Trim(), @"^\d{1,3}$")) com = null;
                 // altura real do ponto sobre o nível (o parâmetro de elevação de família hospedada em face vem 0)
                 double h = nivel != null ? Math.Round((lp.Point.Z - nivel.Elevation) * 0.3048, 2) : -1;
                 var chave = Math.Round(lp.Point.X, 2) + "|" + Math.Round(lp.Point.Y, 2); if (!jaRot.Add(chave)) continue;   // tomada dupla: um rótulo só
