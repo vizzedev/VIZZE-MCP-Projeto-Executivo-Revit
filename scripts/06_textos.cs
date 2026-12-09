@@ -21,7 +21,11 @@
 //                ("DIST. EVAP./COND. ≈ 6,40m") — o trajeto real das linhas fica com o projeto do instalador
 //   hidro      — planta de hidro e gás: torneiras, pontos de água quente/fria, gás e nichos técnicos com linha de chamada
 //                e altura ("TORNEIRA DE PAREDE h= 1,10m"; "ÁGUA QUENTE"/"ÁGUA FRIA" e "PONTO DE GÁS" pelo nome da peça)
-//   paginacao  — planta de paginação: em cada ambiente, "PISO <acabamento>" no centro e "INÍCIO DA PAGINAÇÃO" com linha de
+//   paginacao  — (resposta nº 4 + C8 do arquiteto, 09/12/2026) símbolo "VIZZE_SÍMBOLO PAGINAÇÃO PISO 2" (ligado à LEGENDA
+//                PAGINAÇÃO — o número/tipo da legenda é escolhido à mão) + texto "PISO <acabamento>" logo abaixo; seta
+//                "VIZZE_SETA PAGINAÇÃO DE PISO" no início (sem a família, texto "INÍCIO DA PAGINAÇÃO" com chamada); soleira
+//                (piso com SOLEIRA no tipo) → contorno com a linha "VIZZE_PROJEÇÃO MAGENTA" + chamada "SOLEIRA DE PEDRA / <material>"
+//                ("VIZZE_TEXTO ARIAL 1,8 VERMELHO NEGRITO"). Antes: em cada ambiente, "PISO <acabamento>" no centro e "INÍCIO DA PAGINAÇÃO" com linha de
 //                chamada na porta principal (banheiros iniciam na porta — checklist); nota geral "RALOS CONFORME PROJETO
 //                HIDROSSANITÁRIO" acima do desenho; nas áreas externas, "CANALETA DE CONCRETO P/ ÁGUA ENTRE REJUNTES"
 //                quando o piso externo tiver "CANALETA" no nome do tipo
@@ -39,6 +43,40 @@
 Func<int, string> P = i => parameters.Length > i ? ((parameters[i] as string) ?? "").Trim() : "";
 Func<double, double> F = m => m / 0.3048;
 var log = new System.Text.StringBuilder();
+/* nomenclatura única do escritório (config\nomenclatura.json): procura o nome VIZZE_ e depois os antigos, nessa ordem;
+   sem o json usa a lista escrita no script. Avisa quando acha só um nome antigo. */
+var __nomesVZ = new Dictionary<string, string[]>();
+try {
+    var __pastasVZ = new List<string>();
+    var __cfgVZ = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SkillExecutivoRevit", "config.json");
+    if (System.IO.File.Exists(__cfgVZ)) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__cfgVZ))) {
+        System.Text.Json.JsonElement __p;
+        if (__j.RootElement.TryGetProperty("pastaBase", out __p) && __p.ValueKind == System.Text.Json.JsonValueKind.String) { __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "config")); __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "skill", "config")); }
+    }
+    __pastasVZ.Add(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VZExecutivo", "rotinas"));
+    var __arqVZ = __pastasVZ.Select(p => System.IO.Path.Combine(p, "nomenclatura.json")).FirstOrDefault(System.IO.File.Exists);
+    if (__arqVZ != null) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__arqVZ))) {
+        foreach (var __k in __j.RootElement.EnumerateObject()) {
+            if (__k.Value.ValueKind != System.Text.Json.JsonValueKind.Object) continue;
+            var __l = new List<string>(); System.Text.Json.JsonElement __v;
+            if (__k.Value.TryGetProperty("nome", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__v.GetString());
+            if (__k.Value.TryGetProperty("antigos", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.Array)
+                foreach (var __a in __v.EnumerateArray()) if (__a.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__a.GetString());
+            if (__l.Count > 0) __nomesVZ[__k.Name] = __l.ToArray();
+        }
+    }
+} catch { }
+Func<string, string[], string[]> NomesVZ = (chave, padrao) => { string[] l; return __nomesVZ.TryGetValue(chave, out l) ? l : padrao; };
+var __avisadosVZ = new HashSet<string>();
+Action<string, string> AvisoNomeVZ = (usado, novo) => { if (!string.Equals(usado, novo, StringComparison.OrdinalIgnoreCase) && __avisadosVZ.Add(usado)) log.AppendLine("⚠ nome antigo em uso: \"" + usado + "\" (o padrão agora é \"" + novo + "\")"); };
+Func<IEnumerable<Element>, string[], Element> AcharNomeVZ = (els, nomes) => {
+    var lista = els.ToList();
+    foreach (var n in nomes) {
+        var e = lista.FirstOrDefault(x => string.Equals((x is FamilySymbol ? ((FamilySymbol)x).FamilyName : x.Name ?? "").Trim(), n.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (e != null) { AvisoNomeVZ(n, nomes[0]); return e; }
+    }
+    return null;
+};
 var nomes = P(0).Split(';').Select(s => s.Trim()).Where(s => s != "").ToList();
 if (nomes.Count == 0) return "ERRO: informe as vistas em parameters[0].";
 var modoPedido = P(1) == "" ? "auto" : P(1).ToLower(); bool refazer = P(2).ToLower() == "refazer";
@@ -117,7 +155,7 @@ using (var t = new Transaction(document, "Skill: textos")) {
         var modo = Modo(vista); if (modo == "") { log.AppendLine(nome + ": modo não reconhecido (informe em parameters[1])"); continue; }
         double esc = vista.Scale; Func<double, double> Pap = mm => F(mm / 1000.0 * esc);   // mm no papel → pés no modelo
         var existentes = new FilteredElementCollector(document, vista.Id).OfClass(typeof(TextNote)).Cast<TextNote>().Where(x => x.GetTypeId() == tChamada.Id || x.Text.StartsWith("FORRO=") || (modo == "forro" && x.Text.Contains("FORRO= ")) || x.Text.StartsWith("PROJEÇÃO ") || x.Text.StartsWith("Medidas livres")
-            || (modo == "paginacao" && (x.Text.StartsWith("PISO ") || x.Text.StartsWith("RALOS CONFORME") || x.Text.StartsWith("ÁREAS EXTERNAS: CANALETA")))
+            || (modo == "paginacao" && (x.Text.StartsWith("PISO ") || x.Text.StartsWith("SOLEIRA DE PEDRA") || x.Text.StartsWith("RALOS CONFORME") || x.Text.StartsWith("ÁREAS EXTERNAS: CANALETA")))
             || (modo == "corte" && x.GetTypeId() == tNota.Id && (x.Text.StartsWith("REVEST. ") || x.Text.StartsWith("PISO "))) || (modo == "cobertura" && x.GetTypeId() == tNota.Id && x.Text.Contains("i = "))).ToList();
         if (existentes.Count > 0) { if (refazer) document.Delete(existentes.Select(x => x.Id).ToList()); else { log.AppendLine(nome + " [" + modo + "]: já tem " + existentes.Count + " anotações da skill — pulada (use \"refazer\")"); continue; } }
         int n = 0; var avisos = new List<string>();
@@ -200,9 +238,20 @@ using (var t = new Transaction(document, "Skill: textos")) {
             Phase faseP = null; try { faseP = document.GetElement(vista.get_Parameter(BuiltInParameter.VIEW_PHASE).AsElementId()) as Phase; } catch { }
             var portas = new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_Doors).WhereElementIsNotElementType().Cast<FamilyInstance>().ToList();
             Func<FamilyInstance, double> LargP = fi => { var p = fi.Symbol.get_Parameter(BuiltInParameter.DOOR_WIDTH) ?? fi.Symbol.get_Parameter(BuiltInParameter.FAMILY_WIDTH_PARAM); return p != null && p.HasValue ? p.AsDouble() : 0; };
+            /* resposta nº 4 + C8: símbolo + legenda + texto; seta de início; soleira magenta */
+            var simbs = new FilteredElementCollector(document).OfClass(typeof(FamilySymbol)).Cast<FamilySymbol>().ToList();
+            var simbPiso = AcharNomeVZ(simbs.Cast<Element>(), NomesVZ("simbolo_paginacao_piso", new[] { "VIZZE_SÍMBOLO PAGINAÇÃO PISO 2" })) as FamilySymbol;
+            var seta = AcharNomeVZ(simbs.Cast<Element>(), NomesVZ("seta_paginacao", new[] { "VIZZE_SETA PAGINAÇÃO DE PISO", "VIZZE_PAGINAÇÃO DE PISO" })) as FamilySymbol;
+            if (simbPiso == null) avisos.Add("símbolo \"VIZZE_SÍMBOLO PAGINAÇÃO PISO 2\" não carregado — só o texto");
+            if (seta == null) avisos.Add("seta \"VIZZE_SETA PAGINAÇÃO DE PISO\" não carregada — início da paginação em texto");
+            if (simbPiso != null && !simbPiso.IsActive) simbPiso.Activate(); if (seta != null && !seta.IsActive) seta.Activate();
+            var velhosSimb = new FilteredElementCollector(document, vista.Id).OfClass(typeof(FamilyInstance)).Cast<FamilyInstance>().Where(fi => (simbPiso != null && fi.Symbol.Id == simbPiso.Id) || (seta != null && fi.Symbol.Id == seta.Id)).Select(fi => fi.Id).ToList();
+            if (velhosSimb.Count > 0) { if (refazer) document.Delete(velhosSimb); else avisos.Add("símbolos de paginação já existentes mantidos: " + velhosSimb.Count); }
+            bool porSimb = velhosSimb.Count == 0 || refazer;
             foreach (var r in noNivel) {
                 var lp = r.Location as LocationPoint; if (lp == null) continue;
                 var piso = AcabPiso(r);
+                if (simbPiso != null && porSimb) { try { document.Create.NewFamilyInstance(new XYZ(lp.Point.X, lp.Point.Y + Pap(4), z), simbPiso, vista); n++; } catch (Exception ex) { avisos.Add(NomeAmb(r) + ": símbolo — " + ex.Message); } }
                 if (piso != null) Texto("PISO " + piso, new XYZ(lp.Point.X, lp.Point.Y - Pap(4), z), optC); else avisos.Add(NomeAmb(r) + ": sem acabamento de piso");
                 // porta principal: a mais larga que dá para o ambiente
                 var dele = portas.Where(fi => { try { var a = faseP != null ? fi.get_FromRoom(faseP) : fi.FromRoom; var b = faseP != null ? fi.get_ToRoom(faseP) : fi.ToRoom; return (a != null && a.Id == r.Id) || (b != null && b.Id == r.Id); } catch { return false; } })
@@ -212,7 +261,31 @@ using (var t = new Transaction(document, "Skill: textos")) {
                 // ponto alvo: 30 cm para dentro do ambiente a partir da porta
                 var dirIn = new XYZ(lp.Point.X - pp.X, lp.Point.Y - pp.Y, 0); if (dirIn.GetLength() < 1e-6) continue; dirIn = dirIn.Normalize();
                 var alvo = new XYZ(pp.X, pp.Y, z) + dirIn.Multiply(F(0.30));
-                Chamada("INÍCIO DA PAGINAÇÃO", alvo + dirIn.Multiply(Pap(10)) + new XYZ(Pap(3), 0, 0), alvo);
+                if (seta != null) { if (porSimb) try { document.Create.NewFamilyInstance(alvo, seta, vista); n++; } catch (Exception ex) { avisos.Add(NomeAmb(r) + ": seta — " + ex.Message); } }
+                else Chamada("INÍCIO DA PAGINAÇÃO", alvo + dirIn.Multiply(Pap(10)) + new XYZ(Pap(3), 0, 0), alvo);
+            }
+            /* soleiras: contorno magenta + chamada "SOLEIRA DE PEDRA / <material>" */
+            var estilos = new FilteredElementCollector(document).OfClass(typeof(GraphicsStyle)).Cast<GraphicsStyle>().Where(gs => gs.GraphicsStyleCategory?.Parent != null && gs.GraphicsStyleCategory.Parent.Id.Value == (long)BuiltInCategory.OST_Lines).ToList();
+            var magenta = AcharNomeVZ(estilos.Cast<Element>(), NomesVZ("linha_projecao_magenta", new[] { "VIZZE_PROJEÇÃO MAGENTA" })) as GraphicsStyle;
+            var tSol = AcharNomeVZ(tiposT.Cast<Element>(), NomesVZ("texto_arial_1_8_vermelho_negrito", new[] { "VIZZE_TEXTO ARIAL 1,8 VERMELHO NEGRITO", "ARIAL 1,8 mm VERMELHO" })) as TextNoteType ?? tChamada;
+            var soleiras = new FilteredElementCollector(document, vista.Id).OfCategory(BuiltInCategory.OST_Floors).WhereElementIsNotElementType().Where(f => SemAcento(document.GetElement(f.GetTypeId())?.Name).Contains("SOLEIRA")).ToList();
+            if (soleiras.Count > 0 && magenta == null) avisos.Add("estilo de linha \"VIZZE_PROJEÇÃO MAGENTA\" não encontrado — soleira só com a chamada");
+            if (refazer && magenta != null) {
+                var velhasM = new FilteredElementCollector(document, vista.Id).OfClass(typeof(CurveElement)).Cast<CurveElement>().Where(ce => ce.LineStyle != null && ce.LineStyle.Id == magenta.Id && soleiras.Any(so => { var b0 = so.get_BoundingBox(null); var cb = ce.GeometryCurve; if (b0 == null || cb == null) return false; var m = cb.Evaluate(0.5, true); return m.X >= b0.Min.X - F(0.01) && m.X <= b0.Max.X + F(0.01) && m.Y >= b0.Min.Y - F(0.01) && m.Y <= b0.Max.Y + F(0.01); })).Select(ce => ce.Id).ToList();
+                if (velhasM.Count > 0) document.Delete(velhasM);
+            }
+            foreach (var so in soleiras) {
+                var bs = so.get_BoundingBox(null); if (bs == null) continue;
+                var tpS = document.GetElement(so.GetTypeId()) as HostObjAttributes; string matS = null;
+                try { var cs = tpS?.GetCompoundStructure(); if (cs != null && cs.LayerCount > 0) matS = (document.GetElement(cs.GetMaterialId(0)) as Material)?.Name; } catch { }
+                matS = Limpo(matS ?? tpS?.Name ?? "");
+                if (magenta != null) {
+                    var c0 = new XYZ(bs.Min.X, bs.Min.Y, z); var c1 = new XYZ(bs.Max.X, bs.Min.Y, z); var c2 = new XYZ(bs.Max.X, bs.Max.Y, z); var c3 = new XYZ(bs.Min.X, bs.Max.Y, z);
+                    foreach (var ln in new[] { Line.CreateBound(c0, c1), Line.CreateBound(c1, c2), Line.CreateBound(c2, c3), Line.CreateBound(c3, c0) }) { try { var dc = document.Create.NewDetailCurve(vista, ln); dc.LineStyle = magenta; } catch { } }
+                }
+                var cen = new XYZ((bs.Min.X + bs.Max.X) / 2, (bs.Min.Y + bs.Max.Y) / 2, z);
+                try { var tn = TextNote.Create(document, vista.Id, cen + new XYZ(Pap(12), Pap(8), 0), "SOLEIRA DE PEDRA / " + matS, new TextNoteOptions(tSol.Id) { HorizontalAlignment = HorizontalTextAlignment.Left }); var ld = tn.AddLeader(TextNoteLeaderTypes.TNLT_STRAIGHT_L); ld.End = cen; n++; }
+                catch (Exception ex) { avisos.Add("soleira: " + ex.Message); }
             }
             // nota geral acima do desenho
             var bbs = noNivel.Select(r => r.get_BoundingBox(null)).Where(b => b != null).ToList();

@@ -387,5 +387,39 @@
       "VZ-PLANTA BAIXA IMPLANTAÇÃO"
     ],
     "categoria": "Modelo de vista"
+  },
+  "texto_arial_1_5_vermelho": {
+    "nome": "VIZZE_TEXTO ARIAL 1,5 VERMELHO",
+    "antigos": [],
+    "categoria": "Notas de texto"
+  },
+  "texto_arial_1_0_vermelho": {
+    "nome": "VIZZE_TEXTO ARIAL 1,0 VERMELHO",
+    "antigos": [],
+    "categoria": "Notas de texto"
+  },
+  "texto_arial_1_8_vermelho_negrito": {
+    "nome": "VIZZE_TEXTO ARIAL 1,8 VERMELHO NEGRITO",
+    "antigos": [
+      "ARIAL 1,8 mm VERMELHO"
+    ],
+    "categoria": "Notas de texto"
+  },
+  "linha_projecao_magenta": {
+    "nome": "VIZZE_PROJEÇÃO MAGENTA",
+    "antigos": [],
+    "categoria": "Estilo de linha"
+  },
+  "simbolo_paginacao_piso": {
+    "nome": "VIZZE_SÍMBOLO PAGINAÇÃO PISO 2",
+    "antigos": [],
+    "categoria": "Símbolos de anotação genérica"
+  },
+  "seta_paginacao": {
+    "nome": "VIZZE_SETA PAGINAÇÃO DE PISO",
+    "antigos": [
+      "VIZZE_PAGINAÇÃO DE PISO"
+    ],
+    "categoria": "Símbolos de anotação genérica"
   }
 }

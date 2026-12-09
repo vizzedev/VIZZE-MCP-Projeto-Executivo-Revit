@@ -153,6 +153,9 @@ Valem por cima do que `02_proposta.cs` e `06_cotar_pranchas.cs` (modo `layout`) 
   tomada → parede; só tomadas e parede (porta, pilar e interruptor não entram) — `06_cotar_pranchas.cs` modo `tomadas`.
 - **Texto do forro** (resposta nº 13 + C9, 09/12/2026): no meio de cada ambiente, com fundo opaco, nome + "FORRO= h" +
   tipo do forro — `06_textos.cs` modo `forro`.
+- **Paginação** (resposta nº 4 + C8, 09/12/2026): símbolo "VIZZE_SÍMBOLO PAGINAÇÃO PISO 2" (ligado à LEGENDA PAGINAÇÃO)
+  + texto "PISO <acabamento>"; seta "VIZZE_SETA PAGINAÇÃO DE PISO" no início; soleira com contorno "VIZZE_PROJEÇÃO MAGENTA" e
+  chamada "SOLEIRA DE PEDRA / <material>" — `06_textos.cs` modo `paginacao`. O tipo do símbolo na legenda é escolhido à mão.
 - **Cota do lote por fora, próxima dos muros, em TODOS os lados** (frente, laterais e fundos) — rotina
   `scripts/02_cotas_lote.cs` (`[vistas]`, `"refazer"`; padrão: TODAS as plantas — resposta nº 21 do arquiteto, 09/12/2026 —, menos as EXECUTIVO, que já têm o total do
   terreno na 3ª linha do `06_anotar_planta.cs`, e as ampliações). Uma cota
