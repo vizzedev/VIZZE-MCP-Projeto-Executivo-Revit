@@ -1,7 +1,7 @@
 // SKILL EXECUTIVO REVIT — Fase 6: anotação automática de plantas
 // send_code_to_revit · transactionMode "none"
 // parameters[0] = nome da vista (planta) a anotar (ex.: "PAVIMENTO TERREO EXECUTIVO")
-// parameters[1] = o que anotar, separado por ";" (padrão "portas;janelas;ambientes;niveis;cotas_externas;paisagismo"):
+// parameters[1] = o que anotar, separado por ";" (padrão "portas;janelas;ambientes;niveis;cotas_externas;cotas_internas;paisagismo"):
 //   portas / janelas — identificador em cada porta/janela ainda sem identificador na vista
 //   ambientes        — identificador de ambiente em cada ambiente ainda sem identificador na vista; o checklist pede
 //                      nome, área, perímetro e nível: usa o tipo com "PERÍMETRO" no nome, se o modelo tiver
@@ -17,7 +17,10 @@
 //                      Linhas a 4,3 / 10 / 15,6 mm (papel) do desenho (resposta nº 18 do arquiteto, 09/12/2026; antes 5 / 11,5 / 18);
 //                      havendo a linha do rebaixo, a 4ª fica a 21,2 mm.
 //                      Cotas lineares fora do lote são tratadas como da skill.
-//   refazer_cotas    — apaga as cotas lineares fora do lote e cria de novo
+//   cotas_internas   — DUAS cadeias internas na horizontal e DUAS na vertical (resposta nº 6 do arquiteto, 09/12/2026; C2:
+//                      passam pelas duas faixas de ambientes com mais paredes), cotando as faces das paredes internas, com o
+//                      tipo executivo da escala. Nas plantas EXECUTIVO roda junto com "cotas_externas" (as externas continuam).
+//   refazer_cotas    — apaga as cotas lineares fora do lote e cria de novo (e as cadeias internas desta rotina)
 //   apagar_cotas_internas — apaga as cotas lineares com origem dentro do lote (versões antigas da skill cotavam por dentro)
 // Lado da calçada: as três linhas ficam depois da calçada (rua/asfalto não contam). Divisa a menos de 1 cm de um muro: vale a divisa.
 // Recorte: sempre ligado e justo às cotas + 1 m.
@@ -30,7 +33,7 @@
 // (linhas de propriedade visíveis ou subposição do térreo); senão a cadeia fica só na edificação e o relatório avisa.
 Func<int, string> P = i => parameters.Length > i ? ((parameters[i] as string) ?? "").Trim() : "";
 var nomeVista = P(0);
-var opcoes = (P(1) == "" ? "portas;janelas;ambientes;niveis;cotas_externas;paisagismo" : P(1).ToLower()).Split(';').Select(s => s.Trim()).ToList();
+var opcoes = (P(1) == "" ? "portas;janelas;ambientes;niveis;cotas_externas;cotas_internas;paisagismo" : P(1).ToLower()).Split(';').Select(s => s.Trim()).ToList();
 var vista = new FilteredElementCollector(document).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().FirstOrDefault(v => !v.IsTemplate && v.Name == nomeVista);
 if (vista == null) return "ERRO: planta '" + nomeVista + "' não encontrada.";
 Func<double, double> F = m => m / 0.3048;
@@ -188,7 +191,51 @@ using (var t = new Transaction(document, "Skill: anotar planta")) {
     // cotas externas em cadeia (regra do escritório): todas as cotas ficam FORA do lote, nas quatro faces;
     // cada face tem uma linha integrada, de divisa a divisa, sem trecho sem cotar, com os limites de todas as paredes
     // (faces e vãos) e pisos projetados naquele eixo; e uma segunda linha com o total do lote.
-    if (opcoes.Contains("cotas_internas")) log.AppendLine("cotas internas: desativadas — pela regra do escritório as cotas ficam fora do lote (use \"cotas_externas\").");
+    /* cadeias internas do executivo (resposta nº 6 + C2, 09/12/2026) */
+    bool fazInternas = opcoes.Contains("cotas_internas") || ((opcoes.Contains("cotas_externas") || opcoes.Contains("refazer_cotas")) && vista.Name.ToUpper().Contains("EXECUTIVO"));
+    if (fazInternas) {
+        var exteriores = new[] { "CALÇADA", "CALCADA", "EXTERNA", "QUINTAL", "JARDIM", "PASSEIO", "RECUO", "DESCOBERTA", "ESTACIONAMENTO", "PISCINA", "DECK" };
+        var ambs = new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_Rooms).WhereElementIsNotElementType().Cast<Autodesk.Revit.DB.Architecture.Room>()
+            .Where(r => r.Area > 0 && nivel != null && r.LevelId == nivel.Id && !exteriores.Any(e => (r.get_Parameter(BuiltInParameter.ROOM_NAME).AsString() ?? "").ToUpper().Contains(e))).ToList();
+        var paredesAmb = new HashSet<ElementId>();
+        foreach (var r in ambs) { IList<IList<Autodesk.Revit.DB.BoundarySegment>> sgs = null; try { sgs = r.GetBoundarySegments(new SpatialElementBoundaryOptions()); } catch { } if (sgs != null) foreach (var lp in sgs) foreach (var sg in lp) paredesAmb.Add(sg.ElementId); }
+        var pi = paredesAmb.Select(id => document.GetElement(id) as Wall).Where(w => w != null && (w.Location as LocationCurve)?.Curve is Line).ToList();
+        var tiposI = new FilteredElementCollector(document).OfClass(typeof(DimensionType)).Cast<DimensionType>().Where(d => d.StyleType == DimensionStyleType.Linear).ToList();
+        Func<DimensionType, int> EscI = d => { var m = System.Text.RegularExpressions.Regex.Match(d.Name.Replace("/", "-"), @"1-(\d+)\s*$"); return m.Success ? int.Parse(m.Groups[1].Value) : 0; };
+        var tipoInt = tiposI.Where(d => d.Name.ToUpper().Contains("EXECUTIVO") && !d.Name.ToUpper().Contains("AZUL") && EscI(d) > 0).OrderBy(d => Math.Abs(EscI(d) - vista.Scale)).FirstOrDefault();
+        double zI = nivel != null ? nivel.Elevation : 0;
+        /* refazer: apaga as cadeias internas desta rotina (executivas, de várias partes, com todas as referências em paredes) */
+        if (opcoes.Contains("refazer_cotas") && tipoInt != null) {
+            var velhasI = new FilteredElementCollector(document, vista.Id).OfClass(typeof(Dimension)).Cast<Dimension>().Where(d => !(d is SpotDimension) && d.GetTypeId() == tipoInt.Id && d.NumberOfSegments > 1 && d.References.Cast<Reference>().All(r => document.GetElement(r.ElementId) is Wall && paredesAmb.Contains(r.ElementId))).Select(d => d.Id).ToList();
+            if (velhasI.Count > 0) document.Delete(velhasI);
+        }
+        int nInt = 0;
+        foreach (var horiz in new[] { true, false }) {
+            /* paredes que a linha cruza: na linha horizontal (ao longo de X) as paredes verticais, e vice-versa */
+            var cruz = pi.Where(w => { var d = ((Line)((LocationCurve)w.Location).Curve).Direction; return Math.Abs(horiz ? d.Y : d.X) > 0.999; }).ToList();
+            Func<Wall, double[]> Faixa = w => { var l = (Line)((LocationCurve)w.Location).Curve; double a = horiz ? l.GetEndPoint(0).Y : l.GetEndPoint(0).X, b = horiz ? l.GetEndPoint(1).Y : l.GetEndPoint(1).X; return new[] { Math.Min(a, b), Math.Max(a, b) }; };
+            var cands = ambs.Select(r => { var b = r.get_BoundingBox(null); return horiz ? b.Min.Y + 0.25 * (b.Max.Y - b.Min.Y) : b.Min.X + 0.25 * (b.Max.X - b.Min.X); })
+                .Select(c => Tuple.Create(c, cruz.Count(w => { var f = Faixa(w); return c > f[0] + F(0.05) && c < f[1] - F(0.05); }))).OrderByDescending(q => q.Item2).ToList();
+            var escolhidas = new List<double>();
+            foreach (var cd in cands) { if (cd.Item2 < 2) break; if (escolhidas.Any(e => Math.Abs(e - cd.Item1) < F(1.0))) continue; escolhidas.Add(cd.Item1); if (escolhidas.Count == 2) break; }
+            foreach (var c in escolhidas) {
+                var refs = new List<Tuple<double, Reference>>();
+                foreach (var w in cruz.Where(w => { var f = Faixa(w); return c > f[0] + F(0.05) && c < f[1] - F(0.05); }))
+                    foreach (var lado in new[] { ShellLayerType.Interior, ShellLayerType.Exterior }) {
+                        IList<Reference> sf; try { sf = HostObjectUtils.GetSideFaces(w, lado); } catch { continue; }
+                        foreach (var rf in sf) { var pf = w.GetGeometryObjectFromReference(rf) as PlanarFace; if (pf == null) continue; refs.Add(Tuple.Create(horiz ? pf.Origin.X : pf.Origin.Y, rf)); }
+                    }
+                refs = refs.OrderBy(q => q.Item1).ToList(); var uniq = new List<Tuple<double, Reference>>(); foreach (var q in refs) if (uniq.Count == 0 || q.Item1 - uniq[uniq.Count - 1].Item1 > F(0.01)) uniq.Add(q);
+                if (uniq.Count < 2) continue;
+                var ra = new ReferenceArray(); foreach (var q in uniq) ra.Append(q.Item2);
+                var ln = horiz ? Line.CreateBound(new XYZ(uniq[0].Item1, c, zI), new XYZ(uniq[uniq.Count - 1].Item1, c, zI)) : Line.CreateBound(new XYZ(c, uniq[0].Item1, zI), new XYZ(c, uniq[uniq.Count - 1].Item1, zI));
+                try { if (tipoInt != null) document.Create.NewDimension(vista, ln, ra, tipoInt); else document.Create.NewDimension(vista, ln, ra); nInt++; }
+                catch (Exception ex) { log.AppendLine("cotas internas: cadeia " + (horiz ? "horizontal" : "vertical") + " não criada — " + ex.Message); }
+            }
+            if (escolhidas.Count < 2) log.AppendLine("cotas internas: só " + escolhidas.Count + " cadeia(s) " + (horiz ? "horizontal(is)" : "vertical(is)") + " — poucas paredes internas nessa direção");
+        }
+        log.AppendLine("cotas internas: " + nInt + " cadeia(s) (2 horizontais + 2 verticais pelas faixas com mais paredes)" + (tipoInt != null ? ", tipo " + tipoInt.Name : ""));
+    }
     if (opcoes.Contains("cotas_externas") || opcoes.Contains("refazer_cotas") || opcoes.Contains("apagar_cotas_internas")) {
         // --- lote: linhas de propriedade > muros de divisa (paredes até 3 m) > retângulo das paredes (mesma regra do 02_desenhar_lote)
         var paredesL = new FilteredElementCollector(document).OfClass(typeof(Wall)).Cast<Wall>().Where(w => w.get_BoundingBox(null) != null).ToList();
