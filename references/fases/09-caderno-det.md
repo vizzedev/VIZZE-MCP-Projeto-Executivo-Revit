@@ -11,7 +11,7 @@ vistas automáticas de montagem ("Elevação de topo", "Elevação frontal/poste
 | Telhado | planta de madeiramento + 3D + vigas | **manual** (desenho do arquiteto) |
 | Esquadrias (portas) | elevação + topo de cada tipo, 1:50, tabela de portas no rodapé | automático |
 | Esquadrias (janelas) | idem, tabela de janelas | automático |
-| Bancadas | 3D + elevação + topo, 1:25, título com ambiente | automático (cotas e textos de especificação: manual) |
+| Bancadas | 3D + elevação + topo, 1:25, título com ambiente | automático (cotas da pedra: `09_cotas_detalhes.cs`; textos de especificação: manual) |
 | Pergolados / churrasqueira | 3D + frontal + topo, 1:50 | automático |
 
 ## Passo 1 — montagens
@@ -61,8 +61,11 @@ Rode primeiro `propor`, mostre a lista ao usuário, depois `criar`.
   removerá todas as vistas associadas") e o MCP trava até alguém clicar. Para corrigir a elevação,
   use `refazer_elevacoes`.
 - Folha de telhado continua manual; avise o usuário.
-- Cotas L/H das esquadrias e textos de especificação das bancadas (cuba, torneira, pedra) são
-  manuais — liste para o usuário o que ficou faltando.
+- Cotas automáticas (resposta nº 22 do arquiteto, 09/12/2026) — `09_cotas_detalhes.cs`, menu 9.2 e 9.3: esquadrias
+  com 2 cotas L × H na elevação (referências da família, "VIZZE_COTA EXECUTIVO 1-<escala>"); bancadas com a cadeia
+  vertical da pedra (espessura, frontão) na elevação e a profundidade no topo ("VIZZE_COTA AZUL 1-50"). A altura do piso
+  continua manual (o piso não aparece na vista da montagem). Textos de especificação das bancadas (cuba, torneira, pedra)
+  são manuais — liste para o usuário o que ficou faltando.
 
 ## Teste no projeto de referência
 
