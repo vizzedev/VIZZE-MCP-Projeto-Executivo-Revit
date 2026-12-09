@@ -5,7 +5,14 @@ tipos, textos e posições), feita em 09/12/2026, e um check de 3 revisões por 
 fechamento. Cada arquivo corresponde a **uma ação** da vista, numerada como no menu (`addin/menu.json`). As propostas
 de ação nova têm código provisório e `PROPOSTA` no nome.
 
-**Situação:** tudo aqui é *deduzido* e precisa de aprovação do arquiteto. O SKILL.md e os scripts **não foram
+**Confirmado pelo arquiteto em 09/12/2026:**
+- 1.1: cota interna de parede a parede, folga de 1,5 mm, junto às paredes de baixo e da direita;
+- 1.4 e 3.1: nível na área seca e no box, e nos demais só fora de 0,00;
+- 1.7, 2.3, 3.6 e 4.3: norte no canto superior direito.
+
+O script dessas regras está no PR #10 (`claude/regras-layout-vizze`).
+
+**Situação do resto:** é *deduzido* e precisa de aprovação do arquiteto. O SKILL.md e os scripts **não foram
 alterados**. Cada arquivo marca o que **confirma**, **corrige**, **acrescenta** ou **contradiz** o SKILL.md ou o
 script atual, cita a linha e lista as perguntas para o arquiteto.
 
@@ -24,13 +31,13 @@ avisar.
 ### 1. Layout
 | Ação | Arquivo | Situação frente ao SKILL.md / script |
 |---|---|---|
-| 1.1 Cotas internas | [1-layout/1.1-cotas-internas.md](1-layout/1.1-cotas-internas.md) | contradiz (0,05 m × 0,20 m; os dois lados), corrige (tipo), acrescenta (cotas de posição VIZZE_Cota Executivo) |
+| 1.1 Cotas internas | [1-layout/1.1-cotas-internas.md](1-layout/1.1-cotas-internas.md) | contradiz (0,05 m × 0,20 m; os dois lados), corrige (tipo), acrescenta (cotas de posição VIZZE_Cota Executivo) | **CONFIRMADO 09/12** —
 | 1.2 Cotas externas do lote | [1-layout/1.2-cotas-externas-lote.md](1-layout/1.2-cotas-externas-lote.md) | contradiz (planta de layout sem cota do lote), corrige (0,61 m na implantação; tipo) |
 | 1.3 Identificação de ambientes | [1-layout/1.3-identificacao-ambientes.md](1-layout/1.3-identificacao-ambientes.md) | confirma (tipo com perímetro), acrescenta (desviar de móveis; externos sem identificador) |
-| 1.4 Níveis dos pisos | [1-layout/1.4-niveis-dos-pisos.md](1-layout/1.4-niveis-dos-pisos.md) | confirma (1,4 mm abaixo do identificador), contradiz (só onde o piso ≠ 0,00; dois nos WCs), corrige (tipo) |
+| 1.4 Níveis dos pisos | [1-layout/1.4-niveis-dos-pisos.md](1-layout/1.4-niveis-dos-pisos.md) | confirma (1,4 mm abaixo do identificador), contradiz (só onde o piso ≠ 0,00; dois nos WCs), corrige (tipo) | **CONFIRMADO 09/12** —
 | 1.5 Linha de recuo | [1-layout/1.5-linha-de-recuo.md](1-layout/1.5-linha-de-recuo.md) | sem ocorrência no padrão |
 | 1.6 Linhas de projeção | [1-layout/1.6-linhas-de-projecao.md](1-layout/1.6-linhas-de-projecao.md) | confirma (tracejado, ARIAL 1,8), corrige (estilo do beiral; tipo), contradiz (texto girado) |
-| 1.7 Norte | [1-layout/1.7-norte-layout.md](1-layout/1.7-norte-layout.md) | confirma (dentro da vista, ~18 mm), contradiz (quina dos fundos, não a da rua), corrige (família) |
+| 1.7 Norte | [1-layout/1.7-norte-layout.md](1-layout/1.7-norte-layout.md) | confirma (dentro da vista, ~18 mm), contradiz (quina dos fundos, não a da rua), corrige (família) | **CONFIRMADO 09/12** —
 | 1.8 Textos do layout (proposta) | [1-layout/1.8-textos-layout-PROPOSTA.md](1-layout/1.8-textos-layout-PROPOSTA.md) | acrescenta |
 | 1.9 Acesso no layout (proposta) | [1-layout/1.9-acesso-layout-PROPOSTA.md](1-layout/1.9-acesso-layout-PROPOSTA.md) | acrescenta; contradiz (na rua, não na calçada) |
 
@@ -39,19 +46,19 @@ avisar.
 |---|---|---|
 | 2.1 Hachuras e legenda | [2-implantacao/2.1-hachuras-e-legenda.md](2-implantacao/2.1-hachuras-e-legenda.md) | confirma (ordem, legenda, fórmulas da caixa de captação, permeável = grama), corrige (nomes dos tipos), acrescenta (bloco da caixa de captação) |
 | 2.2 Rua, vizinhos, número e recuos | [2-implantacao/2.2-rua-vizinhos-numero-recuos.md](2-implantacao/2.2-rua-vizinhos-numero-recuos.md) | contradiz (rua só no layout; recuos como cotas azuis, não linhas), corrige (2,06 m além da guia; texto dos vizinhos) |
-| 2.3 Norte | [2-implantacao/2.3-norte-implantacao.md](2-implantacao/2.3-norte-implantacao.md) | contradiz (quina dos fundos), corrige (8–12 mm além das cotas) |
+| 2.3 Norte | [2-implantacao/2.3-norte-implantacao.md](2-implantacao/2.3-norte-implantacao.md) | contradiz (quina dos fundos), corrige (8–12 mm além das cotas) | **CONFIRMADO 09/12** —
 | 2.4 Cotas das hachuras | [2-implantacao/2.4-cotas-das-hachuras.md](2-implantacao/2.4-cotas-das-hachuras.md) | contradiz (layout: por fora, a 0,43 m; executiva: cadeias de divisa a divisa), corrige (tipos) |
 | 2.5 Árvores (proposta) | [2-implantacao/2.5-arvores-implantacao-PROPOSTA.md](2-implantacao/2.5-arvores-implantacao-PROPOSTA.md) | acrescenta |
 
 ### 3. Plantas de pavimento (executivo)
 | Ação | Arquivo | Situação |
 |---|---|---|
-| 3.1 Anotação da planta | [3-pavimento/3.1-anotacao-da-planta.md](3-pavimento/3.1-anotacao-da-planta.md) | confirma (3 linhas externas), corrige (4,3/10/15,6 mm; tipos), contradiz (cotas internas existem; todos os ambientes com nível) |
+| 3.1 Anotação da planta | [3-pavimento/3.1-anotacao-da-planta.md](3-pavimento/3.1-anotacao-da-planta.md) | confirma (3 linhas externas), corrige (4,3/10/15,6 mm; tipos), contradiz (cotas internas existem; todos os ambientes com nível) | **CONFIRMADO 09/12** —
 | 3.2 Identificadores no eixo | [3-pavimento/3.2-identificadores-no-eixo.md](3-pavimento/3.2-identificadores-no-eixo.md) | confirma |
 | 3.3 Projeções | [3-pavimento/3.3-projecoes-tracejadas.md](3-pavimento/3.3-projecoes-tracejadas.md) | corrige (estilos), acrescenta (projeção azul de enterrados) |
 | 3.4 Meio-fio | [3-pavimento/3.4-meio-fio-sarjeta-rebaixo.md](3-pavimento/3.4-meio-fio-sarjeta-rebaixo.md) | contradiz (meio-fio simples, sem rebaixo modelado) |
 | 3.5 Textos | [3-pavimento/3.5-textos-planta-executiva.md](3-pavimento/3.5-textos-planta-executiva.md) | corrige (rua 2,5 mm a ~1,9 m da guia), acrescenta (pontos de ligação com chamada) |
-| 3.6 Norte | [3-pavimento/3.6-norte-executivo.md](3-pavimento/3.6-norte-executivo.md) | contradiz (quina dos fundos), corrige (3–5 mm além das cotas) |
+| 3.6 Norte | [3-pavimento/3.6-norte-executivo.md](3-pavimento/3.6-norte-executivo.md) | contradiz (quina dos fundos), corrige (3–5 mm além das cotas) | **CONFIRMADO 09/12** —
 | 3.7 Tabelas | [3-pavimento/3.7-tabelas-de-esquadrias.md](3-pavimento/3.7-tabelas-de-esquadrias.md) | confirma (campos e posição), corrige (larguras de coluna) |
 | 3.8 Acessos | [3-pavimento/3.8-simbolos-de-acesso.md](3-pavimento/3.8-simbolos-de-acesso.md) | confirma (na calçada), corrige (ponta na divisa, centrado no portão) |
 | 3.9 Cotas internas do executivo (proposta) | [3-pavimento/3.9-cotas-internas-executivo-PROPOSTA.md](3-pavimento/3.9-cotas-internas-executivo-PROPOSTA.md) | contradiz o script (que as apaga) |
@@ -63,7 +70,7 @@ avisar.
 |---|---|---|
 | 4.1 Cotas | [4-cobertura/4.1-cotas-da-cobertura.md](4-cobertura/4.1-cotas-da-cobertura.md) | contradiz (cadeias por dentro, não nas 4 faces) |
 | 4.2 Textos das águas | [4-cobertura/4.2-textos-das-aguas.md](4-cobertura/4.2-textos-das-aguas.md) | contradiz (texto Effra, não identificador de telhado) |
-| 4.3 Norte | [4-cobertura/4.3-norte-cobertura.md](4-cobertura/4.3-norte-cobertura.md) | contradiz (quina dos fundos) |
+| 4.3 Norte | [4-cobertura/4.3-norte-cobertura.md](4-cobertura/4.3-norte-cobertura.md) | contradiz (quina dos fundos) | **CONFIRMADO 09/12** —
 | 4.4 Calhas | [4-cobertura/4.4-calhas.md](4-cobertura/4.4-calhas.md) | contradiz (só texto, sem identificador nem faixa) |
 | 4.5 Inclinação | [4-cobertura/4.5-inclinacao-e-tipo-de-telhado.md](4-cobertura/4.5-inclinacao-e-tipo-de-telhado.md) | confirma (30 % cerâmica, 8–10 % metálica), corrige (família) |
 | 4.6 Projeções na cobertura (proposta) | [4-cobertura/4.6-projecoes-cobertura-PROPOSTA.md](4-cobertura/4.6-projecoes-cobertura-PROPOSTA.md) | acrescenta |
