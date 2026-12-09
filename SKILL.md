@@ -379,6 +379,11 @@ Rotina: `07_tabelas_esquadrias.cs` ["refazer" sobrescreve o que já estiver pree
   situação (`05_situacao.cs`, se houver lote, rua e esquina), cortes A–D se não houver nenhum, 4 fachadas se não houver
   nenhuma, perspectivas (as laterais precisam só da FACHADA FRONTAL), terra nos cortes, elevações de iluminação e
   ampliações de paginação dos ambientes listados nos campos do menu. Depois a montagem posiciona tudo.
+- **Vista que falta é criada, não vira erro** (pedido do Vizze, 09/12/2026): `05_criar_fachadas.cs` cria a planta do
+  térreo para hospedar os marcadores quando ela não existe (nível vazio ou inexistente = pavimento mais baixo "PAV. … N.A")
+  e só cria as fachadas que faltam; a folha das fachadas completa as 4 do escritório quando o projeto tem só algumas;
+  `06_anotar_fachadas.cs` (5.4/5.6) cria as fachadas e `06_anotar_cortes.cs` / `05_terra_cortes.cs` (5.1–5.5) propõem os
+  cortes quando não há nenhum, e seguem.
 - **Escala de cortes e fachadas = 1:50; 1:75 só quando a 1:50 não couber na folha** (resposta nº 1 do arquiteto,
   09/12/2026). `05_folhas_cortes_fachadas.cs` mede a folha a 1:50 e passa as vistas para 1:75 se não couber; se o modelo de
   vista (VIZZE_CORTE EXECUTIVO, VIZZE_ELEVAÇÃO FACHADA) travar a escala, usa o modelo "<nome> 1-75" quando existir, senão
