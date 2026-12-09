@@ -475,7 +475,7 @@ cada fase, para lembrar a equipe dos itens manuais daquela etapa.
 | 7 | Tabelas (vêm do template; dados das fases 3 e 4; ABERTURA/MATERIAL, larguras e formato: `07_tabelas_esquadrias.cs`) | `references/fases/07-tabelas.md` | pronta |
 | 8 | Carimbo: dados, áreas e índices (`02_areas_legenda.cs` de novo, com o modelo final, + `08_regioes_areas.cs` + `calcular_areas_indices.cs`), QR code (`08_qrcode.cs`) | `references/fases/08-folhas-carimbo.md` | pronta — validada na referência e no piloto |
 | 9 | Caderno DET (montagens + folhas A3; bancadas em até 2 A3, reduzindo a escala se precisar — resposta nº 15 + C10, menu 9.1; cotas L × H das esquadrias e da pedra automáticas — resposta nº 22, `09_cotas_detalhes.cs`, menu 9.2/9.3) | `references/fases/09-caderno-det.md` | pronta — testada no projeto de referência (telhado manual) |
-| 10 | Conferência final | `references/fases/10-conferencia-final.md` | pronta — testada no projeto de referência |
+| 10 | Conferência final (`10_conferencia_final.cs`, menu 8.1, só leitura): bloqueios, checklist e as regras do arquiteto de 09/12 por ação do menu, cada uma com OK/FALTA/NÃO SE APLICA/CONFERIR À MÃO, motivo e item que resolve | `references/fases/10-conferencia-final.md` | pronta — regras de 09/12 acrescentadas (ainda não testadas em projeto) |
 | 11 | Emissão | `references/fases/11-emissao.md` | pronta — testada no projeto de referência |
 
 ## Como começar uma conversa
