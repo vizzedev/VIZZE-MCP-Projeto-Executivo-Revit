@@ -79,7 +79,9 @@ fachadas ou perspectivas antes da planta executiva estar anotada e aprovada.
   nível da calçada e põe o asfalto 15 cm abaixo. A família do template "Calçada, Meio-Fio, Rua" não acompanha os parâmetros: não use. O rebaixo é sempre
   modelado, no nível CALÇADA (respostas D1 e nº 35 do arquiteto, 09/12/2026).
 - Acesso: símbolo "VIZZE_ACESSO VEÍCULOS"/"VIZZE_ACESSO PEDESTRES" na calçada apontando para o lote — `06_acessos.cs`
-  [vista; "veiculos=<m>;pedestres=<m>" a partir da divisa esquerda olhando da rua]. A seta da família aponta para +Y: o script
+  [vistas; "veiculos=<m>;pedestres=<m>"] — na planta EXECUTIVO **e no LAYOUT**, sempre na calçada (respostas D2 e D3,
+  09/12/2026); cada distância vai do EIXO do símbolo ao CANTO ESQUERDO DA FACHADA FRONTAL (olhando da rua) e é perguntada no
+  menu: sem ela a rotina não coloca o símbolo e avisa. A seta da família aponta para +Y: o script
   gira para dentro do lote, centra a 0,45 m da divisa (fora da rampa) e tira o identificador da CALÇADA de cima da rampa.
   Sem "veiculos", usa o centro do rebaixo do meio-fio da skill.
 - Linha de propriedade como referência de cota: a geometria dela vem como `GeometryInstance`; use as linhas de
