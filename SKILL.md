@@ -396,6 +396,10 @@ Rotina: `07_tabelas_esquadrias.cs` ["refazer" sobrescreve o que já estiver pree
   de baixo para cima. O `06_implantacao.cs` fica só para lotes vizinhos, número e recuos (rua vazia = não escreve a rua).
   Vai na implantação **e na planta executiva do térreo**, alinhado com o canto da planta (resposta D4, 09/12/2026); na
   executiva em 2,5 mm (asfalto em 1,5 mm).
+- **Textos da executiva** (respostas D5 e D6, 09/12/2026, `06_textos.cs` modo `executivo`): rótulos "CASA DE GÁS",
+  "PROJEÇÃO BEIRAL" e "CASCATA" (só se existir) em "VIZZE_TEXTO ARIAL 1,8 CINZA", sem chamada; os cinco textos vermelhos
+  com chamada da frente (ligação de água e energia, numeração predial, caixa de captação, árvore, acesso externo/laje
+  técnica) só onde a rotina acha o elemento — o que faltar vai para o relatório.
 - **Recuos: linha + cota + texto** (resposta nº 19 do arquiteto, 09/12/2026): `06_implantacao.cs` desenha cada linha de recuo,
   cota da divisa até ela (VIZZE_COTA EXECUTIVO da escala) e escreve ao longo dela "RECUO FRONTAL 4,00 m" (DE FUNDO, LATERAL
   ESQUERDO, LATERAL DIREITO).

@@ -426,5 +426,12 @@
     "nome": "VIZZE_CINZA",
     "antigos": [],
     "categoria": "Região preenchida"
+  },
+  "texto_arial_1_8_cinza": {
+    "nome": "VIZZE_TEXTO ARIAL 1,8 CINZA",
+    "antigos": [
+      "ARIAL 1,8mm PRETO"
+    ],
+    "categoria": "Notas de texto"
   }
 }

@@ -107,7 +107,7 @@ Levantamento das anotações do projeto de referência (14 pranchas ARQ + DET) e
 
 | Prancha | Na referência | Gerado (fonte no modelo) |
 |---------|---------------|---------------------------|
-| Executivo | PROJEÇÃO COBERTURA, LINHA DE RECUO, ACESSO, notas de padrão/esgoto, notas sob as tabelas | PROJEÇÃO COBERTURA (telhado) |
+| Executivo | PROJEÇÃO BEIRAL, CASA DE GÁS, CASCATA (se houver); textos vermelhos da frente com chamada (respostas D5 e D6, 09/12/2026) | rótulos só quando o elemento existe |
 | Cobertura | TELHA METÁLICA + inclinação, PINGADEIRA, CALHA, PROJEÇÃO EDIFICAÇÃO | tipo do telhado + "i = x%", PROJEÇÃO EDIFICAÇÃO |
 | Cortes | chamadas vermelhas (telha, laje, forro, pingadeira, calha); "REVEST. …" e "PISO …" por ambiente | chamadas pelo nome do tipo (coluna à direita, escalonadas 4 mm); REVEST./PISO por ambiente cortado |
 | Fachadas | materiais externos (pintura, pedra, vidro, porta), telha | material da camada externa das paredes + telhado |

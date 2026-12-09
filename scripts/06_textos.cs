@@ -1,7 +1,13 @@
 // SKILL EXECUTIVO REVIT — Fase 6: anotações de texto das pranchas, no padrão do projeto de referência
 // send_code_to_revit · transactionMode "none"
 // O que a referência anota, por prancha, e o que este script gera a partir do modelo:
-//   executivo  — "PROJEÇÃO COBERTURA" sobre a projeção do telhado; "PROJEÇÃO PERGOLADO" em cada pergolado (checklist:
+//   executivo  — respostas D5 e D6 do arquiteto (09/12/2026): rótulos em "VIZZE_TEXTO ARIAL 1,8 CINZA", sem chamada, só quando
+//                o elemento existe no desenho — "CASA DE GÁS" (família/ambiente com GÁS), "PROJEÇÃO BEIRAL" (cada telhado),
+//                "CASCATA" (só se houver); os cinco textos da frente em "VIZZE_TEXTO ARIAL 1,0 VERMELHO" com chamada, cada um
+//                só quando acha o elemento: ligação de água e energia (hidrômetro, padrão/entrada de energia, medidor),
+//                numeração predial, caixa de captação, árvore dentro do lote (diâmetro da copa) e acesso externo/laje
+//                técnica; o que não achar vai para o relatório.
+//                Antes: "PROJEÇÃO COBERTURA" sobre a projeção do telhado; "PROJEÇÃO PERGOLADO" em cada pergolado (checklist:
 //                nome da projeção nos pergolados e beirais); X tracejado nos vazios de volumetria (ambientes "VAZIO",
 //                "PÉ DIREITO DUPLO", "POÇO") com linha de detalhe tracejada
 //   cobertura  — tipo da telha + inclinação ("TELHA METÁLICA  i = 10%") no centro de cada água; "PROJEÇÃO EDIFICAÇÃO"
@@ -158,7 +164,7 @@ using (var t = new Transaction(document, "Skill: textos")) {
         if (vista == null) { log.AppendLine(nome + ": vista não encontrada"); continue; }
         var modo = Modo(vista); if (modo == "") { log.AppendLine(nome + ": modo não reconhecido (informe em parameters[1])"); continue; }
         double esc = vista.Scale; Func<double, double> Pap = mm => F(mm / 1000.0 * esc);   // mm no papel → pés no modelo
-        var existentes = new FilteredElementCollector(document, vista.Id).OfClass(typeof(TextNote)).Cast<TextNote>().Where(x => x.GetTypeId() == tChamada.Id || ((modo == "tomadas" || modo == "iluminacao") && x.GetTypeId() == tEsp.Id && !System.Text.RegularExpressions.Regex.IsMatch(x.Text.Trim(), @"^\d{1,3}(\s*,\s*\d{1,3})*$")) || x.Text.StartsWith("FORRO=") || (modo == "forro" && x.Text.Contains("FORRO= ")) || x.Text.StartsWith("PROJEÇÃO ") || x.Text.StartsWith("Medidas livres")
+        var existentes = new FilteredElementCollector(document, vista.Id).OfClass(typeof(TextNote)).Cast<TextNote>().Where(x => x.GetTypeId() == tChamada.Id || (modo == "executivo" && (x.Text.StartsWith("CASA DE GÁS") || x.Text.StartsWith("CASCATA") || x.Text.StartsWith("LOCAL P/") || x.Text.StartsWith("CAIXA DE CAPTAÇÃO") || x.Text.StartsWith("ÁRVORE DENTRO") || x.Text.StartsWith("ACESSO EXTERNO"))) || ((modo == "tomadas" || modo == "iluminacao") && x.GetTypeId() == tEsp.Id && !System.Text.RegularExpressions.Regex.IsMatch(x.Text.Trim(), @"^\d{1,3}(\s*,\s*\d{1,3})*$")) || x.Text.StartsWith("FORRO=") || (modo == "forro" && x.Text.Contains("FORRO= ")) || x.Text.StartsWith("PROJEÇÃO ") || x.Text.StartsWith("Medidas livres")
             || (modo == "paginacao" && (x.Text.StartsWith("PISO ") || x.Text.StartsWith("SOLEIRA DE PEDRA") || x.Text.StartsWith("RALOS CONFORME") || x.Text.StartsWith("ÁREAS EXTERNAS: CANALETA")))
             || (modo == "corte" && x.GetTypeId() == tNota.Id && (x.Text.StartsWith("REVEST. ") || x.Text.StartsWith("PISO "))) || (modo == "cobertura" && x.GetTypeId() == tNota.Id && x.Text.Contains("i = "))).ToList();
         if (existentes.Count > 0) { if (refazer) document.Delete(existentes.Select(x => x.Id).ToList()); else { log.AppendLine(nome + " [" + modo + "]: já tem " + existentes.Count + " anotações da skill — pulada (use \"refazer\")"); continue; } }
@@ -176,9 +182,38 @@ using (var t = new Transaction(document, "Skill: textos")) {
             var tel = new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_Roofs).WhereElementIsNotElementType().ToElements();
             var casa = paredes.Where(w => { var b = w.get_BoundingBox(null); return b != null && b.Max.Z - b.Min.Z > F(3.0); }).Select(w => w.get_BoundingBox(null)).ToList();
             if (modo == "executivo") {
+                /* resposta D6: rótulos só quando existem no desenho (casa de gás e beiral sempre há; cascata só se houver) */
+                var tRot = AcharNomeVZ(tiposT.Cast<Element>(), NomesVZ("texto_arial_1_8_cinza", new[] { "VIZZE_TEXTO ARIAL 1,8 CINZA", "ARIAL 1,8mm PRETO" })) as TextNoteType ?? tNota;
+                var optR = new TextNoteOptions(tRot.Id) { HorizontalAlignment = HorizontalTextAlignment.Left, VerticalAlignment = VerticalTextAlignment.Top };
                 foreach (var r in tel) { var b = r.get_BoundingBox(null); if (b == null) continue;
-                    Texto("PROJEÇÃO COBERTURA", new XYZ((b.Min.X + b.Max.X) / 2, b.Max.Y - Pap(1.5), z), optC); }
-                if (tel.Count == 0) avisos.Add("sem telhado: \"PROJEÇÃO COBERTURA\" não colocada");
+                    Texto("PROJEÇÃO BEIRAL", new XYZ(b.Min.X + Pap(2), b.Max.Y - Pap(1.5), z), optR); }
+                if (tel.Count == 0) avisos.Add("⚠ sem telhado: \"PROJEÇÃO BEIRAL\" não colocada (o arquiteto diz que todo projeto tem beiral)");
+                Func<Element, string> NomeEl = el => { var tp = document.GetElement(el.GetTypeId()) as ElementType; return SemAcento(((tp as FamilySymbol)?.FamilyName ?? "") + " " + (tp?.Name ?? "") + " " + (el.Name ?? "")); };
+                var visV = new FilteredElementCollector(document, vista.Id).WhereElementIsNotElementType().Where(el => el.Category != null && el.Category.CategoryType == CategoryType.Model && !(el is Wall) && !(el is Floor) && el.get_BoundingBox(null) != null).ToList();
+                Func<string[], Element> Achar = chs => visV.FirstOrDefault(el => { var nm = NomeEl(el); return chs.Any(c => nm.Contains(c)); });
+                Func<Element, XYZ> Centro = el => { var b = el.get_BoundingBox(null); return new XYZ((b.Min.X + b.Max.X) / 2, (b.Min.Y + b.Max.Y) / 2, z); };
+                bool terreoV = nivel != null && !rooms.Any(rr => rr.Level != null && rr.Level.Elevation < nivel.Elevation - F(1.0));
+                var gas = Achar(new[] { "CASA DE GAS", "ABRIGO DE GAS", "CENTRAL DE GAS" });
+                var gasR = gas == null ? noNivel.FirstOrDefault(rr => SemAcento(NomeAmb(rr)).Contains("GAS")) : null;
+                if (gas != null) Texto("CASA DE GÁS", Centro(gas), optR); else if (gasR != null) Texto("CASA DE GÁS", ((LocationPoint)gasR.Location).Point, optR);
+                else if (terreoV) avisos.Add("⚠ casa de gás não achada no desenho (o arquiteto diz que todo projeto tem): rótulo não colocado");
+                var casc = Achar(new[] { "CASCATA" }); if (casc != null) Texto("CASCATA", Centro(casc), optR);
+                /* resposta D5: os cinco textos vermelhos com chamada da frente — só onde há o elemento */
+                var optV = new TextNoteOptions(tEsp.Id) { HorizontalAlignment = HorizontalTextAlignment.Center, VerticalAlignment = VerticalTextAlignment.Top };
+                Action<string, Element> ChamV = (txt, el) => { var c0 = Centro(el); try { var tn = TextNote.Create(document, vista.Id, c0 + new XYZ(Pap(12), Pap(10), 0), txt, optV); var ld = tn.AddLeader(TextNoteLeaderTypes.TNLT_STRAIGHT_L); ld.End = c0; n++; } catch (Exception ex) { avisos.Add("\"" + txt + "\": " + ex.Message); } };
+                var frente = new[] {
+                    Tuple.Create("LOCAL P/ LIGAÇÃO E ABASTECIMENTO DE ÁGUA E ENERGIA ELÉTRICA", new[] { "HIDROMETRO", "PADRAO DE ENERGIA", "PADRAO ENERGIA", "ENTRADA DE ENERGIA", "MEDIDOR" }),
+                    Tuple.Create("LOCAL P/ NUMERAÇÃO PREDIAL", new[] { "NUMERACAO PREDIAL", "NUMERO PREDIAL", "NUMERACAO" }),
+                    Tuple.Create("CAIXA DE CAPTAÇÃO", new[] { "CAIXA DE CAPTACAO", "CAPTACAO" }),
+                    Tuple.Create("ÁRVORE", new[] { "ARVORE" }),
+                    Tuple.Create("ACESSO EXTERNO / LAJE TÉCNICA", new[] { "LAJE TECNICA", "ACESSO TECNICO", "ACESSO EXTERNO" }) };
+                foreach (var fr in frente.Where(q => terreoV)) {
+                    var el = fr.Item1 == "ÁRVORE" ? (visV.FirstOrDefault(x => x.Category.Id.Value == (long)BuiltInCategory.OST_Planting) ?? Achar(fr.Item2)) : Achar(fr.Item2);
+                    if (el == null) { avisos.Add("texto da frente não colocado (elemento não achado no desenho): " + fr.Item1); continue; }
+                    var txt = fr.Item1;
+                    if (fr.Item1 == "ÁRVORE") { var b = el.get_BoundingBox(null); txt = "ÁRVORE DENTRO DO LOTE / DIAM. DA COPA " + Math.Round(Math.Max(b.Max.X - b.Min.X, b.Max.Y - b.Min.Y) * 30.48) + "CM"; }
+                    ChamV(txt, el);
+                }
                 // pergolados: qualquer elemento com "PERGOL" na família ou no tipo
                 foreach (var bc in new[] { BuiltInCategory.OST_GenericModel, BuiltInCategory.OST_StructuralFraming, BuiltInCategory.OST_Roofs, BuiltInCategory.OST_SpecialityEquipment, BuiltInCategory.OST_Site })
                     foreach (var el in new FilteredElementCollector(document).OfCategory(bc).WhereElementIsNotElementType()) {
