@@ -29,9 +29,6 @@ de ação (seção "Regra confirmada pelo arquiteto (09/12/2026)") e o roteiro d
 20. **Caderno de pintura**: o número do símbolo vem de um parâmetro do material da parede?
 21. **Esquadrias**: "identificador alinhado em cima da linha da parede" vale também na elevação, ou só na planta?
 
-### Sem resposta da rodada anterior
-22. **Sobras no arquivo padrão** (item 30; só a folha de proposta 2/2 foi respondida): 3 nortes e 5 regiões cinza fora do lote na setorização, PAVIMENTO SUPERIOR EXECUTIVO vazio, PAV. SUPERIOR LAYOUT sem anotação, IMPLANTAÇÃO ANTIGA, 10 linhas finas no layout, 5 "LINHA CINZA" na implantação de layout → podem ser ignoradas?
-
 ## Decidido em 09/12/2026
 1. Escala de cortes e fachadas: 1:50; 1:75 quando a 1:50 não couber na folha.
 2. Folhas: não adotar as 11 do padrão; 2 cortes + 2 perspectivas por folha; 4 fachadas, 2 + 2 perspectivas por folha; tomadas e iluminação podem dividir a prancha.
@@ -62,7 +59,7 @@ de ação (seção "Regra confirmada pelo arquiteto (09/12/2026)") e o roteiro d
 27. Norte: sempre para o mesmo lado e na mesma posição da vista.
 28. Telha: identificar pela que estiver no projeto.
 29. Marcas de esquadria: sempre com identificador, alinhado em cima da linha da parede.
-30. Folha de proposta 2/2: reservada ao pavimento superior, quando houver.
+30. Folha de proposta 2/2: reservada ao pavimento superior, quando houver. As outras sobras do arquivo padrão (nortes e regiões fora do lote na setorização, superior executivo e layout vazios, implantação antiga, linhas finas e "LINHA CINZA") são ignoradas e não viram regra (confirmado pelo arquiteto, 09/12/2026).
 31. Nomes e grafias do template: corrigir.
 32. Família de bancada com origem fora da peça: corrigir.
 33. Hachura da grama: manter a identidade visual, num padrão de preenchimento do escritório.
