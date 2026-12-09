@@ -7,6 +7,9 @@
 //   profundidade junto à guia, com o material da calçada sem hachura e branco 255,255,254 (igual à calçada na planta).
 // A família do template "Calçada, Meio-Fio, Rua" NÃO acompanha os parâmetros (meio-fio e sarjeta fixos) — por isso a skill gera a
 // família "VIZZE_MEIO-FIO" (antes "VZ-Meio-Fio com Rebaixo") com as medidas do lote (sólidos de forma livre), carrega e coloca. Rodar de novo refaz tudo.
+// Resposta D1 do arquiteto (09/12/2026): o rebaixo PRECISA ser modelado — com a família de meio-fio do template se servir;
+//   como a do template ("Calçada, Meio-Fio, Rua") é fixa, vale a família paramétrica VIZZE_MEIO-FIO gerada aqui.
+//   Sempre no nível CALÇADA (resposta nº 35).
 // Também refaz a laje da calçada com o recorte da rampa e o asfalto 15 cm abaixo, começando depois da sarjeta.
 // parameters[0] = rebaixos, separados por ";": "<distância da divisa esquerda até o início do rebaixo>:<trecho pleno>" em metros,
 //                 olhando da rua para o lote (ex.: "0,80:3,00"). A distância inclui a aba. Vazio = sem rebaixo (só meio-fio).

@@ -76,7 +76,8 @@ fachadas ou perspectivas antes da planta executiva estar anotada e aprovada.
   3,00 m de trecho pleno) e a distância da divisa esquerda (olhando da rua). A skill gera a família "VIZZE_MEIO-FIO COM REBAIXO"
   (guia 10 cm, espelho 15 cm, sarjeta 30 cm, rampa 1,00 m na calçada em TRAPÉZIO com abas triangulares de 0,456 m na guia,
   material da calçada sem hachura e branco 255,255,254), refaz a laje da calçada com o recorte em trapézio, recria a cota de
-  nível da calçada e põe o asfalto 15 cm abaixo. A família do template "Calçada, Meio-Fio, Rua" não acompanha os parâmetros: não use.
+  nível da calçada e põe o asfalto 15 cm abaixo. A família do template "Calçada, Meio-Fio, Rua" não acompanha os parâmetros: não use. O rebaixo é sempre
+  modelado, no nível CALÇADA (respostas D1 e nº 35 do arquiteto, 09/12/2026).
 - Acesso: símbolo "VIZZE_ACESSO VEÍCULOS"/"VIZZE_ACESSO PEDESTRES" na calçada apontando para o lote — `06_acessos.cs`
   [vista; "veiculos=<m>;pedestres=<m>" a partir da divisa esquerda olhando da rua]. A seta da família aponta para +Y: o script
   gira para dentro do lote, centra a 0,45 m da divisa (fora da rampa) e tira o identificador da CALÇADA de cima da rampa.
