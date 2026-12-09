@@ -1,5 +1,5 @@
 {
-  "versao": "0.3.5",
+  "versao": "0.3.6",
   "observacao": "Cada item roda um ou mais scripts .cs da skill (pasta skill\\scripts da pasta-base). Tokens: {campo:x} = valor do campo x da janela; {vistas:FILTRO} = nomes das vistas que batem com o filtro, separados por ';'; {vista} = uma vista por vez (use com porVista). FILTRO: termos separados por '|' (qualquer um), '!TERMO' exclui, '^TERMO' = começa com. Sem acento e sem diferença de maiúsculas. Visual (opcional, só muda a janela): menus[].fase agrupa menus na navegação lateral; menus[].icone escolhe o ícone (planta, implantacao, executivo, cobertura, corte, fachada, eletrica, forro, bancada, esquadria, paginacao, folhas, conferencia); menus[].descricao é a frase abaixo do título do grupo; itens[].secao cria subtítulos dentro do grupo; itens[].descricao substitui o detalhe (sem ela, o texto entre parênteses no fim do título vira a linha de detalhe); campos[].grupo separa os dados do projeto em seções.",
   "campos": [
     {
@@ -293,6 +293,32 @@
               "parametros": [
                 "{vistas:LAYOUT}",
                 "{campo:cardeal}",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1.8",
+          "titulo": "TEXTOS DO LAYOUT (RUA, BEIRAL, GÁS, MUROS, RALOS)",
+          "campos": [
+            "rua",
+            "asfalto"
+          ],
+          "execucoes": [
+            {
+              "script": "06_nome_rua.cs",
+              "parametros": [
+                "{campo:rua}",
+                "{campo:asfalto}",
+                "{vistas:LAYOUT}",
+                "refazer"
+              ]
+            },
+            {
+              "script": "02_textos_layout.cs",
+              "parametros": [
+                "",
                 "refazer"
               ]
             }

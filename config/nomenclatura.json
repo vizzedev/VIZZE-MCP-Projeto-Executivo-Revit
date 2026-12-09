@@ -433,5 +433,11 @@
       "ARIAL 1,8mm PRETO"
     ],
     "categoria": "Notas de texto"
+  },
+  "regiao_ralo": {
+    "nome": "VIZZE_PREENCHIMENTO PRETO",
+    "antigos": [],
+    "categoria": "Tipos de região preenchida",
+    "observacao": "região do ralo nos banheiros (resposta E10) — tamanho e tipo ainda em proposta"
   }
 }

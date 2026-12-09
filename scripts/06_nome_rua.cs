@@ -9,6 +9,7 @@
 // Resposta D4 do arquiteto (09/12/2026): o nome da rua vai na IMPLANTAÇÃO e na PLANTA EXECUTIVA, alinhado com o canto da
 //   planta (a ponta da divisa esquerda, olhando da rua). Na planta executiva: nome em "VIZZE_TEXTO ARIAL 2,5 PRETO" e
 //   "RUA POSSUI PAV. ASFÁLTICA" em "VIZZE_TEXTO ARIAL 1,5 PRETO" (o tamanho da 3.5); na implantação, como antes.
+// Layout (resposta E1): o menu 1.8 passa as plantas LAYOUT; nelas vale o tamanho da implantação (4,5 mm).
 // parameters[2] = vistas separadas por ";" (vazio = plantas com "IMPLANTA" no nome — layout e executiva — e as plantas
 //                 EXECUTIVO do térreo)
 // parameters[3] = "refazer" apaga antes os textos da rua e "RUA POSSUI…" dessas vistas (achados pelo conteúdo)
@@ -125,7 +126,7 @@ using (var tr = new Transaction(doc, "Skill: nome da rua")) {
         if (ja.Count > 0) doc.Delete(ja);
         double s = v.Scale, z = v.GenLevel != null ? v.GenLevel.Elevation : 0;
         Func<double, double, XYZ> Pt = (alongo, perpend) => vertical ? new XYZ(perpend, alongo, z) : new XYZ(alongo, perpend, z);
-        bool exec = !Sem(v.Name).Contains("IMPLANTA");
+        bool exec = Sem(v.Name).Contains("EXECUTIVO") && !Sem(v.Name).Contains("IMPLANTA");
         var t1 = TextNote.Create(doc, v.Id, Pt(ancoraAo, perp), rua, new TextNoteOptions((exec ? tExNome : tGrande).Id) { HorizontalAlignment = ha, VerticalAlignment = va, Rotation = ang });
         var extra = new List<TextNote> { t1 };
         if (asfalto) extra.Add(TextNote.Create(doc, v.Id, Pt(ancoraAo, perp + sinal * MM(exec ? 4.0 : 7.7) * s), "RUA POSSUI PAV. ASFÁLTICA", new TextNoteOptions((exec ? tExAsf : tPeq).Id) { HorizontalAlignment = ha, VerticalAlignment = va, Rotation = ang }));

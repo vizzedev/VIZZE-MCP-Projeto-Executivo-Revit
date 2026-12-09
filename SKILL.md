@@ -396,6 +396,12 @@ Rotina: `07_tabelas_esquadrias.cs` ["refazer" sobrescreve o que já estiver pree
   de baixo para cima. O `06_implantacao.cs` fica só para lotes vizinhos, número e recuos (rua vazia = não escreve a rua).
   Vai na implantação **e na planta executiva do térreo**, alinhado com o canto da planta (resposta D4, 09/12/2026); na
   executiva em 2,5 mm (asfalto em 1,5 mm).
+- **Textos do layout** (respostas E1–E11, 09/12/2026; menu 1.8): `06_nome_rua.cs` nas plantas LAYOUT +
+  `02_textos_layout.cs` [vistas; "refazer"; lado do ralo em m] — PROJEÇÃO BEIRAL, CASA DE GÁS, CASA DE MÁQUINAS h = x,xx m,
+  CASCATA (só se houver), "MURO H= x,xx m" (topo do muro − nível CALÇADA) e, em todo banheiro, região de ralo + "ponto do
+  ralo" com chamada ao lado do vaso e dentro do box (piso rebaixado, senão chuveiro). Não escreve altura de bancada,
+  rótulos de elemento, notas de mobiliário nem especificação de porta. Região 10 × 10 cm `VIZZE_PREENCHIMENTO PRETO` é
+  PROPOSTA (falta confirmar). Vaso ou box não achado → relatório.
 - **Textos da executiva** (respostas D5 e D6, 09/12/2026, `06_textos.cs` modo `executivo`): rótulos "CASA DE GÁS",
   "PROJEÇÃO BEIRAL" e "CASCATA" (só se existir) em "VIZZE_TEXTO ARIAL 1,8 CINZA", sem chamada; os cinco textos vermelhos
   com chamada da frente (ligação de água e energia, numeração predial, caixa de captação, árvore, acesso externo/laje
