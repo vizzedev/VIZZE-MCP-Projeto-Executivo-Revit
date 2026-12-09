@@ -2,7 +2,10 @@
 // send_code_to_revit · transactionMode "none"
 // Regras do escritório:
 //   executivo   — fica no 06_anotar_planta.cs (cadeia integrada + total do lote por fora dos muros, nas 4 faces)
-//   layout      — medidas internas de cada ambiente (largura e comprimento), tipo de cota só com texto
+//   layout      — medidas internas de cada ambiente (largura e comprimento), SÓ de parede a parede (portas e janelas no meio
+//                 são ignoradas). Linha próxima da parede, sem grudar: horizontais junto à parede de baixo, verticais junto à
+//                 da direita, com o texto do lado de dentro do ambiente e uma folga entre a base do texto e a parede
+//                 (regra do arquiteto, 09/12/2026; parameters[4])
 //   tomadas     — ao longo de cada parede com tomada: limite da parede → tomada → tomada → limite da parede
 //   hidro       — eixos hidrossanitários amarrados (checklist): ao longo de cada parede com louça/ponto hidráulico,
 //                 limite da parede → eixo da peça → eixo da peça → limite da parede (planta de hidro e gás ou executivo)
@@ -16,6 +19,7 @@
 //                 auto = pelo nome do modelo de vista e da vista (LAYOUT, TOMADA/PONTOS ELÉTRICOS, ILUMINAÇÃO/LUMINOTÉCNICO, COBERTURA, corte)
 // parameters[2] = "refazer" apaga antes as cotas lineares DO TIPO desta rotina (as do lote e as executivas ficam); sem isso, vista que já tem é pulada
 // parameters[3] = nome do tipo de cota (opcional; padrão: layout "VZ-Cota Interna", demais "VZ-Cota 1-<escala mais próxima>")
+// parameters[4] = só layout: folga em mm de papel entre a parede e a linha de cota (o texto fica do lado de dentro); padrão 1,5
 // Uma transação "Skill: cotar pranchas" (Ctrl+Z desfaz). Não salva.
 Func<int, string> P = i => parameters.Length > i ? ((parameters[i] as string) ?? "").Trim() : "";
 Func<double, double> F = m => m / 0.3048;
@@ -124,7 +128,12 @@ using (var t = new Transaction(document, "Skill: cotar pranchas")) {
                     var perp = Perp(r, eixo); if (perp.Count < 2) continue;
                     var r1 = Limite(perp, Coord(bb.Min, eixo), +1, transv, t0); var r2 = Limite(perp, Coord(bb.Max, eixo), -1, transv, t0);
                     if (r1 == null || r2 == null) { avisos.Add(r.get_Parameter(BuiltInParameter.ROOM_NAME).AsString() + ": contorno sem parede num dos lados"); continue; }
-                    var a = eixo.Multiply(Coord(bb.Min, eixo)) + transv.Multiply(t0) + XYZ.BasisZ * z; var b = eixo.Multiply(Coord(bb.Max, eixo)) + transv.Multiply(t0) + XYZ.BasisZ * z;
+                    /* linha junto à parede: horizontal (eixo X) junto à de baixo, vertical (eixo Y) junto à da direita; o texto do Revit
+                       fica acima da linha horizontal e à esquerda da vertical, ou seja, para dentro do ambiente, longe da parede */
+                    double folgaMm = 1.5; double.TryParse(P(4).Replace(',', '.'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out folgaMm); if (folgaMm <= 0) folgaMm = 1.5;
+                    double folga = F(folgaMm / 1000.0 * esc);
+                    double tLinha = eixo.IsAlmostEqualTo(XYZ.BasisX) ? Coord(bb.Min, transv) + folga : Coord(bb.Max, transv) - folga;
+                    var a = eixo.Multiply(Coord(bb.Min, eixo)) + transv.Multiply(tLinha) + XYZ.BasisZ * z; var b = eixo.Multiply(Coord(bb.Max, eixo)) + transv.Multiply(tLinha) + XYZ.BasisZ * z;
                     Cotar(new List<Reference> { r1, r2 }, Line.CreateBound(a, b));
                 }
             }

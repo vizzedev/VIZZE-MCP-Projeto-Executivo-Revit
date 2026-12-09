@@ -7,7 +7,8 @@
 //                      nome, área, perímetro e nível: usa o tipo com "PERÍMETRO" no nome, se o modelo tiver
 //   paisagismo       — esconde vegetação e entorno (categorias Plantação e Entorno) nesta vista: o paisagismo fica só na
 //                      planta de layout. Se a vista usa modelo de vista que controla as categorias, só avisa.
-//   niveis           — cota de nível (elevação de ponto) no piso de cada ambiente, entre o nome e a área (igual ao layout)
+//   niveis           — cota de nível de piso: área seca e box em ambiente com mais de um nível de piso; nos demais, só onde o
+//                      piso não está em 0,00 (nível do pavimento). A da área seca fica entre o nome e a área do identificador
 //   cotas_externas   — regra do escritório: TODAS as cotas ficam fora do lote (por fora dos muros), nas 4 faces, em TODOS os pavimentos:
 //                      cotagem em três escalas (checklist executivo), todas integradas de divisa a divisa:
 //                      1ª linha (micro)  = vãos de portas e janelas da fachada daquela face + extremos da edificação;
@@ -87,38 +88,56 @@ using (var t = new Transaction(document, "Skill: anotar planta")) {
         else { int nc = 0; foreach (var bc in catsP) { var cid = new ElementId(bc); try { if (vista.CanCategoryBeHidden(cid) && !vista.GetCategoryHidden(cid)) { vista.SetCategoryHidden(cid, true); nc++; } } catch { } }
             log.AppendLine("paisagismo: " + (nc > 0 ? "vegetação e entorno escondidos nesta vista" : "já estava escondido")); }
     }
-    // cotas de nível no piso de cada ambiente
+    // cotas de nível de piso (regra do arquiteto, 09/12/2026): em ambiente com mais de um nível de piso (área seca e box),
+    // uma em cada; nos demais, só onde o piso não está em 0,00 (piso acabado diferente do nível do pavimento da vista)
     if (opcoes.Contains("niveis")) {
         var tipoSpot = new FilteredElementCollector(document).OfClass(typeof(SpotDimensionType)).Cast<SpotDimensionType>().FirstOrDefault(x => x.Name == "VZ-Nível Planta");
-        var jaSpot = new FilteredElementCollector(document, vista.Id).OfClass(typeof(SpotDimension)).Cast<SpotDimension>().Select(s => s.Origin).ToList();
+        var jaSpot = new FilteredElementCollector(document, vista.Id).OfClass(typeof(SpotDimension)).Cast<SpotDimension>().Select(s0 => s0.Origin).ToList();
         var pisos = new FilteredElementCollector(document).OfClass(typeof(Floor)).Cast<Floor>().ToList();
-        int n = 0, semPiso = 0, pulados = 0;
+        int n = 0, semPiso = 0, pulados = 0, em000 = 0;
+        Func<Floor, XYZ, Tuple<Reference, XYZ>> NoPiso = (piso, q) => {
+            foreach (var refTopo in HostObjectUtils.GetTopFaces(piso)) {
+                var face = piso.GetGeometryObjectFromReference(refTopo) as Face; if (face == null) continue;
+                var bbp = piso.get_BoundingBox(null); var pr = face.Project(new XYZ(q.X, q.Y, bbp.Max.Z + F(1)));
+                if (pr != null && Math.Abs(pr.XYZPoint.X - q.X) < F(0.01) && Math.Abs(pr.XYZPoint.Y - q.Y) < F(0.01)) return Tuple.Create(refTopo, pr.XYZPoint);
+            }
+            return null;
+        };
         foreach (var r in rooms) {
             var p = ((LocationPoint)r.Location).Point;
-            if (jaSpot.Any(o => Math.Abs(o.X - p.X) < F(1.5) && Math.Abs(o.Y - p.Y) < F(1.5))) { pulados++; continue; }
-            // piso sob o ponto do ambiente: face superior que contém o ponto
-            Reference refFace = null; XYZ ponto = null;
+            var zAmb = nivel.Elevation + F(0.5);
+            /* pisos deste pavimento dentro do ambiente: o do ponto do ambiente (área seca) e os rebaixados/elevados (box etc.) */
+            var alvos = new List<Tuple<Reference, XYZ, bool>>();
             foreach (var piso in pisos) {
-                var bb = piso.get_BoundingBox(null); if (bb == null || p.X < bb.Min.X || p.X > bb.Max.X || p.Y < bb.Min.Y || p.Y > bb.Max.Y) continue;
-                if (Math.Abs(bb.Max.Z - nivel.Elevation) > F(0.6)) continue;
-                foreach (var refTopo in HostObjectUtils.GetTopFaces(piso)) {
-                    var face = piso.GetGeometryObjectFromReference(refTopo) as Face; if (face == null) continue;
-                    var pr = face.Project(new XYZ(p.X, p.Y, bb.Max.Z + F(1)));
-                    if (pr != null && Math.Abs(pr.XYZPoint.X - p.X) < F(0.01) && Math.Abs(pr.XYZPoint.Y - p.Y) < F(0.01)) { refFace = refTopo; ponto = pr.XYZPoint; break; }
-                }
-                if (refFace != null) break;
+                var bb = piso.get_BoundingBox(null); if (bb == null || Math.Abs(bb.Max.Z - nivel.Elevation) > F(0.6)) continue;
+                var noPonto = (p.X >= bb.Min.X && p.X <= bb.Max.X && p.Y >= bb.Min.Y && p.Y <= bb.Max.Y) ? NoPiso(piso, p) : null;
+                if (noPonto != null) { alvos.Add(Tuple.Create(noPonto.Item1, noPonto.Item2, true)); continue; }
+                var cpiso = (bb.Min + bb.Max) / 2;
+                if (!r.IsPointInRoom(new XYZ(cpiso.X, cpiso.Y, zAmb))) continue;
+                var noCentro = NoPiso(piso, cpiso); if (noCentro != null) alvos.Add(Tuple.Create(noCentro.Item1, noCentro.Item2, false));
             }
-            if (refFace == null) { semPiso++; continue; }
-            var origem = ponto - new XYZ(0, F(0.0014 * vista.Scale), 0);   // regra do escritório: entre o nome do ambiente e a área (1,4 mm no papel abaixo do ponto do identificador), igual ao layout
-            var pf = pisos.First(x => x.Id == refFace.ElementId);
-            var face2 = pf.GetGeometryObjectFromReference(refFace) as Face; var pr2 = face2.Project(new XYZ(origem.X, origem.Y, ponto.Z + F(1)));
-            if (pr2 == null) { origem = ponto; } else origem = pr2.XYZPoint;
-            try {
-                var sp = document.Create.NewSpotElevation(vista, refFace, origem, origem, origem, origem, false);
-                if (sp != null && tipoSpot != null) sp.ChangeTypeId(tipoSpot.Id); n++;
-            } catch { semPiso++; }
+            if (alvos.Count == 0) { semPiso++; continue; }
+            /* um por cota de piso distinta (tolerância 5 mm) */
+            var distintos = new List<Tuple<Reference, XYZ, bool>>();
+            foreach (var a in alvos.OrderByDescending(a => a.Item3)) if (!distintos.Any(d => Math.Abs(d.Item2.Z - a.Item2.Z) < F(0.005))) distintos.Add(a);
+            bool variosNiveis = distintos.Count > 1;
+            foreach (var a in distintos) {
+                if (!variosNiveis && Math.Abs(a.Item2.Z - nivel.Elevation) < F(0.0005)) { em000++; continue; }
+                var ponto = a.Item2; var origem = ponto;
+                if (a.Item3) {
+                    origem = ponto - new XYZ(0, F(0.0014 * vista.Scale), 0);   /* área seca: entre o nome do ambiente e a área (1,4 mm no papel abaixo do ponto do identificador) */
+                    var pf = pisos.First(x => x.Id == a.Item1.ElementId);
+                    var face2 = pf.GetGeometryObjectFromReference(a.Item1) as Face; var pr2 = face2 == null ? null : face2.Project(new XYZ(origem.X, origem.Y, ponto.Z + F(1)));
+                    origem = pr2 == null ? ponto : pr2.XYZPoint;
+                }
+                if (jaSpot.Any(o => Math.Abs(o.X - origem.X) < F(0.3) && Math.Abs(o.Y - origem.Y) < F(0.3))) { pulados++; continue; }
+                try {
+                    var sp = document.Create.NewSpotElevation(vista, a.Item1, origem, origem, origem, origem, false);
+                    if (sp != null && tipoSpot != null) sp.ChangeTypeId(tipoSpot.Id); n++;
+                } catch { semPiso++; }
+            }
         }
-        log.AppendLine("cotas de nível: " + n + " novas" + (pulados > 0 ? ", " + pulados + " já tinham" : "") + (semPiso > 0 ? ", " + semPiso + " ambientes sem piso modelado sob o identificador" : "") + (tipoSpot == null ? " (tipo VZ-Nível Planta não encontrado)" : ""));
+        log.AppendLine("cotas de nível: " + n + " novas" + (em000 > 0 ? ", " + em000 + " ambientes com piso em 0,00 (sem cota, pela regra)" : "") + (pulados > 0 ? ", " + pulados + " já tinham" : "") + (semPiso > 0 ? ", " + semPiso + " sem piso modelado" : "") + (tipoSpot == null ? " (tipo VZ-Nível Planta não encontrado)" : ""));
     }
     // cotas externas em cadeia (regra do escritório): todas as cotas ficam FORA do lote, nas quatro faces;
     // cada face tem uma linha integrada, de divisa a divisa, sem trecho sem cotar, com os limites de todas as paredes
