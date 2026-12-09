@@ -6,7 +6,7 @@
 // Regras (19/11/2026):
 //   - cada LADO de cada polígono de hachura (área construída de cada pavimento, permeável, piscina) leva sua cota POR FORA do
 //     polígono, junto da face que mede (resposta nº 20 do arquiteto, 09/12/2026; antes ficava por dentro); lado igual em duas
-//     hachuras (térreo × superior) leva uma cota só. Térreo, permeável e piscina a 4,3 mm (papel) da face; pavimentos de cima a
+//     hachuras (térreo × superior) leva uma cota só. Térreo, permeável e piscina a 4 mm (papel) da face (dúvida C17, 09/12/2026); pavimentos de cima a
 //     10 mm (as hachuras se sobrepõem e as cotas não podem cair umas sobre as outras). Lado que fica sobre a divisa do lote é
 //     cotado por dentro: por fora dele ficam as cotas externas do terreno (02_cotas_lote.cs, que também cota o lote nesta vista);
 //   - referências: arestas da própria região preenchida (geometria com ComputeReferences); tipo de cota "…Executivo 1-<escala>";
@@ -108,7 +108,7 @@ using (var t = new Transaction(document, "Skill: implantação — cotas das hac
         foreach (var fr in regs.OrderBy(r => { var nm = document.GetElement(r.GetTypeId()).Name.ToUpper(); return nm.Contains("TÉRREO") || nm.Contains("TERREO") || nm.Contains("PERME") || nm.Contains("PISCINA") ? 0 : 1; })) {
             var nm = document.GetElement(fr.GetTypeId()).Name.ToUpper();
             if (!(nm.Contains("ÁREA") || nm.Contains("AREA"))) continue;
-            double off = F((nm.Contains("TÉRREO") || nm.Contains("TERREO") || nm.Contains("PERME") || nm.Contains("PISCINA") ? 4.3 : 10.0) / 1000.0 * esc);
+            double off = F((nm.Contains("TÉRREO") || nm.Contains("TERREO") || nm.Contains("PERME") || nm.Contains("PISCINA") ? 4.0 : 10.0) / 1000.0 * esc);
             var pol = fr.GetBoundaries()[0].Select(c => c.GetEndPoint(0)).ToList();
             var ar = new List<Tuple<Line, Reference>>();
             foreach (var g in fr.get_Geometry(new Options { View = v, ComputeReferences = true })) { var so = g as Solid; if (so == null) continue;

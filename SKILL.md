@@ -174,7 +174,7 @@ Valem por cima do que `02_proposta.cs` e `06_cotar_pranchas.cs` (modo `layout`) 
   e confira na imagem que nada se sobrepõe. **Rotina:** `06_implantacao_hachuras.cs` [vistas; rua; "sim" se asfaltada] —
   rua sem nome no questionário: **pergunte**; só use "RUA XXX" se o projetista não puder informar, e avise.
 - **Cotas das hachuras da implantação (layout e executiva): todos os lados de cada polígono, POR FORA** (resposta nº 20 do
-  arquiteto, 09/12/2026), junto da face que medem (térreo, permeável e piscina a 4,3 mm de papel; pavimentos de cima a
+  arquiteto, 09/12/2026), junto da face que medem (térreo, permeável e piscina a 4 mm de papel — resposta C17; pavimentos de cima a
   10 mm, porque as hachuras se sobrepõem); lado sobre a divisa é cotado por dentro, porque por fora ficam as cotas externas
   do terreno (`02_cotas_lote.cs`, nos 4 lados). Lado igual em duas hachuras leva uma cota só. Referências = arestas da
   própria região preenchida. Rotina: `06_implantacao_hachuras.cs`.
@@ -337,7 +337,8 @@ Rotina: `07_tabelas_esquadrias.cs` ["refazer" sobrescreve o que já estiver pree
 - **Cortes e fachadas: 2 vistas + 2 perspectivas por folha** (resposta nº 2 do arquiteto, 09/12/2026;
   `05_folhas_cortes_fachadas.cs`, menu 7.2b/7.2c): folhas do EXECUTIVO cortes:1, cortes:2, fachadas:1, fachadas:2 (A+B, C+D;
   frontal+posterior, laterais); vistas empilhadas à esquerda, as 2 perspectivas da folha à direita acima do carimbo. As 11
-  folhas do projeto padrão não são adotadas.
+  folhas do projeto padrão não são adotadas. A FACHADA FRONTAL - SEM MURO continua existindo (resposta C7): vai sozinha na
+  3ª folha das fachadas (frontal + posterior; laterais; sem muro).
 - **Quando não cabe empilhado, grade** (27/11/2026): vistas a 1:50 em grade 2 × 2 com as
   perspectivas na coluna acima do carimbo (x 666–832, y 302–584); folhas gerais com 3+ plantas (iluminação e tomadas de
   dois pavimentos) em 2 colunas, uma linha por pavimento, legendas na coluna acima do carimbo e na faixa ao lado.
