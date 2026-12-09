@@ -19,19 +19,32 @@ script atual, cita a linha e lista as perguntas para o arquiteto.
 Formato da regra: `QUANDO [gatilho] → COLOCAR [família : tipo] → EM [posição: mm no papel e m no modelo] → REFERENCIADO A
 [elemento/face] → DEPOIS DE [dependência]; SE [variação] → [ajuste]`.
 
-## Achado transversal: nomes de tipo
-Os scripts procuram tipos **VZ-…** ("VZ-Cota Interna", "VZ-Nível Planta", "VZ-Norte", "VZ-Projeção…",
-"VZ-Cota 1-50"). O template do escritório usa **VIZZE_…** (VIZZE_COTA INTERNA, VIZZE_NIVEL PLANTA (PROJETO),
-VIZZE_NORTE, VIZZE_PROJEÇÃO PAV. SUPERIOR/INFERIOR, VIZZE_Cota Executivo). Quando o nome não é achado, o script usa o
-primeiro tipo da categoria. Ou seja, num projeto com o template do escritório as rotinas colocam o tipo errado sem
-avisar.
+## Nomes de tipo (resolvido pelo PR #11)
+O achado anterior era: os scripts procuravam tipos **VZ-…**, o template do escritório usava **VIZZE_…**, e, sem achar
+o nome, o script pegava o primeiro tipo da categoria sem avisar.
+
+O PR #11 (`claude/nomenclatura`) resolve isso:
+- define um nome canônico para cada tipo, família, material, filtro e modelo de vista
+  (`config/nomenclatura.json`, `references/nomenclatura.md`);
+- renomeia o template base para esses nomes;
+- atualiza os scripts para procurar o nome canônico.
+
+Nestes arquivos o nome vem sempre no canônico, com o nome que o projeto padrão usa entre parênteses quando é
+diferente. Exemplo: `VIZZE_COTA EXECUTIVO 1-50` (no padrão: `VIZZE_Cota Executivo`).
+
+**Decidido pelo arquiteto em 09/12/2026:**
+- **Prefixo único `VIZZE_`** em todos os nomes, o mesmo dos outros elementos do template.
+- **Grama e terra unificados**: `VIZZE_GRAMA` e `VIZZE_TERRA` substituem GRAMA, VERDE GRAMA, VIZZE_GRAMA VERDE, TERRA,
+  EARTH e VZ-Terra.
+- **Os filtros com código de disciplina** (ARQ__, ELE__, …) ficam como estão.
+- **O projeto padrão não é alterado.** Só o template base muda. O projeto padrão é lido, nunca salvo.
 
 ## Índice
 
 ### 1. Layout
 | Ação | Arquivo | Situação frente ao SKILL.md / script |
 |---|---|---|
-| 1.1 Cotas internas | [1-layout/1.1-cotas-internas.md](1-layout/1.1-cotas-internas.md) | contradiz (0,05 m × 0,20 m; os dois lados), corrige (tipo), acrescenta (cotas de posição VIZZE_Cota Executivo) | **CONFIRMADO 09/12** —
+| 1.1 Cotas internas | [1-layout/1.1-cotas-internas.md](1-layout/1.1-cotas-internas.md) | contradiz (0,05 m × 0,20 m; os dois lados), corrige (tipo), acrescenta (cotas de posição VIZZE_COTA EXECUTIVO 1-50) | **CONFIRMADO 09/12** —
 | 1.2 Cotas externas do lote | [1-layout/1.2-cotas-externas-lote.md](1-layout/1.2-cotas-externas-lote.md) | contradiz (planta de layout sem cota do lote), corrige (0,61 m na implantação; tipo) |
 | 1.3 Identificação de ambientes | [1-layout/1.3-identificacao-ambientes.md](1-layout/1.3-identificacao-ambientes.md) | confirma (tipo com perímetro), acrescenta (desviar de móveis; externos sem identificador) |
 | 1.4 Níveis dos pisos | [1-layout/1.4-niveis-dos-pisos.md](1-layout/1.4-niveis-dos-pisos.md) | confirma (1,4 mm abaixo do identificador), contradiz (só onde o piso ≠ 0,00; dois nos WCs), corrige (tipo) | **CONFIRMADO 09/12** —
@@ -128,5 +141,4 @@ Coordenadas em mm a partir do canto inferior esquerdo do carimbo. Substitui, ond
 | 7.6 QR code / 7.7 folhas vazias | [7-folhas/7.6-qr-code-e-7.7-folhas-vazias.md](7-folhas/7.6-qr-code-e-7.7-folhas-vazias.md) | sem dado no padrão |
 | 7.8 Folhas do detalhamento A3 | [7-folhas/7.8-folhas-do-detalhamento-A3.md](7-folhas/7.8-folhas-do-detalhamento-A3.md) | confirma (portas, janelas, bancadas + tabelas), acrescenta (caderno de pintura) |
 
-Os próximos grupos ( 3 e 4 Pavimento e cobertura, 5 Cortes e fachadas, 6 Elétrica, forro e paginação,
-7 Folhas) entram aqui conforme ficam prontos. Ver também [folhas.md](folhas.md) e [divergencias.md](divergencias.md).
+Todas as divergências, em ordem de impacto e com uma pergunta objetiva cada, estão em [divergencias.md](divergencias.md).
