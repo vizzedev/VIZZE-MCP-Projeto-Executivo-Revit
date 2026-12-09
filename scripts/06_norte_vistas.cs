@@ -5,7 +5,11 @@
 //   desenho (regra do arquiteto, 09/12/2026): à direita do desenho, 12 mm de papel além do que estiver mais à direita
 //   (lote, cotas, anotações), com o topo alinhado ao topo do desenho. "Direita" e "cima" são as da vista.
 //   Se o recorte estiver ligado, amplia o recorte para conter o norte e repõe as vistas na folha pelo canto superior esquerdo.
-// parameters[0] = vistas separadas por ";" (vazio = plantas com EXECUTIVO, LAYOUT, IMPLANTA ou COBERTURA no nome)
+// Resposta nº 27 do arquiteto (09/12/2026): o norte aponta SEMPRE PARA O MESMO LADO e fica SEMPRE NA MESMA POSIÇÃO da vista,
+//   em TODAS as plantas (layout, executivo, implantação, cobertura, iluminação, tomadas, forro, paginação, ar, hidro).
+//   A direção vem do cardeal da frente (a mesma para todas as vistas); vista com orientação diferente das demais (recorte
+//   girado) é avisada, porque nela o norte apareceria virado na folha.
+// parameters[0] = vistas separadas por ";" (vazio = todas as plantas que mostram o lote inteiro; ampliações ficam de fora)
 // parameters[1] = cardeal para onde a frente do lote está voltada: N, S, L ou O (vazio = N)
 // parameters[2] = "refazer" apaga antes os nortes dessas vistas
 // Também apaga nortes soltos nas folhas. Frente = lado do lote mais próximo do ambiente CALÇADA. Lote retangular.
@@ -40,7 +44,17 @@ var card = Sem(P(1)); XYZ norte = n;
 if (card.StartsWith("S")) norte = -n; else if (card.StartsWith("L") || card.StartsWith("E")) norte = new XYZ(-n.Y, n.X, 0); else if (card.StartsWith("O") || card.StartsWith("W")) norte = new XYZ(n.Y, -n.X, 0);
 double ang = Math.Atan2(norte.Y, norte.X) - Math.PI / 2;
 var lista = P(0) != "" ? P(0).Split(';').Select(s => s.Trim()).Where(s => s != "").ToList() : null;
-var vistas = new FilteredElementCollector(doc).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().Where(v => !v.IsTemplate && (lista != null ? lista.Contains(v.Name) : new[] { "EXECUTIVO", "LAYOUT", "IMPLANTA", "COBERTURA" }.Any(k => Sem(v.Name).Contains(k)))).ToList();
+/* planta que mostra o lote inteiro: sem recorte, ou recorte cobrindo ao menos 90% da caixa do lote (ampliação fica de fora) */
+Func<ViewPlan, bool> PegaLote = v => {
+    if (!v.CropBoxActive) return true;
+    var cb = v.CropBox; var tr0 = cb.Transform; var cps = new[] { tr0.OfPoint(cb.Min), tr0.OfPoint(cb.Max), tr0.OfPoint(new XYZ(cb.Min.X, cb.Max.Y, cb.Min.Z)), tr0.OfPoint(new XYZ(cb.Max.X, cb.Min.Y, cb.Min.Z)) };
+    double ix = Math.Max(0, Math.Min(cps.Max(q => q.X), x1) - Math.Max(cps.Min(q => q.X), x0)), iy = Math.Max(0, Math.Min(cps.Max(q => q.Y), y1) - Math.Max(cps.Min(q => q.Y), y0));
+    return ix * iy >= 0.9 * (x1 - x0) * (y1 - y0); };
+var vistas = new FilteredElementCollector(doc).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().Where(v => !v.IsTemplate && (lista != null ? lista.Contains(v.Name) :
+    (v.ViewType == ViewType.FloorPlan || v.ViewType == ViewType.CeilingPlan || v.ViewType == ViewType.EngineeringPlan) && v.GenLevel != null && PegaLote(v))).ToList();
+/* mesmo lado na folha: a direção do norte no papel tem de ser igual em todas as vistas */
+var angPapel = vistas.GroupBy(v => Math.Round(Math.Atan2(norte.DotProduct(v.UpDirection), norte.DotProduct(v.RightDirection)) * 180 / Math.PI)).ToList();
+if (angPapel.Count > 1) log.AppendLine("⚠ as plantas não têm a mesma orientação: o norte aparece em " + angPapel.Count + " direções na folha (" + string.Join("; ", angPapel.Select(g => g.Key + "°: " + string.Join(", ", g.Take(3).Select(v => v.Name)))) + "). Alinhe a orientação das vistas.");
 if (vistas.Count == 0) return "Nenhuma planta encontrada.";
 EventHandler<Autodesk.Revit.DB.Events.FailuresProcessingEventArgs> __avisos = (__s, __e) => { __e.GetFailuresAccessor().DeleteAllWarnings(); };
 doc.Application.FailuresProcessing += __avisos;

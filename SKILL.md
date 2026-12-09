@@ -149,13 +149,14 @@ Valem por cima do que `02_proposta.cs` e `06_cotar_pranchas.cs` (modo `layout`) 
   papel), com o tipo de cota da escala da vista (ex.: "VIZZE_COTA 1-50"). Recorte das
   plantas só o necessário para caber a cota (~0,9 m além da divisa) e o mesmo recorte em todos os pavimentos, para
   continuarem alinhados na folha.
-- **Símbolo de norte DENTRO DAS VISTAS, nunca na folha** (regra do arquiteto, 23/11/2026; substitui a de 19/11): a família
-  de anotação "VIZZE_NORTE" vai **em cada planta** — implantação (layout e executiva), plantas baixas executivas de todos os
-  pavimentos, plantas de layout e cobertura — sempre e obrigatoriamente. Rotina: `06_norte_vistas.cs` [vistas; cardeal da
-  frente; "refazer"]: gira pelo cardeal e pela posição da frente na vista (frente ao Norte e à direita da vista = −90°),
-  põe junto à quina do lote do lado da rua **por fora das cotas** (~22 mm de papel além da cota mais externa, ~20 mm além
-  da divisa), amplia o recorte para conter o norte, repõe as vistas na folha pelo canto superior esquerdo e apaga nortes
-  soltos nas folhas. `06_norte.cs` (norte nas folhas) está **obsoleto**.
+- **Símbolo de norte DENTRO DAS VISTAS, nunca na folha** (regra do arquiteto, 23/11/2026): a família de anotação
+  "VIZZE_NORTE" vai **em todas as plantas** — implantação, layout, executivo, cobertura, iluminação, tomadas, forro,
+  paginação, ar e hidro (ampliações ficam de fora). Aponta **sempre para o mesmo lado** e fica **sempre na mesma posição**
+  da vista (resposta nº 27 do arquiteto, 09/12/2026): canto superior direito do desenho, 12 mm de papel além do que estiver
+  mais à direita, topo alinhado ao topo do desenho. Rotina: `06_norte_vistas.cs` [vistas; cardeal da frente; "refazer"]:
+  gira pelo cardeal (o mesmo em todas as vistas), avisa se alguma planta tem orientação diferente, amplia o recorte para
+  conter o norte, repõe as vistas na folha pelo canto superior esquerdo e apaga nortes soltos nas folhas. `06_norte.cs`
+  (norte nas folhas) está **obsoleto**.
 - **Nível do piso em cada ambiente:** cota de nível (tipo "VIZZE_NÍVEL PLANTA") na face superior do piso do ambiente,
   posicionada **entre o nome do ambiente e os valores de área** do identificador.
 - **Nome da rua na implantação** (padrão Família Agra, `PROJETO_REFERENCIA/FAMILIA AGRA - ARQ.pdf`, folha 1/7): o nome da
