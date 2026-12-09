@@ -347,6 +347,10 @@ if (modo == "ambientes" || modo == "tudo") {
 // à direita, por fora das cotas externas. Um por material (o elemento mais alto), escalonados a no mínimo 5 mm no papel.
 // Material identificado = o principal do elemento (maior volume: na laje, o concreto; não o contrapiso).
 // REVEST. e PISO de cada ambiente continuam como texto (06_textos, modo corte, sem as chamadas).
+// EQUIPAMENTOS (caixa d'água, boiler, aquecedor, reservatório, condensadora; resposta nº 11 + C14 do arquiteto, 09/12/2026):
+// identificador PRIMEIRO; se ele falhar (sem face para marcar, texto vazio ou diferente da Descrição), sai o identificador e
+// entra texto vermelho com o nome do equipamento e linha de chamada até ele — "VIZZE_TEXTO ARIAL 1,5 VERMELHO" a 1:75 e
+// "VIZZE_TEXTO ARIAL 1,0 VERMELHO" a 1:50.
 if (modo == "elementos" || modo == "tudo") {
     log.AppendLine("IDENTIFICAÇÃO DOS ELEMENTOS (identificador de material):");
     var tagMat = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_MaterialTags).OfClass(typeof(FamilySymbol)).Cast<FamilySymbol>()
@@ -380,7 +384,9 @@ if (modo == "elementos" || modo == "tudo") {
                 cand.AddRange(Vis(BuiltInCategory.OST_Fascia));   // calha: identificador de calha (abaixo), não de material — ela é presa ao telhado
                 cand.AddRange(Vis(BuiltInCategory.OST_Cornices).Concat(Vis(BuiltInCategory.OST_GenericModel)).Where(e => { var n = NomeEl(e); return n.Contains("PINGADEIRA") || n.Contains("RUFO") || n.Contains("CALHA"); }));
                 cand.AddRange(Vis(BuiltInCategory.OST_PlumbingFixtures).Concat(Vis(BuiltInCategory.OST_MechanicalEquipment)).Concat(Vis(BuiltInCategory.OST_GenericModel)).Concat(Vis(BuiltInCategory.OST_SpecialityEquipment))
-                    .Where(e => { var n = NomeEl(e); return n.Contains("CAIXA D") || n.Contains("RESERVATORIO") || n.Contains("BOILER") || n.Contains("AQUECEDOR"); }));
+                    .Where(e => { var n = NomeEl(e); return n.Contains("CAIXA D") || n.Contains("RESERVATORIO") || n.Contains("BOILER") || n.Contains("AQUECEDOR") || n.Contains("CONDENSADORA"); }));
+                Func<Element, bool> EhEquip = e => { var n = NomeEl(e); return n.Contains("CAIXA D") || n.Contains("RESERVATORIO") || n.Contains("BOILER") || n.Contains("AQUECEDOR") || n.Contains("CONDENSADORA"); };
+                var semFace = new List<Element>();
                 // para cada elemento: material principal e face (desta vista) com esse material mais perto do plano do corte
                 var go = new Options { ComputeReferences = true, View = v };
                 var alvos = new List<Tuple<ElementId, Reference, XYZ, double>>();   // material, face, ponto no elemento, z
@@ -398,17 +404,27 @@ if (modo == "elementos" || modo == "tudo") {
                     var faces = solidos.SelectMany(so => so.Faces.Cast<Face>()).OfType<PlanarFace>().Where(pf => mats.Count == 1 || pf.MaterialElementId == principal).ToList();
                     var noCorte = faces.Where(pf => Math.Abs(Math.Abs(pf.FaceNormal.DotProduct(dirV)) - 1) < 1e-3 && Math.Abs(pf.Origin.DotProduct(dirV) - prof) < F(0.02)).OrderByDescending(pf => pf.Area).FirstOrDefault();
                     var face = noCorte ?? faces.Where(pf => pf.FaceNormal.DotProduct(dirV) > 0.99).OrderByDescending(pf => pf.Origin.DotProduct(dirV)).ThenByDescending(pf => pf.Area).FirstOrDefault();
-                    if (face == null) continue;
+                    if (face == null) { if (EhEquip(e)) semFace.Add(e); continue; }
                     XYZ ponto = null; var bbu = face.GetBoundingBox();
                     var uvC = new UV((bbu.Min.U + bbu.Max.U) / 2, (bbu.Min.V + bbu.Max.V) / 2);
                     if (face.IsInside(uvC)) ponto = face.Evaluate(uvC);
                     else for (int iu = 1; iu < 10 && ponto == null; iu++) for (int iv = 1; iv < 10 && ponto == null; iv++) { var u2 = new UV(bbu.Min.U + (bbu.Max.U - bbu.Min.U) * iu / 10, bbu.Min.V + (bbu.Max.V - bbu.Min.V) * iv / 10); if (face.IsInside(u2)) ponto = face.Evaluate(u2); }
-                    if (ponto == null) continue;
+                    if (ponto == null) { if (EhEquip(e)) semFace.Add(e); continue; }
                     alvos.Add(Tuple.Create(principal, new Reference(e), ponto, ponto.Z));
                 }
                 // um por material (o mais alto), de cima para baixo
                 var unicos = alvos.GroupBy(a => a.Item1).Select(g => g.OrderByDescending(a => a.Item4).First()).OrderByDescending(a => a.Item4).ToList();
-                if (unicos.Count == 0) { log.AppendLine("  " + v.Name + ": nenhum elemento a identificar (laje, forro, telha, calha, pingadeira, caixa d'água, boiler)"); continue; }
+                if (unicos.Count == 0 && semFace.Count == 0) { log.AppendLine("  " + v.Name + ": nenhum elemento a identificar (laje, forro, telha, calha, pingadeira, caixa d'água, boiler)"); continue; }
+                /* texto vermelho de reserva para equipamento (resposta nº 11 + C14) */
+                var tiposTx = new FilteredElementCollector(doc).OfClass(typeof(TextNoteType)).Cast<TextNoteType>().ToList();
+                var tVerm = AcharNomeVZ(tiposTx.Cast<Element>(), esc >= 75 ? new[] { "VIZZE_TEXTO ARIAL 1,5 VERMELHO" } : new[] { "VIZZE_TEXTO ARIAL 1,0 VERMELHO" }) as TextNoteType
+                    ?? tiposTx.Where(tt => Sem(tt.Name).Contains("VERMELHO")).OrderBy(tt => Math.Abs((tt.get_Parameter(BuiltInParameter.TEXT_SIZE)?.AsDouble() ?? 0) * 304.8 - (esc >= 75 ? 1.5 : 1.0))).FirstOrDefault();
+                int nTxt = 0;
+                Action<Element, XYZ, XYZ> TextoEquip = (e, ponto, cabeca) => {
+                    if (tVerm == null) { log.AppendLine("  ⚠ " + v.Name + ": sem tipo de texto vermelho para " + NomeEl(e)); return; }
+                    var nm = System.Text.RegularExpressions.Regex.Replace(((e as FamilyInstance)?.Symbol.FamilyName ?? doc.GetElement(e.GetTypeId())?.Name ?? "EQUIPAMENTO").ToUpper(), @"^(VIZZE|VZ)\s*[-_ ]\s*", "");
+                    var tn = TextNote.Create(doc, v.Id, cabeca, nm, tVerm.Id); var ld = tn.AddLeader(TextNoteLeaderTypes.TNLT_STRAIGHT_L); ld.End = ponto; nTxt++;
+                };
                 // coluna à direita, por fora das paredes, da divisa do lote e das cotas externas
                 var hParedes = new FilteredElementCollector(doc, v.Id).OfClass(typeof(Wall)).Select(w => w.get_BoundingBox(null)).Where(b => b != null).SelectMany(b => new[] { b.Min.DotProduct(dirH), b.Max.DotProduct(dirH) }).ToList();
                 var hLote = lote.SelectMany(b => new[] { b.Min.DotProduct(dirH), b.Max.DotProduct(dirH), new XYZ(b.Min.X, b.Max.Y, 0).DotProduct(dirH), new XYZ(b.Max.X, b.Min.Y, 0).DotProduct(dirH) }).ToList();
@@ -436,8 +452,16 @@ if (modo == "elementos" || modo == "tudo") {
                         }
                         tg.LeaderEndCondition = LeaderEndCondition.Free; tg.SetLeaderEnd(tg.GetTaggedReferences().First(), a.Item3);
                         tg.TagHeadPosition = cab; n++;
-                        doc.Regenerate(); if (string.IsNullOrWhiteSpace(tg.TagText)) log.AppendLine("  ⚠ " + v.Name + ": material \"" + ((doc.GetElement(a.Item1) as Material)?.Name ?? "?") + "\" sem Descrição — o identificador sai vazio (preencha a Descrição do material)");
+                        doc.Regenerate();
+                        var elA = doc.GetElement(a.Item2.ElementId);
+                        if (elA != null && EhEquip(elA) && (string.IsNullOrWhiteSpace(tg.TagText) || (esperado != "" && tg.TagText != esperado))) { doc.Delete(tg.Id); n--; TextoEquip(elA, a.Item3, cab); log.AppendLine("  " + v.Name + ": identificador de " + NomeEl(elA) + " falhou — texto vermelho"); continue; }
+                        if (string.IsNullOrWhiteSpace(tg.TagText)) log.AppendLine("  ⚠ " + v.Name + ": material \"" + ((doc.GetElement(a.Item1) as Material)?.Name ?? "?") + "\" sem Descrição — o identificador sai vazio (preencha a Descrição do material)");
                     } catch (Exception ex) { log.AppendLine("  ⚠ " + v.Name + ": " + ((doc.GetElement(a.Item1) as Material)?.Name ?? "?") + " — " + ex.Message); }
+                }
+                foreach (var e in semFace.GroupBy(x => x.Id).Select(g => g.First())) {
+                    var bbq = e.get_BoundingBox(null); if (bbq == null) continue; var pq = NoPlano((bbq.Min + bbq.Max) / 2);
+                    double zq = Math.Min(pq.Z, zAnt - Pap(5)); zAnt = zq; var qq = dirH.Multiply(hCol) + dirV.Multiply(prof);
+                    try { TextoEquip(e, pq, new XYZ(qq.X, qq.Y, zq)); log.AppendLine("  " + v.Name + ": " + NomeEl(e) + " sem face para o identificador — texto vermelho"); } catch (Exception ex) { log.AppendLine("  ⚠ " + v.Name + ": " + NomeEl(e) + " — " + ex.Message); }
                 }
                 // calhas: identificador de calha do template ("VIZZE_ANOTAÇÃO CALHA"), linha de chamada até a calha, abaixo dos de material
                 if (tagCalha != null) {

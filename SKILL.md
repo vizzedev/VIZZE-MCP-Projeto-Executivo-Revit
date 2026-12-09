@@ -316,7 +316,8 @@ Rotina: `07_tabelas_esquadrias.cs` ["refazer" sobrescreve o que já estiver pree
   junto da parede esquerda; materiais com IDENTIFICADOR DE MATERIAL ("VIZZE_IDENTIFICADOR DE MATERIAL CORTE", mostra a
   Descrição do material — preencha a Descrição) — o Revit só resolve o texto na vista ABERTA e conforme onde o
   identificador nasce: a rotina abre cada corte e testa posições até o texto ser a Descrição esperada; calha usa o
-  identificador de calha (ela é presa ao telhado); laje da calçada não entra. Muro = parede cortada que não delimita
+  identificador de calha (ela é presa ao telhado); laje da calçada não entra. Equipamentos (caixa d'água, boiler, aquecedor,
+  condensadora): identificador primeiro; se falhar, texto vermelho com linha de chamada (resposta nº 11 + C14, 09/12/2026). Muro = parede cortada que não delimita
   ambiente interno e tem até 3 m. Cortes podem se chamar só "A".."D".
 - **Fachadas** (30/11/2026, `06_anotar_fachadas.cs` — menu 5.6 níveis e cotas, 5.4 identificação dos materiais): mesmas
   regras dos cortes. Níveis: se não aparecem na fachada, a extensão 3D não alcança o plano da elevação (no modelo do
