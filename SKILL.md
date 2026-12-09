@@ -165,6 +165,10 @@ Valem por cima do que `02_proposta.cs` e `06_cotar_pranchas.cs` (modo `layout`) 
 - **Número do comando** (resposta C1, 09/12/2026): o número vem do Comentários da luminária; `06_circuitos.cs` (menu 6.3b)
   escreve-o junto da luminária e do interruptor que a liga (ID do interruptor igual; sem ID, o mais próximo no ambiente,
   com aviso), em "VIZZE_TEXTO ARIAL 1,0 VERMELHO". O `06_textos.cs` não repete esse número como nota.
+- **Caderno de pintura** (resposta nº 17 + C20, 09/12/2026): `06_pintura.cs` (menu 6.5b) numera cada tinta/acabamento com nota
+  de texto 01, 02, 03… na face da parede, do lado do ambiente; ambiente todo igual = um número + "ACABAMENTO IGUAL EM
+  TODAS PAREDES"; lista "LEGENDA PINTURA" ao lado. Precisa de uma planta com "PINTURA" no nome; entra no detalhamento,
+  depois de esquadrias e bancadas.
 - **Cota do lote por fora, próxima dos muros, em TODOS os lados** (frente, laterais e fundos) — rotina
   `scripts/02_cotas_lote.cs` (`[vistas]`, `"refazer"`; padrão: TODAS as plantas — resposta nº 21 do arquiteto, 09/12/2026 —, menos as EXECUTIVO, que já têm o total do
   terreno na 3ª linha do `06_anotar_planta.cs`, e as ampliações). Uma cota
