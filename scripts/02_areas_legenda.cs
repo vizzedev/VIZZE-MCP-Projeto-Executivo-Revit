@@ -10,8 +10,11 @@
 //   "…PAVIMENTO TÉRREO" → linha "A = x M²"; "…PAVIMENTO SUPERIOR" → idem; "ÁREA PERMEÁVEL" → "A = x M²" + "%";
 //   "ÁREA DA PISCINA" → "A = x M²" (sem piscina: oculta na legenda a amostra e os textos da piscina);
 //   bloco "ÁREA DO TERRENO / ÁREA OCUPADA / ÁREA TOTAL CONSTRUÍDA"; corrige "PÁVIMENTO" e a hachura da amostra de cada pavimento.
-// Grava também nas Informações do projeto, se existirem: PAV. TÉRREO, PAV. SUPERIOR, ÁREA CONSTRUÍDA, ÁREA OCUPADA,
-//   ÁREA PERMEÁVEL, ÁREA PISCINA, TAXA DE OCUPAÇÃO, TAXA DE PERMEABILIDADE.
+// Grava TODOS os parâmetros de área e de cálculo urbanístico do carimbo (resposta nº 26 + C6 do arquiteto, 09/12/2026),
+//   nas Informações do projeto e nas instâncias do carimbo das folhas, reconhecidos pelo nome: área do lote/terreno
+//   (só se estiver vazia), área de cada pavimento ("PAV. TÉRREO", "ÁREA … SUPERIOR"…), área construída/total, ocupada,
+//   permeável, piscina, taxa de ocupação, taxa de permeabilidade, coeficiente de aproveitamento. Número ou texto
+//   ("x,xx m²", "x,xx %"). Parâmetro com ÁREA, TAXA, COEFICIENTE ou ÍNDICE no nome que a rotina não reconhece vai para o relatório.
 // parameters[0] = vista das hachuras (padrão: planta com "IMPLANTA" e "LAYOUT" no nome)
 // parameters[1] = legenda (padrão: legenda com "IMPLANTA" e "LAYOUT" no nome)
 // parameters[2] = "simular" só relata (não desenha nem grava)
@@ -141,11 +144,30 @@ try {
             if (rs != null) rs.Text = "ÁREA DO TERRENO:            " + N(aLote) + " m²\r\rÁREA OCUPADA:                 " + N(ocup) + "m²     " + N(ocup / aLote * 100) + " %\r\rÁREA TOTAL CONSTRUÍDA: " + N(constr) + "m²";
         } else log.AppendLine("⚠ legenda da implantação de layout não encontrada");
         // ----- Informações do projeto
-        var pi = doc.ProjectInformation;
-        Action<string, double, bool> Grava = (nome, val, area) => { var p = pi.LookupParameter(nome); if (p == null || p.IsReadOnly || p.StorageType != StorageType.Double) return; p.Set(area ? val / 0.092903 : val); };
-        foreach (var c in construida) Grava("PAV. " + Sem(Rot(c.Item1)).Replace("TERREO", "TÉRREO"), areas["PAV:" + Rot(c.Item1)], true);
-        Grava("ÁREA CONSTRUÍDA", constr, true); Grava("ÁREA OCUPADA", ocup, true); Grava("ÁREA PERMEÁVEL", areas["PERMEAVEL"], true); Grava("ÁREA PISCINA", areas["PISCINA"], true);
-        Grava("TAXA DE OCUPAÇÃO", Math.Round(ocup / aLote * 100, 2), false); Grava("TAXA DE PERMEABILIDADE", Math.Round(areas["PERMEAVEL"] / aLote * 100, 2), false);
+        /* resposta nº 26 + C6: todos os parâmetros de área e cálculo urbanístico do carimbo */
+        var donos = new List<Element> { doc.ProjectInformation };
+        donos.AddRange(new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_TitleBlocks).WhereElementIsNotElementType().ToElements());
+        int nGrav = 0; var naoRec = new HashSet<string>();
+        foreach (var dono in donos) foreach (Parameter p in dono.Parameters) {
+            if (p.Definition == null || p.IsReadOnly) continue;
+            var nm = Sem(p.Definition.Name).ToUpper(); bool ehArea = true; double? val = null;
+            var pavC = construida.FirstOrDefault(c => nm.Contains(Sem(Rot(c.Item1)).ToUpper()) && (nm.Contains("PAV") || nm.Contains("AREA")));
+            if (nm.Contains("TAXA") && nm.Contains("OCUPA")) { val = ocup / aLote * 100; ehArea = false; }
+            else if (nm.Contains("TAXA") && nm.Contains("PERMEA")) { val = areas["PERMEAVEL"] / aLote * 100; ehArea = false; }
+            else if (nm.Contains("COEFICIENTE") || nm.Contains("APROVEITAMENTO")) { val = constr / aLote; ehArea = false; }
+            else if (pavC != null) val = areas["PAV:" + Rot(pavC.Item1)];
+            else if (nm.Contains("AREA") && (nm.Contains("LOTE") || nm.Contains("TERRENO"))) { if (p.HasValue && ((p.StorageType == StorageType.Double && p.AsDouble() > 0) || (p.StorageType == StorageType.String && !string.IsNullOrWhiteSpace(p.AsString())))) continue; val = aLote; }
+            else if (nm.Contains("AREA") && nm.Contains("OCUPADA")) val = ocup;
+            else if (nm.Contains("AREA") && nm.Contains("PERMEAVEL")) val = areas["PERMEAVEL"];
+            else if (nm.Contains("AREA") && nm.Contains("PISCINA")) val = areas["PISCINA"];
+            else if (nm.Contains("AREA") && (nm.Contains("CONSTRUIDA") || nm.Contains("TOTAL"))) val = constr;
+            else { if (nm.Contains("AREA") || nm.Contains("TAXA") || nm.Contains("COEFICIENTE") || nm.Contains("INDICE")) naoRec.Add(p.Definition.Name); continue; }
+            try {
+                if (p.StorageType == StorageType.Double) { bool specArea = false; try { specArea = p.Definition.GetDataType() == SpecTypeId.Area; } catch { } p.Set(specArea ? val.Value / 0.092903 : Math.Round(val.Value, 2)); nGrav++; }
+                else if (p.StorageType == StorageType.String) { p.Set(N(val.Value) + (ehArea ? " m²" : nm.Contains("TAXA") ? " %" : "")); nGrav++; }
+            } catch { }
+        }
+        log.AppendLine("carimbo: " + nGrav + " parâmetro(s) de área/índice gravado(s)" + (naoRec.Count > 0 ? "; não reconhecidos (preencha à mão ou diga a regra): " + string.Join(", ", naoRec) : ""));
         if (simular) t.RollBack(); else t.Commit();
     }
     log.AppendLine("Lote " + N(aLote) + " m² | " + string.Join(" | ", construida.Select(c => Rot(c.Item1) + " " + N(areas["PAV:" + Rot(c.Item1)]))) + " | total construída " + N(areas["CONSTRUIDA"]) + " | ocupada " + N(areas["OCUPADA"]) + " (" + N(areas["OCUPADA"] / aLote * 100) + "%) | permeável " + N(areas["PERMEAVEL"]) + " (" + N(areas["PERMEAVEL"] / aLote * 100) + "%)" + (areas["PISCINA"] > 0 ? " | piscina " + N(areas["PISCINA"]) : " | sem piscina") + (simular ? " — SIMULAÇÃO, nada gravado" : ""));

@@ -6,15 +6,20 @@
 //   cotas     — INTERNAS (06_cotar_pranchas, modo corte): por ambiente cortado, piso acabado → forro → laje (com a espessura)
 //               → até a cobertura; linha total à esquerda com o piso de cada pavimento.
 //               EXTERNAS (esta rotina): de cada lado, 4 mm depois do muro ou da divisa (antes do símbolo do nível), piso acabado do térreo → topo do muro
-//               → topo da alvenaria mais alta (platibanda). Muro = parede cortada que não delimita ambiente interno e tem até
-//               3 m acima do térreo (a platibanda também não delimita ambiente, mas é alta).
+//               → PONTO MAIS ALTO DA COBERTURA (resposta nº 3 do arquiteto, 09/12/2026: do chão até o ponto mais alto do
+//               telhado; antes ia até a alvenaria mais alta). Referência no topo: face horizontal ou aresta horizontal mais alta
+//               do telhado cortado/visto; se o telhado não der referência acima da alvenaria, fica a alvenaria mais alta, com aviso.
+//               Muro = parede cortada que não delimita ambiente interno e tem até 3 m acima do térreo.
+//               INTERNAS: integrais, contínuas (06_cotar_pranchas, modo corte), como já era.
 //               Níveis: símbolo e nome de todos do mesmo lado (o da maioria); pontas estendidas para o texto não cruzar as cotas.
-//   ambientes — em cada ambiente cortado, centralizados no trecho cortado, um embaixo do outro: identificador "VZ-Identificador
-//               de Ambiente Corte" (base 6 mm de papel acima do piso) e, logo abaixo, o nível do piso acabado ("VZ-Nível Corte").
-//   elementos — identificador de material ("VZ-Identificador de Material Corte", Descrição do material) em telha, laje,
+//   ambientes — em cada ambiente cortado, no meio do trecho cortado (resposta nº 9 + C11 do arquiteto, 09/12/2026): bloco
+//               NOME + ÁREA + PERÍMETRO (tipo "VIZZE_NOME + ÁREA + PERÍMETRO" do identificador de ambiente; senão o de corte),
+//               alinhado ao centro, com a base 13 mm (papel) acima do piso; o nível ("VIZZE_NÍVEL CORTE") com a origem no
+//               piso acabado, no mesmo eixo. (Antes: base a 6 mm.)
+//   elementos — identificador de material ("VIZZE_IDENTIFICADOR DE MATERIAL CORTE", Descrição do material) em telha, laje,
 //               forro, pingadeira, calha, rufo, caixa d'água, boiler; "REVEST." e "PISO" (texto) em cada ambiente.
 // parameters[2] = "refazer" apaga antes o que a rotina faz em cada modo (cotas do tipo da escala, identificadores de
-//                 ambiente, níveis "VZ-Nível Corte", chamadas vermelhas)
+//                 ambiente, níveis "VIZZE_NÍVEL CORTE", chamadas vermelhas)
 // Uma transação por etapa ("Skill: …"; no menu tudo vira uma ação só, Ctrl+Z). Não salva.
 Func<int, string> P = i => parameters != null && parameters.Length > i ? ((parameters[i] as string) ?? "").Trim() : "";
 var doc = document;
@@ -23,6 +28,50 @@ Func<string, string> Sem = s => new string((s ?? "").Normalize(System.Text.Norma
 var modo = P(1) == "" ? "tudo" : P(1).ToLower();
 bool refazer = P(2).ToLower() == "refazer";
 var log = new System.Text.StringBuilder();
+/* nomenclatura única do escritório (config\nomenclatura.json): procura o nome VIZZE_ e depois os antigos, nessa ordem;
+   sem o json usa a lista escrita no script. Avisa quando acha só um nome antigo. */
+var __nomesVZ = new Dictionary<string, string[]>();
+try {
+    var __pastasVZ = new List<string>();
+    var __cfgVZ = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SkillExecutivoRevit", "config.json");
+    if (System.IO.File.Exists(__cfgVZ)) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__cfgVZ))) {
+        System.Text.Json.JsonElement __p;
+        if (__j.RootElement.TryGetProperty("pastaBase", out __p) && __p.ValueKind == System.Text.Json.JsonValueKind.String) { __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "config")); __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "skill", "config")); }
+    }
+    __pastasVZ.Add(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VZExecutivo", "rotinas"));
+    var __arqVZ = __pastasVZ.Select(p => System.IO.Path.Combine(p, "nomenclatura.json")).FirstOrDefault(System.IO.File.Exists);
+    if (__arqVZ != null) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__arqVZ))) {
+        foreach (var __k in __j.RootElement.EnumerateObject()) {
+            if (__k.Value.ValueKind != System.Text.Json.JsonValueKind.Object) continue;
+            var __l = new List<string>(); System.Text.Json.JsonElement __v;
+            if (__k.Value.TryGetProperty("nome", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__v.GetString());
+            if (__k.Value.TryGetProperty("antigos", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.Array)
+                foreach (var __a in __v.EnumerateArray()) if (__a.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__a.GetString());
+            if (__l.Count > 0) __nomesVZ[__k.Name] = __l.ToArray();
+        }
+    }
+} catch { }
+Func<string, string[], string[]> NomesVZ = (chave, padrao) => { string[] l; return __nomesVZ.TryGetValue(chave, out l) ? l : padrao; };
+var __avisadosVZ = new HashSet<string>();
+Action<string, string> AvisoNomeVZ = (usado, novo) => { if (!string.Equals(usado, novo, StringComparison.OrdinalIgnoreCase) && __avisadosVZ.Add(usado)) log.AppendLine("⚠ nome antigo em uso: \"" + usado + "\" (o padrão agora é \"" + novo + "\")"); };
+Func<IEnumerable<Element>, string[], Element> AcharNomeVZ = (els, nomes) => {
+    var lista = els.ToList();
+    foreach (var n in nomes) {
+        var e = lista.FirstOrDefault(x => string.Equals((x is FamilySymbol ? ((FamilySymbol)x).FamilyName : x.Name ?? "").Trim(), n.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (e != null) { AvisoNomeVZ(n, nomes[0]); return e; }
+    }
+    return null;
+};
+/* nome sem o prefixo do escritório (VIZZE_, VZ-, .VIZZE_), em maiúsculas: compara "VZ-PLANTA BAIXA EXECUTIVO" com "VIZZE_PLANTA BAIXA EXECUTIVO" */
+Func<string, string> SemPrefixoVZ = n => { var s = System.Text.RegularExpressions.Regex.Replace((n ?? "").Trim().TrimStart('.').ToUpperInvariant(), @"^(VIZZE|VZ)\s*[-_ ]\s*", ""); return System.Text.RegularExpressions.Regex.Replace(s.Replace('_', ' '), @"\s+", " ").Trim(); };
+Func<IEnumerable<View>, string, View> ModeloVZ = (mods, nome) => {
+    var l = mods.Where(m => m.IsTemplate).ToList();
+    var exato = l.FirstOrDefault(m => m.Name == nome); if (exato != null) return exato;
+    var alvo = SemPrefixoVZ(nome);
+    var achado = l.Where(m => SemPrefixoVZ(m.Name) == alvo).OrderByDescending(m => m.Name.StartsWith("VIZZE_")).FirstOrDefault();
+    if (achado != null && !achado.Name.StartsWith("VIZZE_")) AvisoNomeVZ(achado.Name, "VIZZE_" + alvo);
+    return achado;
+};
 
 // cortes
 var lista = P(0) != "" ? P(0).Split(';').Select(s => s.Trim()).Where(s => s != "").ToList() : null;
@@ -66,7 +115,7 @@ EventHandler<Autodesk.Revit.DB.Events.FailuresProcessingEventArgs> __avisos = (_
 if (modo == "cotas" || modo == "tudo") {
     log.AppendLine("COTAS INTERNAS (piso → forro → laje → cobertura):");
     Rodar("06_cotar_pranchas.cs", new[] { nomes, "corte", refazer ? "refazer" : "" });
-    log.AppendLine("COTAS EXTERNAS (piso → muro → platibanda):");
+    log.AppendLine("COTAS EXTERNAS (piso → muro → ponto mais alto da cobertura):");
     doc.Application.FailuresProcessing += __avisos;
     try {
     using (var t = new Transaction(doc, "Skill: cotas externas dos cortes")) {
@@ -76,7 +125,8 @@ if (modo == "cotas" || modo == "tudo") {
             var dirH = v.RightDirection; var dirV = v.ViewDirection; double prof = v.CropBox.Transform.Origin.DotProduct(dirV);
             Func<double, double, XYZ> Pt = (h, z) => { var q = dirH.Multiply(h) + dirV.Multiply(prof); return new XYZ(q.X, q.Y, z); };
             var tipo = new FilteredElementCollector(doc).OfClass(typeof(DimensionType)).Cast<DimensionType>()
-                .Where(d => d.StyleType == DimensionStyleType.Linear && d.Name.StartsWith("VZ-Cota 1-")).OrderBy(d => { var m = System.Text.RegularExpressions.Regex.Match(d.Name, @"1-(\d+)"); return m.Success ? Math.Abs(int.Parse(m.Groups[1].Value) - esc) : 999; }).FirstOrDefault();
+                .Where(d => d.StyleType == DimensionStyleType.Linear && (Sem(d.Name).Contains("EXECUTIVO") && !Sem(d.Name).Contains("AZUL") || NomesVZ("cota_escala_prefixo", new[] { "VIZZE_COTA 1-", "VZ-Cota 1-" }).Any(px => d.Name.StartsWith(px, StringComparison.OrdinalIgnoreCase))))
+                .OrderBy(d => Sem(d.Name).Contains("EXECUTIVO") ? 0 : 1).ThenBy(d => { var m = System.Text.RegularExpressions.Regex.Match(d.Name, @"1-(\d+)"); return m.Success ? Math.Abs(int.Parse(m.Groups[1].Value) - esc) : 999; }).FirstOrDefault();   /* executiva vermelha (resposta nº 25, 09/12/2026) */
             var go = new Options { ComputeReferences = true, View = v };
             // paredes cortadas: (posição h no corte, topo, referência da face de cima, é muro)
             var cortadas = new List<Tuple<double, double, Reference, bool>>();
@@ -111,14 +161,30 @@ if (modo == "cotas" || modo == "tudo") {
                         if (pisoRef == null || pf.Origin.Z > pisoZ) { pisoRef = pf.Reference; pisoZ = pf.Origin.Z; } } }
             }
             if (pisoRef == null) { log.AppendLine("  " + v.Name + ": piso acabado do térreo não encontrado no corte"); continue; }
+            /* ponto mais alto da cobertura (resposta nº 3, 09/12/2026): face ou aresta horizontal mais alta dos telhados da vista */
+            Reference topoRef = maisAlta.Item3; double topoZ = maisAlta.Item2; string topoDe = "alvenaria mais alta"; double zTelhadoMax = double.MinValue;
+            var candTopo = new List<Tuple<double, Reference, int>>();
+            foreach (var rf in new FilteredElementCollector(doc, v.Id).OfCategory(BuiltInCategory.OST_Roofs).WhereElementIsNotElementType()) {
+                GeometryElement ge; try { ge = rf.get_Geometry(go); } catch { continue; }
+                foreach (var g in ge) { var so = g as Solid; if (so == null || so.Faces.Size == 0) continue;
+                    foreach (Face fc in so.Faces) { var pf = fc as PlanarFace; if (pf != null && pf.Reference != null && pf.FaceNormal.Z > 0.999) candTopo.Add(Tuple.Create(pf.Origin.Z, pf.Reference, 0)); }
+                    foreach (Edge ed in so.Edges) { var cv = ed.AsCurve(); if (cv == null) continue; var a0 = cv.GetEndPoint(0); var a1 = cv.GetEndPoint(1);
+                        zTelhadoMax = Math.Max(zTelhadoMax, Math.Max(a0.Z, a1.Z));
+                        if (ed.Reference == null || Math.Abs(a0.Z - a1.Z) > F(0.001)) continue;
+                        var dd = (a1 - a0).Normalize(); candTopo.Add(Tuple.Create(a0.Z, ed.Reference, Math.Abs(dd.DotProduct(dirV)) < 0.99 ? 1 : 2)); } }
+            }
+            var melhorTopo = candTopo.Where(c => c.Item1 > topoZ + F(0.01)).OrderByDescending(c => Math.Round(c.Item1 * 304.8)).ThenBy(c => c.Item3).FirstOrDefault();
+            if (melhorTopo != null) { topoRef = melhorTopo.Item2; topoZ = melhorTopo.Item1; topoDe = "ponto mais alto da cobertura"; }
+            if (zTelhadoMax > topoZ + F(0.05)) log.AppendLine("  ⚠ " + v.Name + ": o telhado vai até " + (zTelhadoMax * 0.3048).ToString("0.00") + " m, mas não deu referência horizontal lá; a cota externa vai até " + topoDe + " (" + (topoZ * 0.3048).ToString("0.00") + " m)");
             int n = 0; var hExts = new double[] { double.NaN, double.NaN };
             foreach (var lado in new[] { -1, 1 }) {
                 var muros = cortadas.Where(c => c.Item4 && (lado < 0 ? c.Item1 < hP0 + F(0.01) : c.Item1 > hP1 - F(0.01))).OrderBy(c => lado * c.Item1).ToList();
                 var muro = muros.LastOrDefault();   // o mais de fora
                 var refs = new ReferenceArray(); refs.Append(pisoRef);
                 double zTopo = pisoZ;
-                if (muro != null && muro.Item2 > pisoZ + F(0.05) && muro.Item2 < maisAlta.Item2 - F(0.05)) { refs.Append(muro.Item3); zTopo = muro.Item2; }
-                refs.Append(maisAlta.Item3); zTopo = maisAlta.Item2;
+                if (muro != null && muro.Item2 > pisoZ + F(0.05) && muro.Item2 < topoZ - F(0.05)) { refs.Append(muro.Item3); zTopo = muro.Item2; }
+                var refsAlv = new ReferenceArray(); foreach (Reference rr in refs) refsAlv.Append(rr); refsAlv.Append(maisAlta.Item3);
+                refs.Append(topoRef); zTopo = topoZ;
                 // colada no desenho (regra 30/11/2026): 4 mm (papel) depois do muro cortado ou da divisa do lote — o que estiver mais
                 // para fora, limitado ao recorte da vista — e sempre antes do símbolo do nível (ponta da linha de nível)
                 var hLote = lote.SelectMany(b => new[] { b.Min.DotProduct(dirH), b.Max.DotProduct(dirH), new XYZ(b.Min.X, b.Max.Y, 0).DotProduct(dirH), new XYZ(b.Max.X, b.Min.Y, 0).DotProduct(dirH) }).ToList();
@@ -133,7 +199,9 @@ if (modo == "cotas" || modo == "tudo") {
                     if (lado * (hExt - ponta) > -Pap(3)) hExt = ponta - lado * Pap(3); }   // não passa do símbolo do nível
                 hExts[lado < 0 ? 0 : 1] = hExt;
                 try {
-                    var dm = doc.Create.NewDimension(v, Line.CreateBound(Pt(hExt, pisoZ), Pt(hExt, zTopo)), refs);
+                    Dimension dm;
+                    try { dm = doc.Create.NewDimension(v, Line.CreateBound(Pt(hExt, pisoZ), Pt(hExt, zTopo)), refs); }
+                    catch when (topoRef != maisAlta.Item3) { dm = doc.Create.NewDimension(v, Line.CreateBound(Pt(hExt, pisoZ), Pt(hExt, maisAlta.Item2)), refsAlv); log.AppendLine("  ⚠ " + v.Name + ": a referência do telhado não aceitou cota; ficou até a alvenaria mais alta"); }
                     if (tipo != null) dm.ChangeTypeId(tipo.Id);
                     n++;
                 } catch (Exception ex) { log.AppendLine("  ⚠ " + v.Name + " lado " + (lado < 0 ? "esquerdo" : "direito") + ": " + ex.Message); }
@@ -196,7 +264,7 @@ if (modo == "cotas" || modo == "tudo") {
                 if (mantidos.Any(z => Math.Abs(z - p.Item1.Elevation) < Pap(4))) { try { p.Item1.HideBubbleInView(ladoEsq ? p.Item2 : p.Item3, v); log.AppendLine("  " + v.Name + ": símbolo do nível " + p.Item1.Name + " escondido (coincide com outro nível)"); } catch { } }
                 else mantidos.Add(p.Item1.Elevation);
             }
-            log.AppendLine("  " + v.Name + ": " + n + " cadeia(s) externa(s) — piso " + (pisoZ * 0.3048).ToString("0.00") + " → " + (cortadas.Any(c => c.Item4) ? "muro → " : "(sem muro cortado) → ") + "alvenaria mais alta " + (maisAlta.Item2 * 0.3048).ToString("0.00") + " m");
+            log.AppendLine("  " + v.Name + ": " + n + " cadeia(s) externa(s) — piso " + (pisoZ * 0.3048).ToString("0.00") + " → " + (cortadas.Any(c => c.Item4) ? "muro → " : "(sem muro cortado) → ") + topoDe + " " + (topoZ * 0.3048).ToString("0.00") + " m");
         }
         t.Commit();
     }
@@ -206,10 +274,12 @@ if (modo == "cotas" || modo == "tudo") {
 // ---------- AMBIENTES E NÍVEIS ----------
 if (modo == "ambientes" || modo == "tudo") {
     log.AppendLine("AMBIENTES E NÍVEIS:");
-    var tagCorte = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_RoomTags).OfClass(typeof(FamilySymbol)).Cast<FamilySymbol>().FirstOrDefault(s => Sem(s.FamilyName).Contains("CORTE"));
+    var tagsAmb = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_RoomTags).OfClass(typeof(FamilySymbol)).Cast<FamilySymbol>().ToList();
+    var tagCorte = tagsAmb.FirstOrDefault(s => Sem(s.Name).Contains("NOME") && Sem(s.Name).Contains("AREA") && Sem(s.Name).Contains("PERIMETRO"))
+        ?? tagsAmb.FirstOrDefault(s => Sem(s.FamilyName).Contains("CORTE"));
     var nivelCorte = new FilteredElementCollector(doc).OfClass(typeof(SpotDimensionType)).Cast<SpotDimensionType>().FirstOrDefault(s => Sem(s.Name).Contains("NIVEL CORTE"));
-    if (tagCorte == null) log.AppendLine("  ⚠ identificador \"VZ-Identificador de Ambiente Corte\" não carregado — usa o padrão do projeto");
-    if (nivelCorte == null) log.AppendLine("  ⚠ tipo de cota de elevação \"VZ-Nível Corte\" não encontrado — usa o padrão do projeto");
+    if (tagCorte == null) log.AppendLine("  ⚠ identificador \"VIZZE_IDENTIFICADOR DE AMBIENTE CORTE\" não carregado — usa o padrão do projeto");
+    if (nivelCorte == null) log.AppendLine("  ⚠ tipo de cota de elevação \"VIZZE_NÍVEL CORTE\" não encontrado — usa o padrão do projeto");
     doc.Application.FailuresProcessing += __avisos;
     try {
     using (var t = new Transaction(doc, "Skill: ambientes e níveis dos cortes")) {
@@ -247,11 +317,11 @@ if (modo == "ambientes" || modo == "tudo") {
                     var tg = doc.Create.NewRoomTag(new LinkElementId(r.Id), new UV(0, 0), v.Id);
                     if (tg != null) {
                         if (tagCorte != null) tg.ChangeTypeId(tagCorte.Id);
-                        // centralizado no trecho cortado; a base do identificador fica 6 mm (papel) acima do piso, logo acima do nível
+                        /* centralizado no trecho cortado; base do bloco a 13 mm (papel) acima do piso (resposta nº 9) */
                         var alvo = Pt(hm, zPiso + F(1.0)); var atual = (tg.Location as LocationPoint)?.Point ?? tg.TagHeadPosition;
                         ElementTransformUtils.MoveElement(doc, tg.Id, alvo - atual); doc.Regenerate();
                         var bt = tg.get_BoundingBox(v);
-                        if (bt != null) { var cH = ((bt.Min + bt.Max) / 2).DotProduct(dirH); ElementTransformUtils.MoveElement(doc, tg.Id, dirH.Multiply(hm - cH) + XYZ.BasisZ.Multiply(zPiso + Pap(6) - bt.Min.Z)); }
+                        if (bt != null) { var cH = ((bt.Min + bt.Max) / 2).DotProduct(dirH); ElementTransformUtils.MoveElement(doc, tg.Id, dirH.Multiply(hm - cH) + XYZ.BasisZ.Multiply(zPiso + Pap(13) - bt.Min.Z)); }
                         nT++;
                     }
                 } catch (Exception ex) { log.AppendLine("  ⚠ " + v.Name + " / " + r.Name + ": identificador — " + ex.Message); }
@@ -273,15 +343,19 @@ if (modo == "ambientes" || modo == "tudo") {
 
 // ---------- ELEMENTOS ----------
 // Identificador de MATERIAL (regra do arquiteto, 30/11/2026): laje, forro, telha, calha, rufo, pingadeira, caixa d'água, boiler
-// ganham "VZ-Identificador de Material Corte" (mostra a Descrição do material) com linha de chamada até o elemento, numa coluna
+// ganham "VIZZE_IDENTIFICADOR DE MATERIAL CORTE" (mostra a Descrição do material) com linha de chamada até o elemento, numa coluna
 // à direita, por fora das cotas externas. Um por material (o elemento mais alto), escalonados a no mínimo 5 mm no papel.
 // Material identificado = o principal do elemento (maior volume: na laje, o concreto; não o contrapiso).
 // REVEST. e PISO de cada ambiente continuam como texto (06_textos, modo corte, sem as chamadas).
+// EQUIPAMENTOS (caixa d'água, boiler, aquecedor, reservatório, condensadora; resposta nº 11 + C14 do arquiteto, 09/12/2026):
+// identificador PRIMEIRO; se ele falhar (sem face para marcar, texto vazio ou diferente da Descrição), sai o identificador e
+// entra texto vermelho com o nome do equipamento e linha de chamada até ele — "VIZZE_TEXTO ARIAL 1,5 VERMELHO" a 1:75 e
+// "VIZZE_TEXTO ARIAL 1,0 VERMELHO" a 1:50.
 if (modo == "elementos" || modo == "tudo") {
     log.AppendLine("IDENTIFICAÇÃO DOS ELEMENTOS (identificador de material):");
     var tagMat = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_MaterialTags).OfClass(typeof(FamilySymbol)).Cast<FamilySymbol>()
-        .OrderBy(s => Sem(s.FamilyName).Contains("MATERIAL CORTE") ? 0 : Sem(s.FamilyName).StartsWith("VZ") ? 1 : 2).FirstOrDefault();
-    if (tagMat == null) log.AppendLine("  ⚠ nenhum identificador de material carregado (\"VZ-Identificador de Material Corte\")");
+        .OrderBy(s => Sem(s.FamilyName).Contains("MATERIAL CORTE") ? 0 : (Sem(s.FamilyName).StartsWith("VIZZE") || Sem(s.FamilyName).StartsWith("VZ")) ? 1 : 2).FirstOrDefault();
+    if (tagMat == null) log.AppendLine("  ⚠ nenhum identificador de material carregado (\"VIZZE_IDENTIFICADOR DE MATERIAL CORTE\")");
     else {
         doc.Application.FailuresProcessing += __avisos;
         try {
@@ -310,7 +384,9 @@ if (modo == "elementos" || modo == "tudo") {
                 cand.AddRange(Vis(BuiltInCategory.OST_Fascia));   // calha: identificador de calha (abaixo), não de material — ela é presa ao telhado
                 cand.AddRange(Vis(BuiltInCategory.OST_Cornices).Concat(Vis(BuiltInCategory.OST_GenericModel)).Where(e => { var n = NomeEl(e); return n.Contains("PINGADEIRA") || n.Contains("RUFO") || n.Contains("CALHA"); }));
                 cand.AddRange(Vis(BuiltInCategory.OST_PlumbingFixtures).Concat(Vis(BuiltInCategory.OST_MechanicalEquipment)).Concat(Vis(BuiltInCategory.OST_GenericModel)).Concat(Vis(BuiltInCategory.OST_SpecialityEquipment))
-                    .Where(e => { var n = NomeEl(e); return n.Contains("CAIXA D") || n.Contains("RESERVATORIO") || n.Contains("BOILER") || n.Contains("AQUECEDOR"); }));
+                    .Where(e => { var n = NomeEl(e); return n.Contains("CAIXA D") || n.Contains("RESERVATORIO") || n.Contains("BOILER") || n.Contains("AQUECEDOR") || n.Contains("CONDENSADORA"); }));
+                Func<Element, bool> EhEquip = e => { var n = NomeEl(e); return n.Contains("CAIXA D") || n.Contains("RESERVATORIO") || n.Contains("BOILER") || n.Contains("AQUECEDOR") || n.Contains("CONDENSADORA"); };
+                var semFace = new List<Element>();
                 // para cada elemento: material principal e face (desta vista) com esse material mais perto do plano do corte
                 var go = new Options { ComputeReferences = true, View = v };
                 var alvos = new List<Tuple<ElementId, Reference, XYZ, double>>();   // material, face, ponto no elemento, z
@@ -328,17 +404,27 @@ if (modo == "elementos" || modo == "tudo") {
                     var faces = solidos.SelectMany(so => so.Faces.Cast<Face>()).OfType<PlanarFace>().Where(pf => mats.Count == 1 || pf.MaterialElementId == principal).ToList();
                     var noCorte = faces.Where(pf => Math.Abs(Math.Abs(pf.FaceNormal.DotProduct(dirV)) - 1) < 1e-3 && Math.Abs(pf.Origin.DotProduct(dirV) - prof) < F(0.02)).OrderByDescending(pf => pf.Area).FirstOrDefault();
                     var face = noCorte ?? faces.Where(pf => pf.FaceNormal.DotProduct(dirV) > 0.99).OrderByDescending(pf => pf.Origin.DotProduct(dirV)).ThenByDescending(pf => pf.Area).FirstOrDefault();
-                    if (face == null) continue;
+                    if (face == null) { if (EhEquip(e)) semFace.Add(e); continue; }
                     XYZ ponto = null; var bbu = face.GetBoundingBox();
                     var uvC = new UV((bbu.Min.U + bbu.Max.U) / 2, (bbu.Min.V + bbu.Max.V) / 2);
                     if (face.IsInside(uvC)) ponto = face.Evaluate(uvC);
                     else for (int iu = 1; iu < 10 && ponto == null; iu++) for (int iv = 1; iv < 10 && ponto == null; iv++) { var u2 = new UV(bbu.Min.U + (bbu.Max.U - bbu.Min.U) * iu / 10, bbu.Min.V + (bbu.Max.V - bbu.Min.V) * iv / 10); if (face.IsInside(u2)) ponto = face.Evaluate(u2); }
-                    if (ponto == null) continue;
+                    if (ponto == null) { if (EhEquip(e)) semFace.Add(e); continue; }
                     alvos.Add(Tuple.Create(principal, new Reference(e), ponto, ponto.Z));
                 }
                 // um por material (o mais alto), de cima para baixo
                 var unicos = alvos.GroupBy(a => a.Item1).Select(g => g.OrderByDescending(a => a.Item4).First()).OrderByDescending(a => a.Item4).ToList();
-                if (unicos.Count == 0) { log.AppendLine("  " + v.Name + ": nenhum elemento a identificar (laje, forro, telha, calha, pingadeira, caixa d'água, boiler)"); continue; }
+                if (unicos.Count == 0 && semFace.Count == 0) { log.AppendLine("  " + v.Name + ": nenhum elemento a identificar (laje, forro, telha, calha, pingadeira, caixa d'água, boiler)"); continue; }
+                /* texto vermelho de reserva para equipamento (resposta nº 11 + C14) */
+                var tiposTx = new FilteredElementCollector(doc).OfClass(typeof(TextNoteType)).Cast<TextNoteType>().ToList();
+                var tVerm = AcharNomeVZ(tiposTx.Cast<Element>(), esc >= 75 ? NomesVZ("texto_arial_1_5_vermelho", new[] { "VIZZE_TEXTO ARIAL 1,5 VERMELHO" }) : NomesVZ("texto_arial_1_0_vermelho", new[] { "VIZZE_TEXTO ARIAL 1,0 VERMELHO" })) as TextNoteType
+                    ?? tiposTx.Where(tt => Sem(tt.Name).Contains("VERMELHO")).OrderBy(tt => Math.Abs((tt.get_Parameter(BuiltInParameter.TEXT_SIZE)?.AsDouble() ?? 0) * 304.8 - (esc >= 75 ? 1.5 : 1.0))).FirstOrDefault();
+                int nTxt = 0;
+                Action<Element, XYZ, XYZ> TextoEquip = (e, ponto, cabeca) => {
+                    if (tVerm == null) { log.AppendLine("  ⚠ " + v.Name + ": sem tipo de texto vermelho para " + NomeEl(e)); return; }
+                    var nm = System.Text.RegularExpressions.Regex.Replace(((e as FamilyInstance)?.Symbol.FamilyName ?? doc.GetElement(e.GetTypeId())?.Name ?? "EQUIPAMENTO").ToUpper(), @"^(VIZZE|VZ)\s*[-_ ]\s*", "");
+                    var tn = TextNote.Create(doc, v.Id, cabeca, nm, tVerm.Id); var ld = tn.AddLeader(TextNoteLeaderTypes.TNLT_STRAIGHT_L); ld.End = ponto; nTxt++;
+                };
                 // coluna à direita, por fora das paredes, da divisa do lote e das cotas externas
                 var hParedes = new FilteredElementCollector(doc, v.Id).OfClass(typeof(Wall)).Select(w => w.get_BoundingBox(null)).Where(b => b != null).SelectMany(b => new[] { b.Min.DotProduct(dirH), b.Max.DotProduct(dirH) }).ToList();
                 var hLote = lote.SelectMany(b => new[] { b.Min.DotProduct(dirH), b.Max.DotProduct(dirH), new XYZ(b.Min.X, b.Max.Y, 0).DotProduct(dirH), new XYZ(b.Max.X, b.Min.Y, 0).DotProduct(dirH) }).ToList();
@@ -366,10 +452,18 @@ if (modo == "elementos" || modo == "tudo") {
                         }
                         tg.LeaderEndCondition = LeaderEndCondition.Free; tg.SetLeaderEnd(tg.GetTaggedReferences().First(), a.Item3);
                         tg.TagHeadPosition = cab; n++;
-                        doc.Regenerate(); if (string.IsNullOrWhiteSpace(tg.TagText)) log.AppendLine("  ⚠ " + v.Name + ": material \"" + ((doc.GetElement(a.Item1) as Material)?.Name ?? "?") + "\" sem Descrição — o identificador sai vazio (preencha a Descrição do material)");
+                        doc.Regenerate();
+                        var elA = doc.GetElement(a.Item2.ElementId);
+                        if (elA != null && EhEquip(elA) && (string.IsNullOrWhiteSpace(tg.TagText) || (esperado != "" && tg.TagText != esperado))) { doc.Delete(tg.Id); n--; TextoEquip(elA, a.Item3, cab); log.AppendLine("  " + v.Name + ": identificador de " + NomeEl(elA) + " falhou — texto vermelho"); continue; }
+                        if (string.IsNullOrWhiteSpace(tg.TagText)) log.AppendLine("  ⚠ " + v.Name + ": material \"" + ((doc.GetElement(a.Item1) as Material)?.Name ?? "?") + "\" sem Descrição — o identificador sai vazio (preencha a Descrição do material)");
                     } catch (Exception ex) { log.AppendLine("  ⚠ " + v.Name + ": " + ((doc.GetElement(a.Item1) as Material)?.Name ?? "?") + " — " + ex.Message); }
                 }
-                // calhas: identificador de calha do template ("VZ-Anotação Calha"), linha de chamada até a calha, abaixo dos de material
+                foreach (var e in semFace.GroupBy(x => x.Id).Select(g => g.First())) {
+                    var bbq = e.get_BoundingBox(null); if (bbq == null) continue; var pq = NoPlano((bbq.Min + bbq.Max) / 2);
+                    double zq = Math.Min(pq.Z, zAnt - Pap(5)); zAnt = zq; var qq = dirH.Multiply(hCol) + dirV.Multiply(prof);
+                    try { TextoEquip(e, pq, new XYZ(qq.X, qq.Y, zq)); log.AppendLine("  " + v.Name + ": " + NomeEl(e) + " sem face para o identificador — texto vermelho"); } catch (Exception ex) { log.AppendLine("  ⚠ " + v.Name + ": " + NomeEl(e) + " — " + ex.Message); }
+                }
+                // calhas: identificador de calha do template ("VIZZE_ANOTAÇÃO CALHA"), linha de chamada até a calha, abaixo dos de material
                 if (tagCalha != null) {
                     foreach (var gc in Vis(BuiltInCategory.OST_Gutter).GroupBy(x => x.GetTypeId()).Select(g => g.First())) {
                         var bbc = gc.get_BoundingBox(null); if (bbc == null) continue; var pc = NoPlano((bbc.Min + bbc.Max) / 2);

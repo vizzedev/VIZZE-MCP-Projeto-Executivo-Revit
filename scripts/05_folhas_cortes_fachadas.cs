@@ -1,12 +1,13 @@
-﻿// SKILL EXECUTIVO REVIT — Fase 5: folhas dos CORTES e das FACHADAS, 2 vistas por folha (regra do arquiteto, 30/11/2026)
+// SKILL EXECUTIVO REVIT — Fase 5: folhas dos CORTES e das FACHADAS: 2 vistas + 2 perspectivas por folha
+// (resposta nº 2 do arquiteto, 09/12/2026; antes: 2 vistas por folha, 30/11/2026)
 // send_code_to_revit · transactionMode "none" · precisa do suplemento VZ Executivo (chama 05_folha_destino.cs)
-// Anotados (níveis à esquerda, cotas dos dois lados, identificadores à direita), cada corte/fachada a 1:50 fica com cerca de
-// 360 × 190 mm: 4 vistas + perspectivas não cabem numa folha com o carimbo. Regra: 2 vistas por folha, empilhadas à esquerda;
-// a perspectiva de cada par à direita, acima do carimbo. Folhas do grupo EXECUTIVO (05_folha_destino, chaves cortes:1, cortes:2,
-// fachadas:1, fachadas:2 …); nunca folha solta.
+// Escala (resposta nº 1, 09/12/2026): 1:50 por padrão; 1:75 só quando a 1:50 não couber na folha. Se o modelo de vista
+// trava a escala, usa o modelo "<nome do modelo> 1-75" (ou "1:75") quando existir; senão avisa. O modelo não é alterado.
+// Regra: 2 vistas por folha, empilhadas à esquerda; as 2 perspectivas da folha à direita, acima do carimbo. Folhas do
+// grupo EXECUTIVO (05_folha_destino, chaves cortes:1, cortes:2, fachadas:1, fachadas:2 …); nunca folha solta.
 // parameters[0] = cortes | fachadas
-// Pares: cortes pela letra (A+B, C+D…), cada um com a "PERSPECTIVA CORTE <letra>" do par; fachadas FRONTAL+POSTERIOR e
-// LATERAL DIREITA+ESQUERDA, as "PERSPECTIVA LATERAL …" com as laterais (outras perspectivas de fachada vão com o 1º par).
+// Cortes pela letra (A+B, C+D…), cada folha com as "PERSPECTIVA CORTE <letra>" dos seus cortes (no máximo 2).
+// Fachadas: FRONTAL+POSTERIOR, depois LATERAIS; perspectivas de fachada 2 por folha (as não laterais primeiro).
 // Vista que está em outra folha é tirada de lá e colocada aqui (mesmo tipo de título). Confere área útil e sobreposição.
 Func<int, string> P = i => parameters != null && parameters.Length > i ? ((parameters[i] as string) ?? "").Trim() : "";
 var doc = document;
@@ -23,17 +24,17 @@ if (tipo == "cortes") {
     Func<View, string> Letra = v => { var m = System.Text.RegularExpressions.Regex.Match(Sem(v.Name), @"([A-Z])\s*$"); return m.Success ? m.Groups[1].Value : v.Name; };
     for (int i = 0; i < cortes.Count; i += 2) {
         var vs = cortes.Skip(i).Take(2).Cast<View>().ToList(); var letras = vs.Select(Letra).ToList();
-        pares.Add(Tuple.Create(vs, persp.Where(p => Sem(p.Name).Contains("CORTE") && letras.Contains(Letra(p))).Cast<View>().ToList()));
+        pares.Add(Tuple.Create(vs, persp.Where(p => Sem(p.Name).Contains("CORTE") && letras.Contains(Letra(p))).OrderBy(p => p.Name).Take(2).Cast<View>().ToList()));
     }
 } else {
     var fach = todas.OfType<ViewSection>().Where(v => v.ViewType == ViewType.Elevation && Sem(v.Name).StartsWith("FACHADA")).ToList();
     var frente = fach.Where(v => Sem(v.Name).Contains("FRONTAL") || Sem(v.Name).Contains("POSTERIOR")).OrderBy(v => Sem(v.Name).Contains("FRONTAL") ? 0 : 1).Cast<View>().ToList();
     var lados = fach.Where(v => !frente.Contains(v)).OrderBy(v => v.Name).Cast<View>().ToList();
-    var pFach = persp.Where(p => !Sem(p.Name).Contains("CORTE")).Cast<View>().ToList();
-    var pLat = pFach.Where(p => Sem(p.Name).Contains("LATERAL")).ToList();
-    if (frente.Count > 0) pares.Add(Tuple.Create(frente, pFach.Where(p => !pLat.Contains(p)).ToList()));
-    for (int i = 0; i < lados.Count; i += 2) pares.Add(Tuple.Create(lados.Skip(i).Take(2).ToList(), i == 0 ? pLat : new List<View>()));
-    if (frente.Count == 0 && pares.Count > 0) pares[0] = Tuple.Create(pares[0].Item1, pFach);
+    /* a FACHADA FRONTAL - SEM MURO continua existindo (resposta C7, 09/12/2026): vai por último, na 3ª folha, para nenhuma folha passar de 2 vistas + 2 perspectivas */
+    var ordem = frente.Concat(lados).OrderBy(v => Sem(v.Name).Contains("SEM MURO") ? 1 : 0).ToList();
+    var pFach = persp.Where(p => !Sem(p.Name).Contains("CORTE")).OrderBy(p => Sem(p.Name).Contains("LATERAL") ? 1 : 0).ThenBy(p => p.Name).Cast<View>().ToList();
+    for (int i = 0; i < ordem.Count; i += 2) pares.Add(Tuple.Create(ordem.Skip(i).Take(2).ToList(), pFach.Skip(i).Take(2).ToList()));
+    foreach (var p in pFach.Skip(pares.Count * 2)) log.AppendLine("⚠ " + p.Name + " fica fora: 2 perspectivas por folha (resposta nº 2)");
 }
 if (pares.Count == 0) return "ERRO: nenhum " + (tipo == "cortes" ? "corte" : "fachada") + " encontrado";
 
@@ -76,6 +77,26 @@ for (int k = 0; k < pares.Count; k++) {
         Action<Viewport, double, double> Por = (vp, xEsq, yTopo) => { var tm = Tam(vp); vp.SetBoxCenter(new XYZ(o.X + MM(xEsq + tm[0] / 2), o.Y + MM(yTopo - tm[2] / 2), 0)); };
         var principais = vps.Where(vp => doc.GetElement(vp.ViewId) is ViewSection).ToList();
         var pers = vps.Where(vp => !(doc.GetElement(vp.ViewId) is ViewSection)).ToList();
+        /* escala: 1:50; se não couber, 1:75 (resposta nº 1, 09/12/2026) */
+        Func<bool> Cabe = () => { double h = principais.Sum(vp => Tam(vp)[1]) + 4 * Math.Max(0, principais.Count - 1); double w = principais.Count > 0 ? principais.Max(vp => Tam(vp)[0]) : 0; double wp = pers.Count > 0 ? pers.Max(vp => Tam(vp)[0]) : 0; return h <= 574 && 27 + w + (wp > 0 ? 15 + wp : 0) <= 832; };
+        var modelos = new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>().Where(v => v.IsTemplate).ToList();
+        Func<View, int, string> Escala = (v, e) => {
+            if (v.Scale == e) return "";
+            try { v.Scale = e; return ""; } catch { }
+            var mod = doc.GetElement(v.ViewTemplateId) as View; if (mod == null) return v.Name + ": não aceitou 1:" + e;
+            var nomeBase = System.Text.RegularExpressions.Regex.Replace(mod.Name, @"\s*1\s*[-:]\s*75\s*$", "");
+            var alvo = e == 50 ? modelos.FirstOrDefault(m => Sem(m.Name) == Sem(nomeBase)) : modelos.FirstOrDefault(m => Sem(m.Name) == Sem(nomeBase + " 1-75") || Sem(m.Name) == Sem(nomeBase + " 1:75"));
+            if (alvo == null || alvo.Id == mod.Id) return e == 50 ? "" : v.Name + ": o modelo de vista " + mod.Name + " trava a escala e não há \"" + nomeBase + " 1-75\"";
+            v.ViewTemplateId = alvo.Id; return v.Name + ": modelo de vista " + alvo.Name;
+        };
+        foreach (var vp in principais) { var m = Escala((View)doc.GetElement(vp.ViewId), 50); if (m != "") log.AppendLine("  " + m); }
+        doc.Regenerate();
+        if (!Cabe()) {
+            log.AppendLine("  " + num + ": a 1:50 não cabe; vistas a 1:75");
+            foreach (var vp in principais) { var m = Escala((View)doc.GetElement(vp.ViewId), 75); if (m != "") log.AppendLine("  ⚠ " + m); }
+            doc.Regenerate();
+            if (!Cabe()) log.AppendLine("  ⚠ " + num + ": não cabe nem a 1:75");
+        }
         double alturaTot = principais.Sum(vp => Tam(vp)[1]); double folga = principais.Count > 1 ? Math.Min(30, (574 - alturaTot) / (principais.Count - 1)) : 0;
         double larg = principais.Count > 0 ? principais.Max(vp => Tam(vp)[0]) : 0;
         double topo = 582;

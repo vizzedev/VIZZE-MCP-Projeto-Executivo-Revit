@@ -1,0 +1,1245 @@
+classe	familia_antiga	antigo	novo	origem	nota
+DimensionType		COTA 1-50	VIZZE_COTA 1-50	projeto padrão	
+DimensionType		VZ-Cota 1-50	VIZZE_COTA 1-50	template	
+DimensionType		VZ-Cota Angular	VIZZE_COTA ANGULAR	template	
+DimensionType		COTA 1-50 Azul	VIZZE_COTA AZUL 1-50	projeto padrão	CONFLITO no projeto padrão com: COTA 1-50 Azul 2
+DimensionType		COTA 1-50 Azul 2	VIZZE_COTA AZUL 1-50	projeto padrão	CONFLITO no projeto padrão com: COTA 1-50 Azul
+DimensionType		VZ-Cota Azul 1-50	VIZZE_COTA AZUL 1-50	template	
+DimensionType		VZ-Cota Diâmetro	VIZZE_COTA DIÂMETRO	template	
+DimensionType		VIZZE_Cota Executivo_100	VIZZE_COTA EXECUTIVO 1-100	projeto padrão	
+DimensionType		VZ-Cota Executivo 1-100	VIZZE_COTA EXECUTIVO 1-100	template	
+DimensionType		VIZZE_Cota Executivo	VIZZE_COTA EXECUTIVO 1-50	projeto padrão	
+DimensionType		VZ-Cota Executivo 1-50	VIZZE_COTA EXECUTIVO 1-50	template	
+DimensionType		VZ-Cota Interna	VIZZE_COTA INTERNA	template	
+DimensionType		VZ-Cota Radial	VIZZE_COTA RADIAL	template	
+SpotDimensionType		VZ-Coordenada de Ponto	VIZZE_COORDENADA DE PONTO	template	
+SpotDimensionType		VIZZE_NÍVEL CORTE (PROJETO)	VIZZE_NÍVEL CORTE	projeto padrão	
+SpotDimensionType		VZ-Nível Corte	VIZZE_NÍVEL CORTE	template	
+SpotDimensionType		VIZZE_NIVEL PLANTA (PROJETO)	VIZZE_NÍVEL PLANTA	projeto padrão	
+SpotDimensionType		VZ-Nível Planta	VIZZE_NÍVEL PLANTA	template	
+TextNoteType		VIZZE_LEGENDA CINZA 2mm	VIZZE_LEGENDA CINZA 1,6	projeto padrão	Effra 1.6 mm 120,120,120
+TextNoteType		0.8mm_Arial 3	VIZZE_TEXTO ARIAL 0,5 VERMELHO	projeto padrão	Arial 0.5 mm 175,0,0
+TextNoteType		VZ-Arial Vermelha 0.50mm	VIZZE_TEXTO ARIAL 0,5 VERMELHO	template	Arial 0.5 mm 175,0,0
+TextNoteType		1.5m Arial 2	VIZZE_TEXTO ARIAL 1,0 VERMELHO	projeto padrão	Arial 1.0 mm 132,0,0; CONFLITO no projeto padrão com: ARIAL 1,0mm VERMELHA
+TextNoteType		ARIAL 1,0mm VERMELHA	VIZZE_TEXTO ARIAL 1,0 VERMELHO	projeto padrão	Arial 1.0 mm 175,0,0; CONFLITO no projeto padrão com: 1.5m Arial 2
+TextNoteType		ARIAL 1,5mm AZUL	VIZZE_TEXTO ARIAL 1,5 AZUL	projeto padrão	Arial 1.5 mm 0,0,255
+TextNoteType		ARIAL 1,5mm BRANCO	VIZZE_TEXTO ARIAL 1,5 BRANCO	projeto padrão	Arial 1.5 mm 255,255,254
+TextNoteType		ARIAL 1,5mm CINZA	VIZZE_TEXTO ARIAL 1,5 CINZA	projeto padrão	Arial 1.5 mm 51,51,51
+TextNoteType		ARIAL 1,5mm Majenta	VIZZE_TEXTO ARIAL 1,5 MAGENTA	projeto padrão	Arial 1.5 mm 255,0,255
+TextNoteType		1.5mm Arial	VIZZE_TEXTO ARIAL 1,5 PRETO	projeto padrão	Arial 1.5 mm 0,0,0; CONFLITO no projeto padrão com: ARIAL 1,5mm PRETO
+TextNoteType		ARIAL 1,5mm PRETO	VIZZE_TEXTO ARIAL 1,5 PRETO	projeto padrão	Arial 1.5 mm 0,0,0; CONFLITO no projeto padrão com: 1.5mm Arial
+TextNoteType		VZ-Arial Preta 1.50mm	VIZZE_TEXTO ARIAL 1,5 PRETO	template	Arial 1.5 mm 0,0,0
+TextNoteType		ARIAL 1,5mm VERMELHA	VIZZE_TEXTO ARIAL 1,5 VERMELHO	projeto padrão	Arial 1.5 mm 175,0,0
+TextNoteType		ARIAL 1,6 PRETO	VIZZE_TEXTO ARIAL 1,6 PRETO	template	Arial 1.6 mm 0,0,0
+TextNoteType		VIZZE_VERDANA 1,6 PRETO	VIZZE_TEXTO ARIAL 1,6 VERMELHO	projeto padrão	Arial 1.6 mm 217,0,0
+TextNoteType		ARIAL 1,8mm PRETO	VIZZE_TEXTO ARIAL 1,8 CINZA	template + projeto padrão	Arial 1.8 mm 51,51,51
+TextNoteType		ARIAL 1,8mm VERMELHA	VIZZE_TEXTO ARIAL 1,8 VERMELHO	projeto padrão	Arial 1.8 mm 175,0,0
+TextNoteType		ARIAL 1,8mm VERMELHA com fundo	VIZZE_TEXTO ARIAL 1,8 VERMELHO COM FUNDO	projeto padrão	Arial 1.8 mm 175,0,0
+TextNoteType		ARIAL 1,8 mm VERMELHO	VIZZE_TEXTO ARIAL 1,8 VERMELHO NEGRITO	template + projeto padrão	Arial 1.8 mm 175,0,0 negrito
+TextNoteType		ARIAL 2mm PRETO	VIZZE_TEXTO ARIAL 2,0 CINZA	projeto padrão	Arial 2.0 mm 35,35,35
+TextNoteType		ARIAL 2mm CINZA NEGRITO	VIZZE_TEXTO ARIAL 2,0 CINZA NEGRITO	projeto padrão	Arial 2.0 mm 51,51,51 negrito
+TextNoteType		2.0mm Arial 3	VIZZE_TEXTO ARIAL 2,0 PRETO	projeto padrão	Arial 2.0 mm 0,0,0
+TextNoteType		VZ-Arial Preta 2.00mm	VIZZE_TEXTO ARIAL 2,0 PRETO	template	Arial 2.0 mm 0,0,0
+TextNoteType		ARIAL 2mm VERMELHA	VIZZE_TEXTO ARIAL 2,0 VERMELHO NEGRITO	projeto padrão	Arial 2.0 mm 217,0,0 negrito
+TextNoteType		ARIAL 2,5mm CINZA	VIZZE_TEXTO ARIAL 2,5 CINZA	projeto padrão	Arial 2.5 mm 51,51,51
+TextNoteType		ARIAL 2,5 mm PRETO	VIZZE_TEXTO ARIAL 2,5 PRETO	projeto padrão	Arial 2.5 mm 0,0,0
+TextNoteType		VZ-Arial Preta 2.50mm	VIZZE_TEXTO ARIAL 2,5 PRETO	template	Arial 2.5 mm 0,0,0
+TextNoteType		ARIAL 2,5mm PRETO	VIZZE_TEXTO ARIAL 2,5 PRETO NEGRITO	template + projeto padrão	Arial 2.5 mm 0,0,0 negrito
+TextNoteType		ARIAL 2,5mm VERMELHO	VIZZE_TEXTO ARIAL 2,5 VERMELHO	projeto padrão	Arial 2.5 mm 217,0,0
+TextNoteType		3.0mm Arial 2	VIZZE_TEXTO ARIAL 3,0 PRETO	template + projeto padrão	Arial 3.0 mm 0,0,0
+TextNoteType		ARIAL 3,5mm CINZA	VIZZE_TEXTO ARIAL 3,5 CINZA	template + projeto padrão	Arial 3.5 mm 51,51,51
+TextNoteType		3.5mm Arial	VIZZE_TEXTO ARIAL 3,5 PRETO	template + projeto padrão	Arial 3.5 mm 0,0,0
+TextNoteType		ARIAL 4,5mm CINZA	VIZZE_TEXTO ARIAL 4,5 CINZA	template + projeto padrão	Arial 4.5 mm 51,51,51
+TextNoteType		ARIAL 4,5mm CINZA NEGRITO	VIZZE_TEXTO ARIAL 4,5 CINZA NEGRITO	template + projeto padrão	Arial 4.5 mm 51,51,51 negrito
+TextNoteType		ARIAL 5mm VERMELHO	VIZZE_TEXTO ARIAL 5,0 VERMELHO	projeto padrão	Arial 5.0 mm 204,51,51
+TextNoteType		ARIAL 5mm VERMELHO NEGRITO	VIZZE_TEXTO ARIAL 5,0 VERMELHO NEGRITO	projeto padrão	Arial 5.0 mm 217,0,0 negrito
+TextNoteType		ARIAL 5mm VERMELHO 2	VIZZE_TEXTO BAHNSCHRIFT LIGHT 5,0 VERMELHO	projeto padrão	Bahnschrift Light 5.0 mm 204,51,51
+TextNoteType		20mm EFFRA	VIZZE_TEXTO EFFRA 2,0 CINZA	projeto padrão	Effra 2.0 mm 35,35,35
+TextNoteType		20mm effra_cinza Bold	VIZZE_TEXTO EFFRA 2,0 CINZA NEGRITO	projeto padrão	Effra 2.0 mm 150,150,150 negrito
+TextNoteType		2.5mm effra_Branco 2	VIZZE_TEXTO EFFRA LIGHT 2,5 CINZA	projeto padrão	Effra Light 2.5 mm 51,51,51
+TextNoteType		2mm Montserrat_Cinza	VIZZE_TEXTO MONTSERRAT 2,0 CINZA	projeto padrão	Montserrat 2.0 mm 40,40,40; CONFLITO no projeto padrão com: ARIAL 2mm CINZA
+TextNoteType		ARIAL 2mm CINZA	VIZZE_TEXTO MONTSERRAT 2,0 CINZA	projeto padrão	Montserrat 2.0 mm 51,51,51; CONFLITO no projeto padrão com: 2mm Montserrat_Cinza
+TextNoteType		2mm Montserrat_Vermelho	VIZZE_TEXTO MONTSERRAT 2,0 VERMELHO	projeto padrão	Montserrat 2.0 mm 175,0,0
+TextNoteType		2.5mm Montserrat_Cinza	VIZZE_TEXTO MONTSERRAT 2,5 CINZA	projeto padrão	Montserrat 2.5 mm 40,40,40
+TextNoteType		ARIAL 2,5mm VERMELHA	VIZZE_TEXTO MONTSERRAT 2,5 VERMELHO	projeto padrão	Montserrat 2.5 mm 204,51,51
+TextNoteType		2.5mm Montserrat_Branco	VIZZE_TEXTO MONTSERRAT LIGHT 2,5 BRANCO	projeto padrão	Montserrat Light 2.5 mm 247,247,247
+TextNoteType		VERDANA 1,6 PRETO	VIZZE_TEXTO VERDANA 1,6 PRETO	projeto padrão	Verdana 1.6 mm 0,0,0
+TextNoteType		VERDANA 5,0 PRETO	VIZZE_TEXTO VERDANA 5,0 PRETO	projeto padrão	Verdana 5.0 mm 0,0,0
+Family		VZ-ABRIGO DE MEDIDORES	VIZZE_ABRIGO DE MEDIDORES	projeto padrão	
+Family		VZ-Abrigo de Medidores	VIZZE_ABRIGO DE MEDIDORES	template	
+Family		VZ-Acesso Pedestres	VIZZE_ACESSO PEDESTRES	template	
+Family		VZ-Acesso Veículos	VIZZE_ACESSO VEÍCULOS	template	
+Family		VZ-Anotação Calha	VIZZE_ANOTAÇÃO CALHA	template	
+Family		VZ-Anotação Componente de Gabinete	VIZZE_ANOTAÇÃO COMPONENTE DE GABINETE	template	
+Family		VZ-Anotação Componente Elétrico	VIZZE_ANOTAÇÃO COMPONENTE ELÉTRICO	template	
+Family		VZ-Anotação Equipamento Especial	VIZZE_ANOTAÇÃO EQUIPAMENTO ESPECIAL	template	
+Family		VZ-Anotação Escada	VIZZE_ANOTAÇÃO ESCADA	template	
+Family		VZ-Anotação Genérica	VIZZE_ANOTAÇÃO GENÉRICA	template	
+Family		VZ-Anotação Grupo de Modelos	VIZZE_ANOTAÇÃO GRUPO DE MODELOS	template	
+Family		VZ-Anotação Guarda Corpo	VIZZE_ANOTAÇÃO GUARDA CORPO	template	
+Family		VZ-Anotação Material	VIZZE_ANOTAÇÃO MATERIAL	template	
+Family		VZ-Anotação Mobiliário	VIZZE_ANOTAÇÃO MOBILIÁRIO	template	
+Family		VZ-Anotação Modelo Genérico	VIZZE_ANOTAÇÃO MODELO GENÉRICO	template	
+Family		VZ-Anotação Montagem	VIZZE_ANOTAÇÃO MONTAGEM	template	
+Family		VZ-Anotação Montante Parede Cortina	VIZZE_ANOTAÇÃO MONTANTE PAREDE CORTINA	template	
+Family		VZ-Anotação Nicho	VIZZE_ANOTAÇÃO NICHO	template	
+Family		VZ-Anotação Parede	VIZZE_ANOTAÇÃO PAREDE	template	
+Family		VZ-Anotação Perfil	VIZZE_ANOTAÇÃO PERFIL	template	
+Family		VZ-Anotação Peça Hidrossanitária	VIZZE_ANOTAÇÃO PEÇA HIDROSSANITÁRIA	template	
+Family		VZ-Anotação Pilar Estrutural	VIZZE_ANOTAÇÃO PILAR ESTRUTURAL	template	
+Family		VZ-Anotação Piso	VIZZE_ANOTAÇÃO PISO	template	
+Family		VZ-Anotação Telhado	VIZZE_ANOTAÇÃO TELHADO	template	
+Family		VZ-Aparador	VIZZE_APARADOR	template + projeto padrão	
+Family		VZ-AR CONDICIONADO	VIZZE_AR CONDICIONADO	projeto padrão	
+Family		VZ_Ar Condicionado - 1 Via	VIZZE_AR CONDICIONADO - 1 VIA	template	
+Family		VZ_Ar Condicionado - Cassete	VIZZE_AR CONDICIONADO - CASSETE	template	
+Family		VZ_Ar Condicionado - Split	VIZZE_AR CONDICIONADO - SPLIT	template	
+Family		VZ-Ar Condicionado Paramétrico	VIZZE_AR CONDICIONADO PARAMÉTRICO	template	
+Family		VZ-Ar Condicionado Pramétrico	VIZZE_AR CONDICIONADO PRAMÉTRICO	projeto padrão	
+Family		VZ-Arandela	VIZZE_ARANDELA	template	
+Family		VZ-Arandela articulada	VIZZE_ARANDELA ARTICULADA	template + projeto padrão	
+Family		VZ-Arandela Tartaruga	VIZZE_ARANDELA TARTARUGA	template	
+Family		VZ-Arbusto	VIZZE_ARBUSTO	template	
+Family		VZ-Armário	VIZZE_ARMÁRIO	template + projeto padrão	
+Family		VZ-Armário Aéreo	VIZZE_ARMÁRIO AÉREO	template + projeto padrão	
+Family		VZ-Armário Inferior Cozinha	VIZZE_ARMÁRIO INFERIOR COZINHA	template + projeto padrão	
+Family		VZ-Assento	VIZZE_ASSENTO	template	
+Family		VZ-Bacia Sanitária	VIZZE_BACIA SANITÁRIA	template + projeto padrão	
+Family		VZ-Bacia Sanitária com Caixa Acoplada	VIZZE_BACIA SANITÁRIA COM CAIXA ACOPLADA	template	
+Family		VZ-Balaústre	VIZZE_BALAÚSTRE	template	
+Family		VZ-Bancada de Ilha Lisa	VIZZE_BANCADA DE ILHA LISA	template	
+Family		VZ-BANCADA L	VIZZE_BANCADA L	projeto padrão	
+Family		VZ-Bancada L	VIZZE_BANCADA L	template	
+Family		VZ-BANCADA LISA	VIZZE_BANCADA LISA	projeto padrão	
+Family		VZ-Bancada Lisa	VIZZE_BANCADA LISA	template	
+Family		VZ-Bancada MDF	VIZZE_BANCADA MDF	template + projeto padrão	
+Family		VZ-Banheira com Hidro 2 Pessoas	VIZZE_BANHEIRA COM HIDRO 2 PESSOAS	template	
+Family		VZ-Banheira com Hidro 4 Pessoas	VIZZE_BANHEIRA COM HIDRO 4 PESSOAS	template	
+Family		VZ-Banheira Riolax Diana	VIZZE_BANHEIRA RIOLAX DIANA	template	
+Family		VZ-Banheira Solta	VIZZE_BANHEIRA SOLTA	template	
+Family		VZ-Banqueta	VIZZE_BANQUETA	template + projeto padrão	
+Family		VZ-Base Torre	VIZZE_BASE TORRE	template	
+Family		VZ-BOILER	VIZZE_BOILER	projeto padrão	
+Family		VZ-Boiler	VIZZE_BOILER	template	
+Family		VZ-Botão	VIZZE_BOTÃO	template	
+Family		VZ-Box Paramétrico	VIZZE_BOX PARAMÉTRICO	template + projeto padrão	
+Family		VZ-Buxinho	VIZZE_BUXINHO	template	
+Family		CABEÇA DE NÍVEL	VIZZE_CABEÇA DE NÍVEL	projeto padrão	CONFLITO no projeto padrão: "VIZZE_CABEÇA DE NÍVEL" já existe
+Family		VZ-Cabeça de Nível	VIZZE_CABEÇA DE NÍVEL	template	
+Family		VZ-Cabide Clean-Deca	VIZZE_CABIDE CLEAN-DECA	template + projeto padrão	
+Family		VZ-Cadeira	VIZZE_CADEIRA	template + projeto padrão	
+Family		VZ-Cadeira Escritório	VIZZE_CADEIRA ESCRITÓRIO	template + projeto padrão	
+Family		VZ-Caibro (50x60) mm	VIZZE_CAIBRO (50X60) MM	template	
+Family		VZ-Identificador Caimento de Laje	VIZZE_CAIMENTO DE LAJE	template	
+Family		VZ-CAIXA D'AGUA DE POLIETILENO - FORTLEV	VIZZE_CAIXA D'ÁGUA DE POLIETILENO - FORTLEV	projeto padrão	
+Family		VZ-Caixa D'Água de Polietileno - Fortlev	VIZZE_CAIXA D'ÁGUA DE POLIETILENO - FORTLEV	template	
+Family		VZ-Cama Paramétrica	VIZZE_CAMA PARAMÉTRICA	template + projeto padrão	
+Family		VZ-Carro	VIZZE_CARRO	template	
+Family		VZ-Casa de Gás	VIZZE_CASA DE GÁS	template	
+Family		VZ-Cervejeira	VIZZE_CERVEJEIRA	template	
+Family		VZ-Churrasqueira	VIZZE_CHURRASQUEIRA	template + projeto padrão	
+Family		VZ-Churrasqueira a Gás	VIZZE_CHURRASQUEIRA A GÁS	template + projeto padrão	
+Family		VZ-Chuveiro Acqua Plus-Deca	VIZZE_CHUVEIRO ACQUA PLUS-DECA	template + projeto padrão	
+Family		VZ-Chuveiro de Piso Externo	VIZZE_CHUVEIRO DE PISO EXTERNO	template	
+Family		VZ-Chuveiro de Teto	VIZZE_CHUVEIRO DE TETO	template	
+Family		VZ-Chuveiro TecnoShower-Docol	VIZZE_CHUVEIRO TECNOSHOWER-DOCOL	template	
+Family		VZ-Claraboia	VIZZE_CLARABOIA	template	
+Family		VZ-Coifa de Embutir	VIZZE_COIFA DE EMBUTIR	template + projeto padrão	
+Family		VZ-Coifa de Ilha	VIZZE_COIFA DE ILHA	template + projeto padrão	
+Family		VZ-Coifa de Ilha Redonda	VIZZE_COIFA DE ILHA REDONDA	template + projeto padrão	
+Family		VZ-Coifa de Parede	VIZZE_COIFA DE PAREDE	template + projeto padrão	
+Family		VZ-Colchão	VIZZE_COLCHÃO	template	
+Family		VZ-Coluna Lavatório	VIZZE_COLUNA LAVATÓRIO	template	
+Family		VZ-Computador de Mesa	VIZZE_COMPUTADOR DE MESA	template + projeto padrão	
+Family		VZ-Condensadora	VIZZE_CONDENSADORA	template	
+Family		VZ-CookTop 1 Boca	VIZZE_COOKTOP 1 BOCA	template + projeto padrão	
+Family		VZ-CookTop 2 Bocas	VIZZE_COOKTOP 2 BOCAS	template + projeto padrão	
+Family		VZ-CookTop 4 Bocas	VIZZE_COOKTOP 4 BOCAS	template	
+Family		VZ-CookTop 5 Bocas	VIZZE_COOKTOP 5 BOCAS	template + projeto padrão	
+Family		VZ-CookTop Indução 2  Bocas	VIZZE_COOKTOP INDUÇÃO 2 BOCAS	projeto padrão	
+Family		VZ-CookTop Indução 2 Bocas	VIZZE_COOKTOP INDUÇÃO 2 BOCAS	template	
+Family		VZ-CookTop Indução 4  Bocas	VIZZE_COOKTOP INDUÇÃO 4 BOCAS	projeto padrão	
+Family		VZ-CookTop Indução 4 Bocas	VIZZE_COOKTOP INDUÇÃO 4 BOCAS	template	
+Family		VZ-CookTop Indução 5 Bocas	VIZZE_COOKTOP INDUÇÃO 5 BOCAS	template + projeto padrão	
+Family		VZ-Corte Retangular	VIZZE_CORTE RETANGULAR	template + projeto padrão	
+Family		VZ-Corte Retangular Arredondado	VIZZE_CORTE RETANGULAR ARREDONDADO	template	
+Family		VZ-Cortina	VIZZE_CORTINA	template + projeto padrão	
+Family		VZ-Costela de Adão	VIZZE_COSTELA DE ADÃO	template	
+Family		VZ-Cota de Nível PNT	VIZZE_COTA DE NÍVEL PNT	template	
+Family		VZ-CUBA COZINHA PARAMÉTRICA	VIZZE_CUBA COZINHA PARAMÉTRICA	projeto padrão	
+Family		VZ-Cuba Cozinha Paramétrica	VIZZE_CUBA COZINHA PARAMÉTRICA	template	
+Family		VZ- Cuba de Sobrepor Quadrada	VIZZE_CUBA DE SOBREPOR QUADRADA	template	
+Family		VZ-Cuba de Sobrepor Retangular	VIZZE_CUBA DE SOBREPOR RETANGULAR	template	
+Family		VZ-Cuba Redonda Slim-Deca	VIZZE_CUBA REDONDA SLIM-DECA	template + projeto padrão	
+Family		VZ-Cuba Retangular de Sobrepor-Deca	VIZZE_CUBA RETANGULAR DE SOBREPOR-DECA	template + projeto padrão	
+Family		VZ-Cuba Retangular Slim-Deca	VIZZE_CUBA RETANGULAR SLIM-DECA	template + projeto padrão	
+Family		VZ-Cuba Semi Encaixe 40x40-Docol	VIZZE_CUBA SEMI ENCAIXE 40X40-DOCOL	template	
+Family		VZ- Cuba Semiencaixe	VIZZE_CUBA SEMIENCAIXE	template	
+Family		DETALHAMENTO PERFIL DE LED EM JUNTA PAULISTA	VIZZE_DETALHAMENTO PERFIL DE LED EM JUNTA PAULISTA	projeto padrão	
+Family		VZ-Detalhamento Perfil de LED em Junta Paulista	VIZZE_DETALHAMENTO PERFIL DE LED EM JUNTA PAULISTA	template	
+Family		DETALHAMENTO PONTO DE TV	VIZZE_DETALHAMENTO PONTO DE TV	projeto padrão	
+Family		VZ-Detalhamento Ponto de TV	VIZZE_DETALHAMENTO PONTO DE TV	template	
+Family		VZ-Ducha Higiênica Level-Lift	VIZZE_DUCHA HIGIÊNICA LEVEL-LIFT	template	
+Family		ELEVAÇÃO DE FACHADAS	VIZZE_ELEVAÇÃO DE FACHADAS	projeto padrão	CONFLITO no projeto padrão: "VIZZE_ELEVAÇÃO DE FACHADAS" já existe
+Family		VZ-Elevação de Fachadas	VIZZE_ELEVAÇÃO DE FACHADAS	template	
+Family		VZ-Elevação de Fachadas - Bloco	VIZZE_ELEVAÇÃO DE FACHADAS - BLOCO	template	
+Family		VIZZE-Elétrica-4x2-1 Posição	VIZZE_ELÉTRICA-4X2-1 POSIÇÃO	projeto padrão	
+Family		VIZZE-Elétrica-4x2-1 Posição_Horizontal	VIZZE_ELÉTRICA-4X2-1 POSIÇÃO HORIZONTAL	projeto padrão	
+Family		VIZZE-Elétrica-4x2-2 Posições	VIZZE_ELÉTRICA-4X2-2 POSIÇÕES	projeto padrão	
+Family		VIZZE-Elétrica-4x2-2 Posições_Horizontal	VIZZE_ELÉTRICA-4X2-2 POSIÇÕES HORIZONTAL	projeto padrão	
+Family		VIZZE-Elétrica-4x2-3 Posições	VIZZE_ELÉTRICA-4X2-3 POSIÇÕES	projeto padrão	
+Family		VIZZE-Elétrica-4x2-3 Posições_Horizontal	VIZZE_ELÉTRICA-4X2-3 POSIÇÕES HORIZONTAL	projeto padrão	
+Family		VIZZE-Elétrica-4x2-Placa Cega	VIZZE_ELÉTRICA-4X2-PLACA CEGA	projeto padrão	
+Family		VIZZE-Elétrica-4x2-Placa Cega_Horizontal	VIZZE_ELÉTRICA-4X2-PLACA CEGA HORIZONTAL	projeto padrão	
+Family		VIZZE-Elétrica-4x4-4 Posições	VIZZE_ELÉTRICA-4X4-4 POSIÇÕES	projeto padrão	
+Family		VIZZE-Elétrica-4x4-6 Posições	VIZZE_ELÉTRICA-4X4-6 POSIÇÕES	projeto padrão	
+Family		VZ-Espelho de Apoio	VIZZE_ESPELHO DE APOIO	template	
+Family		VZ-Espeto de Jardim	VIZZE_ESPETO DE JARDIM	template	
+Family		VZ-ESQUADRIA DE CORRER	VIZZE_ESQUADRIA DE CORRER	projeto padrão	
+Family		VZ-Esquadria de Correr	VIZZE_ESQUADRIA DE CORRER	template	
+Family		VZ-Esquadria de Correr com Painel	VIZZE_ESQUADRIA DE CORRER COM PAINEL	template	
+Family		VZ-Esquadria de Correr em L	VIZZE_ESQUADRIA DE CORRER EM L	template	
+Family		VZ-Esquadria de Correr em MDF	VIZZE_ESQUADRIA DE CORRER EM MDF	template	
+Family		VZ-ESQUADRIA DE CORRER L	VIZZE_ESQUADRIA DE CORRER L	projeto padrão	
+Family		VZ-Estante	VIZZE_ESTANTE	template + projeto padrão	
+Family		Extremidade de Corte superior	VIZZE_EXTREMIDADE DE CORTE SUPERIOR	projeto padrão	CONFLITO no projeto padrão com: VZ-Extremidade de Corte Superior; CONFLITO no projeto padrão: "VIZZE_EXTREMIDADE DE CORTE SUPERIOR" já existe
+Family		VZ-Extremidade de Corte Superior	VIZZE_EXTREMIDADE DE CORTE SUPERIOR	template + projeto padrão	CONFLITO no projeto padrão com: Extremidade de Corte superior; CONFLITO no projeto padrão: "VIZZE_EXTREMIDADE DE CORTE SUPERIOR" já existe
+Family		VZ-Fogão de embutir	VIZZE_FOGÃO DE EMBUTIR	template	
+Family		VZ-Forno e Micro de embutir	VIZZE_FORNO E MICRO DE EMBUTIR	template + projeto padrão	
+Family		VZ-Geladeira	VIZZE_GELADEIRA	template + projeto padrão	
+Family		VZ-Geladeira Side by Side	VIZZE_GELADEIRA SIDE BY SIDE	template + projeto padrão	
+Family		VZ-Guarda Corpo Botão	VIZZE_GUARDA CORPO BOTÃO	template	
+Family		VZ-Gás	VIZZE_GÁS	template	
+Family		VZ-Identificador Cabeça de Nível	VIZZE_IDENTIFICADOR CABEÇA DE NÍVEL	template	
+Family		VZ-Identificador Corte Horizontal	VIZZE_IDENTIFICADOR CORTE HORIZONTAL	template	
+Family		VZ-Identificador de Ambiente	VIZZE_IDENTIFICADOR DE AMBIENTE	template	
+Family		VZ-Identificador de Ambiente Corte	VIZZE_IDENTIFICADOR DE AMBIENTE CORTE	template	
+Family		VIZZE_COMPONENTE DE GABINETE	VIZZE_IDENTIFICADOR DE COMPONENTE DE GABINETE	projeto padrão	
+Family		VZ-Identificador Componente de Gabinete	VIZZE_IDENTIFICADOR DE COMPONENTE DE GABINETE	template	
+Family		VZ-Anotação Forro	VIZZE_IDENTIFICADOR DE FORRO	template	
+Family		VZ-Identificador Genérico Corte	VIZZE_IDENTIFICADOR DE GENÉRICO CORTE	template	
+Family		VZ-Identificador de Janela	VIZZE_IDENTIFICADOR DE JANELA	template	
+Family		VZ-Anotação Janela Corte	VIZZE_IDENTIFICADOR DE JANELA CORTE	template	
+Family		VZ-Identificador de Material	VIZZE_IDENTIFICADOR DE MATERIAL	template	
+Family		VZ-Identificador de Material Corte	VIZZE_IDENTIFICADOR DE MATERIAL CORTE	template	
+Family		VZ-Identificador de Nicho	VIZZE_IDENTIFICADOR DE NICHO	template	
+Family		VZ-Identificador de Porta	VIZZE_IDENTIFICADOR DE PORTA	template	
+Family		VZ-Anotação Porta Corte	VIZZE_IDENTIFICADOR DE PORTA CORTE	template	
+Family		VZ-Identificador de Reservatório	VIZZE_IDENTIFICADOR DE RESERVATÓRIO	template	
+Family		VZ-Identificador Elevação em Corte	VIZZE_IDENTIFICADOR ELEVAÇÃO EM CORTE	template	
+Family		VZ-Identificador Elevação em Planta	VIZZE_IDENTIFICADOR ELEVAÇÃO EM PLANTA	template	
+Family		VZ-Identificador Escrito Janela 1-100	VIZZE_IDENTIFICADOR ESCRITO JANELA 1-100	template	
+Family		VZ-Identificador Escrito Janela 1-50	VIZZE_IDENTIFICADOR ESCRITO JANELA 1-50	template	
+Family		VZ-Identificador Escrito Porta 1-100	VIZZE_IDENTIFICADOR ESCRITO PORTA 1-100	template	
+Family		VZ-Identificador Escrito Porta 1-50	VIZZE_IDENTIFICADOR ESCRITO PORTA 1-50	template	
+Family		VIZZE_INCLINAÇÃO DE TELHADO ESC.MENOR	VIZZE_INCLINAÇÃO DE TELHADO 1-100	projeto padrão	
+Family		VZ-Inclinação Telhado ESC 1/100	VIZZE_INCLINAÇÃO DE TELHADO 1-100	template	
+Family		VIZZE_INCLINAÇÃO DE TELHADO	VIZZE_INCLINAÇÃO DE TELHADO 1-50	projeto padrão	
+Family		VZ-Inclinação Telhado ESC 1/50	VIZZE_INCLINAÇÃO DE TELHADO 1-50	template	
+Family		VZ-INT-Corpo do nível	VIZZE_INT-CORPO DO NÍVEL	template	
+Family		INTERNET	VIZZE_INTERNET	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Family		VZ-Interruptor	VIZZE_INTERRUPTOR	template + projeto padrão	
+Family		INTERRUPTOR INTERMEDIÁRIO	VIZZE_INTERRUPTOR INTERMEDIÁRIO	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Family		INTERRUPTOR PARALELO	VIZZE_INTERRUPTOR PARALELO	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Family		INTERRUPTOR SIMPLES	VIZZE_INTERRUPTOR SIMPLES	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Family		VZ-Inversor fotovoltáico	VIZZE_INVERSOR FOTOVOLTAICO	template + projeto padrão	
+Family		VZ-JANELA EM L	VIZZE_JANELA EM L	projeto padrão	
+Family		VZ-Janela em L	VIZZE_JANELA EM L	template	
+Family		VZ-Janela em L1	VIZZE_JANELA EM L1	projeto padrão	
+Family		VZ-JANELA FIXA	VIZZE_JANELA FIXA	projeto padrão	
+Family		VZ-Janela Fixa	VIZZE_JANELA FIXA	template	
+Family		VZ-Janela Fixa com Painel	VIZZE_JANELA FIXA COM PAINEL	template	
+Family		VZ-JANELA MAXIM-AR	VIZZE_JANELA MAXIM-AR	projeto padrão	
+Family		VZ-Janela Maxim-ar	VIZZE_JANELA MAXIM-AR	template	
+Family		VZ-Janela Maxim-ar Com Painel	VIZZE_JANELA MAXIM-AR COM PAINEL	template	
+Family		VZ-JANELA PADRÃO	VIZZE_JANELA PADRÃO	projeto padrão	
+Family		VZ-Janela Padrão	VIZZE_JANELA PADRÃO	template	
+Family		VZ-Janela Padrão com Painel	VIZZE_JANELA PADRÃO COM PAINEL	template	
+Family		VZ-JANELA VIDRO FIXO INFERIOR	VIZZE_JANELA VIDRO FIXO INFERIOR	projeto padrão	
+Family		VZ-Janela Vidro Fixo Inferior	VIZZE_JANELA VIDRO FIXO INFERIOR	template	
+Family		VZ-Lava e seca	VIZZE_LAVA E SECA	template + projeto padrão	
+Family		VZ-Lava Louças	VIZZE_LAVA LOUÇAS	template + projeto padrão	
+Family		VZ-Lavatório com Coluna	VIZZE_LAVATÓRIO COM COLUNA	template	
+Family		VZ-Luminaria High Bay	VIZZE_LUMINARIA HIGH BAY	template	
+Family		VZ-Mesa de Cabeceira	VIZZE_MESA DE CABECEIRA	template + projeto padrão	
+Family		VZ-Mesa de Jantar Orgânica	VIZZE_MESA DE JANTAR ORGÂNICA	template + projeto padrão	
+Family		VZ-Mesa de Jantar Oval	VIZZE_MESA DE JANTAR OVAL	template	
+Family		VZ-Mesa de Jantar Redonda	VIZZE_MESA DE JANTAR REDONDA	template + projeto padrão	
+Family		VZ-Mesa de Jantar Retângular	VIZZE_MESA DE JANTAR RETANGULAR	template + projeto padrão	
+Family		VZ-Mesa lateral	VIZZE_MESA LATERAL	template + projeto padrão	
+Family		VZ-Misturador de Parede Cubo-Deca	VIZZE_MISTURADOR DE PAREDE CUBO-DECA	template + projeto padrão	
+Family		VZ-Monocomando Chuveiro Level-Deca	VIZZE_MONOCOMANDO CHUVEIRO LEVEL-DECA	template + projeto padrão	
+Family		VZ-Monocomando Chuveiro Level-Lift	VIZZE_MONOCOMANDO CHUVEIRO LEVEL-LIFT	template	
+Family		VZ-Monocomando Level Bica Alta-Deca	VIZZE_MONOCOMANDO LEVEL BICA ALTA-DECA	template + projeto padrão	
+Family		VZ-Monocomando Level Bica Baixa-Deca	VIZZE_MONOCOMANDO LEVEL BICA BAIXA-DECA	template + projeto padrão	
+Family		VZ-Monocomando Level Bica Média-Deca	VIZZE_MONOCOMANDO LEVEL BICA MÉDIA-DECA	template + projeto padrão	
+Family		VZ-Máquina de lavar	VIZZE_MÁQUINA DE LAVAR	template	
+Family		VZ-Máquina de Lavar Abertura Superior	VIZZE_MÁQUINA DE LAVAR ABERTURA SUPERIOR	template	
+Family		VZ-NICHO	VIZZE_NICHO	projeto padrão	
+Family		VZ-Nicho	VIZZE_NICHO	template	
+Family		VZ-Nicho Geladeira	VIZZE_NICHO GELADEIRA	template + projeto padrão	
+Family		VZ-Norte	VIZZE_NORTE	template	
+Family		VZ-Nível	VIZZE_NÍVEL	template	
+Family		VZ-Nível Corte	VIZZE_NÍVEL CORTE	template	
+Family		VZ-Palmeira	VIZZE_PALMEIRA	template	
+Family		VZ-Pendente	VIZZE_PENDENTE	template	
+Family		VZ-Pendente Ilha	VIZZE_PENDENTE ILHA	template + projeto padrão	
+Family		VZ-Perfil de LED - Embutir	VIZZE_PERFIL DE LED - EMBUTIR	template	
+Family		VZ-Perfil de LED - Marcenaria	VIZZE_PERFIL DE LED - MARCENARIA	template	
+Family		VZ-Perfil de LED - Sobrepor	VIZZE_PERFIL DE LED - SOBREPOR	template	
+Family		VZ-PERFIL INFINITY	VIZZE_PERFIL INFINITY	projeto padrão	
+Family		VZ-Perfil Infinity	VIZZE_PERFIL INFINITY	template	
+Family		VZ-PERFIL SUPERIOR GUARDA CORPO	VIZZE_PERFIL SUPERIOR GUARDA CORPO	projeto padrão	
+Family		VZ-Perfil Superior Guarda Corpo	VIZZE_PERFIL SUPERIOR GUARDA CORPO	template	
+Family		VZ-Perfil Vidro	VIZZE_PERFIL VIDRO	template	
+Family		VZ-Pilar Retangular	VIZZE_PILAR RETANGULAR	template	
+Family		VZ-Placa 1 tecla	VIZZE_PLACA 1 TECLA	template	
+Family		VZ-Placa 2 Teclas	VIZZE_PLACA 2 TECLAS	template + projeto padrão	
+Family		VZ-Placa 3 Teclas	VIZZE_PLACA 3 TECLAS	template + projeto padrão	
+Family		VZ-Placa 4 Teclas	VIZZE_PLACA 4 TECLAS	template + projeto padrão	
+Family		VIZZE_Placa 4x2-1 Posição	VIZZE_PLACA 4X2-1 POSIÇÃO	projeto padrão	
+Family		VIZZE_Placa 4x2-2 Posições	VIZZE_PLACA 4X2-2 POSIÇÕES	projeto padrão	
+Family		VIZZE_Placa 4x2-3 Posições	VIZZE_PLACA 4X2-3 POSIÇÕES	projeto padrão	
+Family		VIZZE_Placa 4x2-Cega	VIZZE_PLACA 4X2-CEGA	projeto padrão	
+Family		VIZZE_Placa 4x4-4 Posições	VIZZE_PLACA 4X4-4 POSIÇÕES	projeto padrão	
+Family		VIZZE_Placa 4x4-6 Posições	VIZZE_PLACA 4X4-6 POSIÇÕES	projeto padrão	
+Family		VZ-Placa 6 Teclas	VIZZE_PLACA 6 TECLAS	template	
+Family		VZ-Placa cega	VIZZE_PLACA CEGA	template	
+Family		VZ-Placa Cega Horizontal	VIZZE_PLACA CEGA HORIZONTAL	template	
+Family		VZ-Placa Cega Vertical	VIZZE_PLACA CEGA VERTICAL	template	
+Family		VZ-Placa cega1	VIZZE_PLACA CEGA1	projeto padrão	
+Family		VZ-Placa de Piso Dupla	VIZZE_PLACA DE PISO DUPLA	template + projeto padrão	
+Family		VZ-Placa Horizontal 1 Tecla	VIZZE_PLACA HORIZONTAL 1 TECLA	template	
+Family		VZ-Placa Horizontal 2 Teclas	VIZZE_PLACA HORIZONTAL 2 TECLAS	template	
+Family		VZ-Placa horizontal duas teclas	VIZZE_PLACA HORIZONTAL DUAS TECLAS	template	
+Family		VZ-Placa Solares	VIZZE_PLACA SOLARES	template	
+Family		VZ-Placa uma tecla	VIZZE_PLACA UMA TECLA	projeto padrão	
+Family		VZ-PLACAS SOLARES	VIZZE_PLACAS SOLARES	projeto padrão	
+Family		VZ-Plafon Quadrado	VIZZE_PLAFON QUADRADO	template	
+Family		VZ-Plafon Redondo	VIZZE_PLAFON REDONDO	template + projeto padrão	
+Family		VZ-Poltrona	VIZZE_POLTRONA	template + projeto padrão	
+Family		VZ-Ponto Gás	VIZZE_PONTO GÁS	template + projeto padrão	
+Family		VZ-Ponto internet	VIZZE_PONTO INTERNET	template + projeto padrão	
+Family		VZ-Ponto tv	VIZZE_PONTO TV	template + projeto padrão	
+Family		VZ-Pontos Hidraúlicos	VIZZE_PONTOS HIDRÁULICOS	template	
+Family		VIZZE_Porta Correr 2 Folhas - Veneziana	VIZZE_PORTA CORRER 2 FOLHAS - VENEZIANA	projeto padrão	
+Family		VZ-PORTA DE CORRER 1 FOLHA	VIZZE_PORTA DE CORRER 1 FOLHA	projeto padrão	
+Family		VZ-Porta de Correr 1 Folha	VIZZE_PORTA DE CORRER 1 FOLHA	template	
+Family		VZ-PORTA DE CORRER 1 FOLHA EMBUTIR	VIZZE_PORTA DE CORRER 1 FOLHA EMBUTIR	projeto padrão	
+Family		VZ-Porta de Correr Embutida 1 Folha	VIZZE_PORTA DE CORRER EMBUTIDA 1 FOLHA	template	
+Family		VZ-Porta de Giro	VIZZE_PORTA DE GIRO	template	
+Family		VZ-Porta de Giro com Vidro	VIZZE_PORTA DE GIRO COM VIDRO	template	
+Family		VZ-Porta de Giro Mimetizada	VIZZE_PORTA DE GIRO MIMETIZADA	template	
+Family		VZ-Porta de Vidro	VIZZE_PORTA DE VIDRO	template + projeto padrão	
+Family		VZ-Porta de Vidro Parede Cortina 1 Folha	VIZZE_PORTA DE VIDRO PAREDE CORTINA 1 FOLHA	template	
+Family		VZ-Porta de Vidro Parede Cortina 2 Folhas	VIZZE_PORTA DE VIDRO PAREDE CORTINA 2 FOLHAS	template	
+Family		VZ-PORTA DUAS CORES	VIZZE_PORTA DUAS CORES	projeto padrão	
+Family		VZ-Porta Duas Cores	VIZZE_PORTA DUAS CORES	template	
+Family		VZ-Porta dupla mexicana	VIZZE_PORTA DUPLA MEXICANA	template	
+Family		VZ-Porta Elevador	VIZZE_PORTA ELEVADOR	template	
+Family		VZ-PORTA MIMETIZADA	VIZZE_PORTA MIMETIZADA	projeto padrão	
+Family		VZ-PORTA PADRÃO	VIZZE_PORTA PADRÃO	projeto padrão	
+Family		VZ-PORTA PIVOTANTE	VIZZE_PORTA PIVOTANTE	projeto padrão	
+Family		VZ-Porta Pivotante	VIZZE_PORTA PIVOTANTE	template	
+Family		VZ-PORTA RIPADA	VIZZE_PORTA RIPADA	projeto padrão	
+Family		VZ-Porta Ripada	VIZZE_PORTA RIPADA	template	
+Family		VZ-Porta Toalha Barra Clean-Deca	VIZZE_PORTA TOALHA BARRA CLEAN-DECA	template + projeto padrão	
+Family		VZ-PORTA VAZADA	VIZZE_PORTA VAZADA	projeto padrão	
+Family		VZ-Porta Vazada	VIZZE_PORTA VAZADA	template	
+Family		VZ-PORTA VENEZIANA COM VIDRO	VIZZE_PORTA VENEZIANA COM VIDRO	projeto padrão	
+Family		VZ-Porta Veneziana com Vidro	VIZZE_PORTA VENEZIANA COM VIDRO	template	
+Family		VZ-PORTA VENEZIANA SEM VIDRO	VIZZE_PORTA VENEZIANA SEM VIDRO	projeto padrão	
+Family		VZ-Porta Veneziana sem Vidro	VIZZE_PORTA VENEZIANA SEM VIDRO	template	
+Family		VZ-Portinhola Veneziana - Caixa D'Água	VIZZE_PORTINHOLA VENEZIANA - CAIXA D'ÁGUA	template	
+Family		VIZZE_PORTINHOLA VENEZIANA_GIRO	VIZZE_PORTINHOLA VENEZIANA GIRO	projeto padrão	
+Family		VZ-Portão Barracão	VIZZE_PORTÃO BARRACÃO	template	
+Family		VZ-PORTÃO DE CORRER	VIZZE_PORTÃO DE CORRER	projeto padrão	
+Family		VZ-Portão de Correr	VIZZE_PORTÃO DE CORRER	template	
+Family		VZ-Portão de Correr 2 Folhas	VIZZE_PORTÃO DE CORRER 2 FOLHAS	template	
+Family		VZ-PORTÃO DE CORRER VAZADO	VIZZE_PORTÃO DE CORRER VAZADO	projeto padrão	
+Family		VZ-Portão de Correr Vazado	VIZZE_PORTÃO DE CORRER VAZADO	template	
+Family		VZ-PORTÃO DE ELEVAÇÃO	VIZZE_PORTÃO DE ELEVAÇÃO	projeto padrão	
+Family		VZ-Portão de Elevação	VIZZE_PORTÃO DE ELEVAÇÃO	template	
+Family		VZ-Portão de Pedestre	VIZZE_PORTÃO DE PEDESTRE	template + projeto padrão	
+Family		VZ-Portão de Vazado	VIZZE_PORTÃO DE VAZADO	template + projeto padrão	
+Family		VZ-Prancha A1 Detalhes Arquitetônico	VIZZE_PRANCHA A1 DETALHES ARQUITETÔNICO	template	
+Family		VZ-Prancha A1 Executivo Arquitetônico	VIZZE_PRANCHA A1 EXECUTIVO ARQUITETÔNICO	template	
+Family		VZ-Prancha A1 Proposta Layout	VIZZE_PRANCHA A1 PROPOSTA ARQUITETÔNICO	template	
+Family		VZ-Prancha A3 Executivo Interiores/Detalhamento	VIZZE_PRANCHA A3 EXECUTIVO INTERIORES	template	
+Family		VZ-Puff	VIZZE_PUFF	template + projeto padrão	
+Family		VZ-Purificador de Água	VIZZE_PURIFICADOR DE ÁGUA	template	
+Family		VZ-Purificador de água	VIZZE_PURIFICADOR DE ÁGUA MOBILIÁRIO	template + projeto padrão	
+Family		VZ-Quadro de Distribuição	VIZZE_QUADRO DE DISTRIBUIÇÃO	template	
+Family		VZ-Rack	VIZZE_RACK	template + projeto padrão	
+Family		VZ-Ralo Linear 10x10	VIZZE_RALO LINEAR 10X10	template + projeto padrão	
+Family		VZ-Ralo Linear 110cm	VIZZE_RALO LINEAR 110CM	template	
+Family		VZ-Recamier	VIZZE_RECAMIER	template + projeto padrão	
+Family		VZ-Refletor	VIZZE_REFLETOR	template + projeto padrão	
+Family		VZ-Refrigerador	VIZZE_REFRIGERADOR	template + projeto padrão	
+Family		VZ-Registro de Gaveta Level-Lift	VIZZE_REGISTRO DE GAVETA LEVEL-LIFT	template	
+Family		VZ-RESERVATÓRIO ÁGUA PLUVIAL	VIZZE_RESERVATÓRIO ÁGUA PLUVIAL	projeto padrão	
+Family		VZ-Reservatório Água Pluvial	VIZZE_RESERVATÓRIO ÁGUA PLUVIAL	template	
+Family		VZ-Ripa (15x50) mm	VIZZE_RIPA (15X50) MM	template	
+Family		VZ-Rodameio Santa Luzia Linha	VIZZE_RODAMEIO SANTA LUZIA LINHA	template	
+Family		VZ-Rodameio Santa Luzia Retângulo	VIZZE_RODAMEIO SANTA LUZIA RETÂNGULO	template	
+Family		VZ-Rodapé porcelanato	VIZZE_RODAPÉ PORCELANATO	template	
+Family		VZ-Roupeiro	VIZZE_ROUPEIRO	template + projeto padrão	
+Family		VZ-Seta de Elevação	VIZZE_SETA DE ELEVAÇÃO	template	
+Family		VIZZE_PAGINAÇÃO DE PISO	VIZZE_SETA PAGINAÇÃO DE PISO	projeto padrão	CONFLITO no projeto padrão com: VIZZE_Paginação de piso1
+Family		VIZZE_Paginação de piso1	VIZZE_SETA PAGINAÇÃO DE PISO	projeto padrão	CONFLITO no projeto padrão com: VIZZE_PAGINAÇÃO DE PISO
+Family		VZ-Seta Paginação de Piso	VIZZE_SETA PAGINAÇÃO DE PISO	template	
+Family		VIZZE_DEMOLIR	VIZZE_SETORIZAÇÃO	projeto padrão	
+Family		VZ-Setorização	VIZZE_SETORIZAÇÃO	template	
+Family		VZ-Sofá Modular	VIZZE_SOFÁ MODULAR	template + projeto padrão	
+Family		VZ-Spot de Embutir Duplo - Quadrado	VIZZE_SPOT DE EMBUTIR DUPLO - QUADRADO	template	
+Family		VZ-Spot de Embutir Quadrado	VIZZE_SPOT DE EMBUTIR QUADRADO	template	
+Family		VZ-Spot de Embutir Redondo	VIZZE_SPOT DE EMBUTIR REDONDO	template	
+Family		VZ-Spot de Sobrepor - Quadrado	VIZZE_SPOT DE SOBREPOR - QUADRADO	template	
+Family		VZ-Spot de Sobrepor - Redondo	VIZZE_SPOT DE SOBREPOR - REDONDO	template	
+Family		VZ-Spot Direcionável	VIZZE_SPOT DIRECIONÁVEL	template	
+Family		VZ-Spot infinity	VIZZE_SPOT INFINITY	template	
+Family		VZ-Símbolo Caderno de Pintura Azulrfa	VIZZE_SÍMBOLO CADERNO DE PINTURA AZULRFA	projeto padrão	
+Family		VZ-Símbolo Elevação	VIZZE_SÍMBOLO ELEVAÇÃO	template	
+Family		VZ-Símbolo Genérico Portas e Janelas	VIZZE_SÍMBOLO GENÉRICO PORTAS E JANELAS	template	
+Family		VZ-Símbolo Materiais	VIZZE_SÍMBOLO MATERIAIS	template	
+Family		VIZZE_SIMBOLO PAGINAÇÃO PAREDE	VIZZE_SÍMBOLO PAGINAÇÃO PAREDE	projeto padrão	
+Family		VZ-Símbolo Paginação Parede	VIZZE_SÍMBOLO PAGINAÇÃO PAREDE	template	
+Family		VIZZE_SIMBOLO PAGINAÇÃO PISO	VIZZE_SÍMBOLO PAGINAÇÃO PISO	projeto padrão	
+Family		VZ-Símbolo Paginação Piso	VIZZE_SÍMBOLO PAGINAÇÃO PISO	template	
+Family		VIZZE_SIMBOLO PAGINAÇÃO RODAPÉ	VIZZE_SÍMBOLO PAGINAÇÃO RODAPÉ	projeto padrão	
+Family		VZ-Símbolo Paginação Rodapé	VIZZE_SÍMBOLO PAGINAÇÃO RODAPÉ	template	
+Family		VIZZE_SIMBOLO PAPEL DE PAREDE	VIZZE_SÍMBOLO PAPEL DE PAREDE	projeto padrão	
+Family		VIZZE_SIMBOLO PINTURA	VIZZE_SÍMBOLO PINTURA	projeto padrão	CONFLITO no projeto padrão com: VZ-Símbolo Caderno de Pintura
+Family		VZ-Símbolo Caderno de Pintura	VIZZE_SÍMBOLO PINTURA	template + projeto padrão	CONFLITO no projeto padrão com: VIZZE_SIMBOLO PINTURA
+Family		VZ-Tanque de Encaixe	VIZZE_TANQUE DE ENCAIXE	template	
+Family		VZ-TANQUE LAVANDERIA	VIZZE_TANQUE LAVANDERIA	projeto padrão	
+Family		VZ-Tanque Lavanderia - Cerâmica	VIZZE_TANQUE LAVANDERIA - CERÂMICA	template	
+Family		VZ-TAPETE REDONDO	VIZZE_TAPETE REDONDO	projeto padrão	
+Family		VZ-Tapete Redondo	VIZZE_TAPETE REDONDO	template	
+Family		VZ-TAPETE RETANGULAR	VIZZE_TAPETE RETANGULAR	projeto padrão	
+Family		VZ-Tapete Retangular	VIZZE_TAPETE RETANGULAR	template	
+Family		VZ-Tapete Retangular1	VIZZE_TAPETE RETANGULAR1	projeto padrão	
+Family		VZ-Televisão	VIZZE_TELEVISÃO	template + projeto padrão	
+Family		VZ-Terça (60x120) mm	VIZZE_TERÇA (60X120) MM	template	
+Family		VZ-Tomada	VIZZE_TOMADA	template + projeto padrão	
+Family		VZ-Tomada de Piso	VIZZE_TOMADA DE PISO	template	
+Family		TOMADA	VIZZE_TOMADA DISPOSITIVO DE ILUMINAÇÃO	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Family		TOMADA USB	VIZZE_TOMADA USB	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Family		VZ-Torneira Banheira	VIZZE_TORNEIRA BANHEIRA	template	
+Family		VZ-Torneira de Jardim	VIZZE_TORNEIRA DE JARDIM	template + projeto padrão	
+Family		VZ-Torneira Spin-Deca	VIZZE_TORNEIRA SPIN-DECA	template + projeto padrão	
+Family		VZ-Torneira Tanque	VIZZE_TORNEIRA TANQUE	template	
+Family		VZ-Torneira Tube Bica Alta-Deca	VIZZE_TORNEIRA TUBE BICA ALTA-DECA	template + projeto padrão	
+Family		VZ-Torneira Tube Bica Baixa-Deca	VIZZE_TORNEIRA TUBE BICA BAIXA-DECA	template + projeto padrão	
+Family		VZ-TORRE	VIZZE_TORRE	projeto padrão	
+Family		VZ-Torre Quente	VIZZE_TORRE QUENTE	template + projeto padrão	
+Family		VZ-Tubular 120cm	VIZZE_TUBULAR 120CM	template	
+Family		VZ-Tubular 60cm	VIZZE_TUBULAR 60CM	template	
+Family		VZ-Tubulares	VIZZE_TUBULARES	template	
+Family		VZ-Título da Vista	VIZZE_TÍTULO DA VISTA	template	
+Family		VZ-Vaga	VIZZE_VAGA	template	
+Family		VZ-Vaga Idoso	VIZZE_VAGA IDOSO	template	
+Family		VZ-Vaga Moto	VIZZE_VAGA MOTO	template	
+Family		VZ-Vaga PNE	VIZZE_VAGA PNE	template	
+Family		VZ-Veneziana de Correr 2 Folhas	VIZZE_VENEZIANA DE CORRER 2 FOLHAS	template	
+Family		VIZZE_VENEZIANA DE CORRER 2 FOLHAS - Veneziana	VIZZE_VENEZIANA DE CORRER 2 FOLHAS - VENEZIANA	projeto padrão	
+Family		VZ-VIDRO GUARDA CORPO	VIZZE_VIDRO GUARDA CORPO	projeto padrão	
+Family		VZ-Vidro Guarda Corpo	VIZZE_VIDRO GUARDA CORPO	template	
+Family		VZ-Vidro Torre	VIZZE_VIDRO TORRE	template	
+Family		VZ-Viga Metálica	VIZZE_VIGA METÁLICA	template	
+Family		VZ-Viga Retangular Concreto	VIZZE_VIGA RETANGULAR CONCRETO	template	
+Family		VZ-Árvore	VIZZE_ÁRVORE	template	
+FamilySymbol	CABEÇA DE NÍVEL	CABEÇA DE NÍVEL	VIZZE_CABEÇA DE NÍVEL	projeto padrão	
+FamilySymbol	DETALHAMENTO PERFIL DE LED EM JUNTA PAULISTA	DETALHAMENTO PERFIL DE LED EM JUNTA PAULISTA	VIZZE_DETALHAMENTO PERFIL DE LED EM JUNTA PAULISTA	projeto padrão	
+FamilySymbol	DETALHAMENTO PONTO DE TV	DETALHAMENTO PONTO DE TV	VIZZE_DETALHAMENTO PONTO DE TV	projeto padrão	
+FamilySymbol	VIZZE_IDENTIFICADOR DE AMBIENTE	VIZZE_Nome + Área + Perímetro	VIZZE_NOME + ÁREA + PERÍMETRO	projeto padrão	
+FamilySymbol	VIZZE_SIMBOLO PAGINAÇÃO PAREDE	VIZZE_SIMBOLO PAGINAÇÃO PAREDE 2	VIZZE_SÍMBOLO PAGINAÇÃO PAREDE 2	projeto padrão	
+FamilySymbol	VIZZE_SIMBOLO PAGINAÇÃO PISO	VIZZE_SIMBOLO paginação piso 2	VIZZE_SÍMBOLO PAGINAÇÃO PISO 2	projeto padrão	
+FamilySymbol	VIZZE_SIMBOLO PAGINAÇÃO RODAPÉ	VIZZE_SIMBOLO PAGINAÇÃO RODAPÉ 2	VIZZE_SÍMBOLO PAGINAÇÃO RODAPÉ 2	projeto padrão	
+FamilySymbol	VIZZE_SIMBOLO PAPEL DE PAREDE	VIZZE_SIMBOLO PAGINAÇÃO PAREDE 2	VIZZE_SÍMBOLO PAGINAÇÃO PAREDE 2	projeto padrão	
+FamilySymbol	VIZZE_SIMBOLO PINTURA	VIZZE_SIMBOLO PAGINAÇÃO PAREDE 2	VIZZE_SÍMBOLO PAGINAÇÃO PAREDE 2	projeto padrão	
+FamilySymbol	VIZZE_SÍMBOLO RODAPÉ	SÍMBOLO RODAPÉ	VIZZE_SÍMBOLO RODAPÉ	projeto padrão	
+FamilySymbol	VIZZE_TÍTULO DA VISTA	Título da Vista	VIZZE_TÍTULO DA VISTA	projeto padrão	
+FamilySymbol	VZ-Abrigo de Medidores	Abrigo de Medidores	VIZZE_ABRIGO DE MEDIDORES	template	
+FamilySymbol	VZ-Acesso Pedestres	Acesso Pedestres	VIZZE_ACESSO PEDESTRES	template	
+FamilySymbol	VZ-Acesso Veículos	Acesso Veículos	VIZZE_ACESSO VEÍCULOS	template	
+FamilySymbol	VZ-Anotação Calha	VZ-Anotação Calha	VIZZE_ANOTAÇÃO CALHA	template	
+FamilySymbol	VZ-Anotação Componente Elétrico	VZ-Anotação Componente Elétrico	VIZZE_ANOTAÇÃO COMPONENTE ELÉTRICO	template	
+FamilySymbol	VZ-Anotação Componente de Gabinete	VZ-Anotação Componente de Gabinete	VIZZE_ANOTAÇÃO COMPONENTE DE GABINETE	template	
+FamilySymbol	VZ-Anotação Equipamento Especial	VZ-Anotação Equipamento Especial	VIZZE_ANOTAÇÃO EQUIPAMENTO ESPECIAL	template	
+FamilySymbol	VZ-Anotação Escada	VZ-Anotação Escada	VIZZE_ANOTAÇÃO ESCADA	template	
+FamilySymbol	VZ-Anotação Forro	VZ-Anotação Forro	VIZZE_IDENTIFICADOR DE FORRO	template	
+FamilySymbol	VZ-Anotação Genérica	Anotação Genérica	VIZZE_ANOTAÇÃO GENÉRICA	template	
+FamilySymbol	VZ-Anotação Grupo de Modelos	VZ-Anotação Grupo de Modelos	VIZZE_ANOTAÇÃO GRUPO DE MODELOS	template	
+FamilySymbol	VZ-Anotação Guarda Corpo	VZ-Anotação Guarda Corpo	VIZZE_ANOTAÇÃO GUARDA CORPO	template	
+FamilySymbol	VZ-Anotação Janela Corte	VZ-Anotação Janela Corte	VIZZE_IDENTIFICADOR DE JANELA CORTE	template	
+FamilySymbol	VZ-Anotação Material	VZ-Anotação Material	VIZZE_ANOTAÇÃO MATERIAL	template	
+FamilySymbol	VZ-Anotação Mobiliário	VZ-Anotação Mobiliário	VIZZE_ANOTAÇÃO MOBILIÁRIO	template	
+FamilySymbol	VZ-Anotação Modelo Genérico	VZ-Anotação Modelo Genérico	VIZZE_ANOTAÇÃO MODELO GENÉRICO	template	
+FamilySymbol	VZ-Anotação Montagem	VZ-Anotação Montagem	VIZZE_ANOTAÇÃO MONTAGEM	template	
+FamilySymbol	VZ-Anotação Montante Parede Cortina	VZ-Anotação Montante Parede Cortina	VIZZE_ANOTAÇÃO MONTANTE PAREDE CORTINA	template	
+FamilySymbol	VZ-Anotação Nicho	VZ-Anotação Nicho	VIZZE_ANOTAÇÃO NICHO	template	
+FamilySymbol	VZ-Anotação Parede	VZ-Anotação Parede	VIZZE_ANOTAÇÃO PAREDE	template	
+FamilySymbol	VZ-Anotação Perfil	VZ-Anotação Perfil	VIZZE_ANOTAÇÃO PERFIL	template	
+FamilySymbol	VZ-Anotação Peça Hidrossanitária	VZ-Anotação Peça Hidrossanitária	VIZZE_ANOTAÇÃO PEÇA HIDROSSANITÁRIA	template	
+FamilySymbol	VZ-Anotação Pilar Estrutural	VZ-Anotação Pilar Estrutural	VIZZE_ANOTAÇÃO PILAR ESTRUTURAL	template	
+FamilySymbol	VZ-Anotação Piso	VZ-Anotação Piso	VIZZE_ANOTAÇÃO PISO	template	
+FamilySymbol	VZ-Anotação Porta Corte	VZ-Anotação Porta Corte	VIZZE_IDENTIFICADOR DE PORTA CORTE	template	
+FamilySymbol	VZ-Anotação Telhado	VZ-Anotação Telhado	VIZZE_ANOTAÇÃO TELHADO	template	
+FamilySymbol	VZ-Aparador	Aparador	VIZZE_APARADOR	template	
+FamilySymbol	VZ-Aparador	VZ-Aparador	VIZZE_APARADOR	projeto padrão	
+FamilySymbol	VZ-Ar Condicionado Paramétrico	Ar Condicionado Paramétrico	VIZZE_AR CONDICIONADO PARAMÉTRICO	template	
+FamilySymbol	VZ-Ar Condicionado Pramétrico	VZ-Ar Condicionado Pramétrico	VIZZE_AR CONDICIONADO PRAMÉTRICO	projeto padrão	
+FamilySymbol	VZ-Arandela Tartaruga	Arandela Tartaruga	VIZZE_ARANDELA TARTARUGA	template	
+FamilySymbol	VZ-Arandela articulada	VZ-Arandela articulada	VIZZE_ARANDELA ARTICULADA	template + projeto padrão	
+FamilySymbol	VZ-Arbusto	Arbusto	VIZZE_ARBUSTO	template	
+FamilySymbol	VZ-Armário	Armário	VIZZE_ARMÁRIO	template	
+FamilySymbol	VZ-Armário	VZ-Armário	VIZZE_ARMÁRIO	projeto padrão	
+FamilySymbol	VZ-Armário Aéreo	Armário Aéreo	VIZZE_ARMÁRIO AÉREO	template	
+FamilySymbol	VZ-Armário Aéreo	VZ-Armário Aéreo	VIZZE_ARMÁRIO AÉREO	projeto padrão	
+FamilySymbol	VZ-Armário Inferior Cozinha	Armário Inferior Cozinha	VIZZE_ARMÁRIO INFERIOR COZINHA	template	
+FamilySymbol	VZ-Armário Inferior Cozinha	VZ-Armário Inferior Cozinha	VIZZE_ARMÁRIO INFERIOR COZINHA	projeto padrão	
+FamilySymbol	VZ-BANCADA L	VZ-BANCADA L	VIZZE_BANCADA L	projeto padrão	
+FamilySymbol	VZ-BANCADA LISA	VZ-BANCADA LISA	VIZZE_BANCADA LISA	projeto padrão	
+FamilySymbol	VZ-Balaústre	Balaústre	VIZZE_BALAÚSTRE	template	
+FamilySymbol	VZ-Bancada L	VZ-Bancada L	VIZZE_BANCADA L	template	
+FamilySymbol	VZ-Bancada Lisa	Bancada Lisa	VIZZE_BANCADA LISA	template	
+FamilySymbol	VZ-Bancada MDF	Bancada MDF	VIZZE_BANCADA MDF	template	
+FamilySymbol	VZ-Bancada MDF	VZ-Bancada MDF	VIZZE_BANCADA MDF	projeto padrão	
+FamilySymbol	VZ-Banheira Riolax Diana	Banheira Riolax Diana	VIZZE_BANHEIRA RIOLAX DIANA	template	
+FamilySymbol	VZ-Banheira Solta	Banheira Solta	VIZZE_BANHEIRA SOLTA	template	
+FamilySymbol	VZ-Banheira com Hidro 4 Pessoas	Banheira com Hidro 4 Pessoas	VIZZE_BANHEIRA COM HIDRO 4 PESSOAS	template	
+FamilySymbol	VZ-Banqueta	Banqueta	VIZZE_BANQUETA	template	
+FamilySymbol	VZ-Banqueta	VZ-Banqueta	VIZZE_BANQUETA	projeto padrão	
+FamilySymbol	VZ-Boiler	Boiler	VIZZE_BOILER	template	
+FamilySymbol	VZ-Botão	BOTÃO	VIZZE_BOTÃO	template	
+FamilySymbol	VZ-Box Paramétrico	Box Paramétrico	VIZZE_BOX PARAMÉTRICO	template	
+FamilySymbol	VZ-Box Paramétrico	VZ-Box Paramétrico	VIZZE_BOX PARAMÉTRICO	projeto padrão	
+FamilySymbol	VZ-Buxinho	Buxinho	VIZZE_BUXINHO	template	
+FamilySymbol	VZ-CUBA COZINHA PARAMÉTRICA	Cuba cozinha paramétrica	VIZZE_CUBA COZINHA PARAMÉTRICA	projeto padrão	
+FamilySymbol	VZ-Cabeça de Nível	Cabeça de Nível	VIZZE_CABEÇA DE NÍVEL	template	
+FamilySymbol	VZ-Cabide Clean-Deca	VZ-Cabide-Deca Clean	VIZZE_CABIDE-DECA CLEAN	projeto padrão	
+FamilySymbol	VZ-Cadeira	Cadeira	VIZZE_CADEIRA	template	
+FamilySymbol	VZ-Cadeira	VZ-Cadeira	VIZZE_CADEIRA	projeto padrão	
+FamilySymbol	VZ-Cadeira Escritório	Cadeira Escritório	VIZZE_CADEIRA ESCRITÓRIO	template	
+FamilySymbol	VZ-Cadeira Escritório	VZ-Cadeira Escritório	VIZZE_CADEIRA ESCRITÓRIO	projeto padrão	
+FamilySymbol	VZ-Caibro (50x60) mm	Caibro (50x60) mm	VIZZE_CAIBRO (50X60) MM	template	
+FamilySymbol	VZ-Carro	Carro	VIZZE_CARRO	template	
+FamilySymbol	VZ-Casa de Gás	Casa de Gás	VIZZE_CASA DE GÁS	template	
+FamilySymbol	VZ-Cervejeira	Cervejeira	VIZZE_CERVEJEIRA	template	
+FamilySymbol	VZ-Churrasqueira	Churrasqueira	VIZZE_CHURRASQUEIRA	template	
+FamilySymbol	VZ-Churrasqueira	VZ-Churrasqueira	VIZZE_CHURRASQUEIRA	projeto padrão	
+FamilySymbol	VZ-Churrasqueira a Gás	Churrasqueira a Gás	VIZZE_CHURRASQUEIRA A GÁS	template	
+FamilySymbol	VZ-Churrasqueira a Gás	VZ-Churrasqueira a Gás	VIZZE_CHURRASQUEIRA A GÁS	projeto padrão	
+FamilySymbol	VZ-Chuveiro Acqua Plus-Deca	Chuveiro Acqua Plus-Deca	VIZZE_CHUVEIRO ACQUA PLUS-DECA	template	
+FamilySymbol	VZ-Chuveiro Acqua Plus-Deca	VZ-Chuveiro Acqua Plus-Deca	VIZZE_CHUVEIRO ACQUA PLUS-DECA	projeto padrão	
+FamilySymbol	VZ-Chuveiro TecnoShower-Docol	Chuveiro TecnoShower-Docol	VIZZE_CHUVEIRO TECNOSHOWER-DOCOL	template	
+FamilySymbol	VZ-Chuveiro de Piso Externo	Chuveiro de Piso Externo	VIZZE_CHUVEIRO DE PISO EXTERNO	template	
+FamilySymbol	VZ-Chuveiro de Teto	Chuveiro de Teto	VIZZE_CHUVEIRO DE TETO	template	
+FamilySymbol	VZ-Claraboia	Claraboia	VIZZE_CLARABOIA	template	
+FamilySymbol	VZ-Coifa de Embutir	Coifa de Embutir	VIZZE_COIFA DE EMBUTIR	template	
+FamilySymbol	VZ-Coifa de Embutir	VZ-Coifa de Embutir	VIZZE_COIFA DE EMBUTIR	projeto padrão	
+FamilySymbol	VZ-Coifa de Ilha	Coifa de Ilha	VIZZE_COIFA DE ILHA	template	
+FamilySymbol	VZ-Coifa de Ilha	VZ-Coifa de Ilha	VIZZE_COIFA DE ILHA	projeto padrão	
+FamilySymbol	VZ-Coifa de Ilha Redonda	Coifa de Ilha Redonda	VIZZE_COIFA DE ILHA REDONDA	template	
+FamilySymbol	VZ-Coifa de Ilha Redonda	VZ-Coifa de Ilha Redonda	VIZZE_COIFA DE ILHA REDONDA	projeto padrão	
+FamilySymbol	VZ-Coifa de Parede	Coifa de Parede	VIZZE_COIFA DE PAREDE	template	
+FamilySymbol	VZ-Coifa de Parede	VZ-Coifa de Parede	VIZZE_COIFA DE PAREDE	projeto padrão	
+FamilySymbol	VZ-Colchão	Colchão	VIZZE_COLCHÃO	template	
+FamilySymbol	VZ-Computador de Mesa	Computador de Mesa	VIZZE_COMPUTADOR DE MESA	template	
+FamilySymbol	VZ-Computador de Mesa	VZ-Computador de Mesa	VIZZE_COMPUTADOR DE MESA	projeto padrão	
+FamilySymbol	VZ-Condensadora	Condensadora	VIZZE_CONDENSADORA	template	
+FamilySymbol	VZ-CookTop 1 Boca	VZ-CookTop	VIZZE_COOKTOP	projeto padrão	
+FamilySymbol	VZ-CookTop 1 Boca	CookTop 1 Boca	VIZZE_COOKTOP 1 BOCA	template	
+FamilySymbol	VZ-CookTop 2 Bocas	CookTop 2 Bocas	VIZZE_COOKTOP 2 BOCAS	template	
+FamilySymbol	VZ-CookTop 4 Bocas	CookTop 4 Bocas	VIZZE_COOKTOP 4 BOCAS	template	
+FamilySymbol	VZ-CookTop 5 Bocas	VZ-CookTop	VIZZE_COOKTOP	projeto padrão	
+FamilySymbol	VZ-CookTop 5 Bocas	CookTop 5 Bocas	VIZZE_COOKTOP 5 BOCAS	template	
+FamilySymbol	VZ-CookTop Indução 2  Bocas	VZ-CookTop	VIZZE_COOKTOP	projeto padrão	
+FamilySymbol	VZ-CookTop Indução 2 Bocas	CookTop Indução 2 Bocas	VIZZE_COOKTOP INDUÇÃO 2 BOCAS	template	
+FamilySymbol	VZ-CookTop Indução 4  Bocas	VZ-CookTop	VIZZE_COOKTOP	projeto padrão	
+FamilySymbol	VZ-CookTop Indução 4 Bocas	CookTop Indução 4 Bocas	VIZZE_COOKTOP INDUÇÃO 4 BOCAS	template	
+FamilySymbol	VZ-CookTop Indução 5 Bocas	VZ-CookTop	VIZZE_COOKTOP	projeto padrão	
+FamilySymbol	VZ-CookTop Indução 5 Bocas	CookTop Indução 5 Bocas	VIZZE_COOKTOP INDUÇÃO 5 BOCAS	template	
+FamilySymbol	VZ-Corte Retangular	Corte Retangular	VIZZE_CORTE RETANGULAR	template + projeto padrão	
+FamilySymbol	VZ-Corte Retangular Arredondado	Corte Retangular Arredondado	VIZZE_CORTE RETANGULAR ARREDONDADO	template	
+FamilySymbol	VZ-Cortina	Cortina	VIZZE_CORTINA	template	
+FamilySymbol	VZ-Cortina	VZ-Puff	VIZZE_PUFF	projeto padrão	
+FamilySymbol	VZ-Costela de Adão	Costela de Adão	VIZZE_COSTELA DE ADÃO	template	
+FamilySymbol	VZ-Cota de Nível PNT	Cota de Nível PNT	VIZZE_COTA DE NÍVEL PNT	template	
+FamilySymbol	VZ-Cuba Cozinha Paramétrica	Cuba cozinha paramétrica	VIZZE_CUBA COZINHA PARAMÉTRICA	template	
+FamilySymbol	VZ-Cuba de Sobrepor Retangular	Cuba de Sobrepor Retangular	VIZZE_CUBA DE SOBREPOR RETANGULAR	template	
+FamilySymbol	VZ-Detalhamento Perfil de LED em Junta Paulista	Detalhamento Perfil de LED em Junta Paulista	VIZZE_DETALHAMENTO PERFIL DE LED EM JUNTA PAULISTA	template	
+FamilySymbol	VZ-Detalhamento Ponto de TV	Detalhamento Ponto de TV	VIZZE_DETALHAMENTO PONTO DE TV	template	
+FamilySymbol	VZ-Ducha Higiênica Level-Lift	Ducha Higiênica Level-Lift	VIZZE_DUCHA HIGIÊNICA LEVEL-LIFT	template	
+FamilySymbol	VZ-ESQUADRIA DE CORRER	VZ-ESQUADRIA DE CORRER	VIZZE_ESQUADRIA DE CORRER	projeto padrão	
+FamilySymbol	VZ-ESQUADRIA DE CORRER L	VZ-ESQUADRIA DE CORRER L	VIZZE_ESQUADRIA DE CORRER L	projeto padrão	
+FamilySymbol	VZ-Elevação de Fachadas	Elevação de Fachadas	VIZZE_ELEVAÇÃO DE FACHADAS	template	
+FamilySymbol	VZ-Elevação de Fachadas - Bloco	Elevação de Fachadas - Bloco	VIZZE_ELEVAÇÃO DE FACHADAS - BLOCO	template	
+FamilySymbol	VZ-Espelho de Apoio	Espelho de apoio	VIZZE_ESPELHO DE APOIO	template	
+FamilySymbol	VZ-Espeto de Jardim	Espeto de Jardim	VIZZE_ESPETO DE JARDIM	template	
+FamilySymbol	VZ-Esquadria de Correr	Esquadria de Correr	VIZZE_ESQUADRIA DE CORRER	template	
+FamilySymbol	VZ-Esquadria de Correr com Painel	Esquadria de Correr com Painel	VIZZE_ESQUADRIA DE CORRER COM PAINEL	template	
+FamilySymbol	VZ-Esquadria de Correr em L	Esquadria de Correr em L	VIZZE_ESQUADRIA DE CORRER EM L	template	
+FamilySymbol	VZ-Esquadria de Correr em MDF	Esquadria de Correr em MDF	VIZZE_ESQUADRIA DE CORRER EM MDF	template	
+FamilySymbol	VZ-Estante	Estante	VIZZE_ESTANTE	template	
+FamilySymbol	VZ-Estante	VZ-Estante	VIZZE_ESTANTE	projeto padrão	
+FamilySymbol	VZ-Extremidade de Corte Superior	Extremidade de Corte Superior	VIZZE_EXTREMIDADE DE CORTE SUPERIOR	template + projeto padrão	
+FamilySymbol	VZ-Fogão de embutir	Fogão de embutir	VIZZE_FOGÃO DE EMBUTIR	template	
+FamilySymbol	VZ-Forno e Micro de embutir	Forno e Micro de embutir	VIZZE_FORNO E MICRO DE EMBUTIR	template	
+FamilySymbol	VZ-Geladeira	Geladeira	VIZZE_GELADEIRA	template	
+FamilySymbol	VZ-Geladeira	VZ-Geladeira	VIZZE_GELADEIRA	projeto padrão	
+FamilySymbol	VZ-Geladeira Side by Side	Geladeira Side by Side	VIZZE_GELADEIRA SIDE BY SIDE	template	
+FamilySymbol	VZ-Geladeira Side by Side	VZ-Geladeira Side by Side	VIZZE_GELADEIRA SIDE BY SIDE	projeto padrão	
+FamilySymbol	VZ-Gás	Gás	VIZZE_GÁS	template	
+FamilySymbol	VZ-Identificador Cabeça de Nível	Identificador Cabeça de Nível	VIZZE_IDENTIFICADOR CABEÇA DE NÍVEL	template	
+FamilySymbol	VZ-Identificador Caimento de Laje	Identificador Caimento de Laje	VIZZE_CAIMENTO DE LAJE	template	
+FamilySymbol	VZ-Identificador Componente de Gabinete	Identificador Componente de Gabinete	VIZZE_IDENTIFICADOR DE COMPONENTE DE GABINETE	template	
+FamilySymbol	VZ-Identificador Corte Horizontal	Identificador Corte Horizontal	VIZZE_IDENTIFICADOR CORTE HORIZONTAL	template	
+FamilySymbol	VZ-Identificador Elevação em Corte	Identificador Elevação em Corte	VIZZE_IDENTIFICADOR ELEVAÇÃO EM CORTE	template	
+FamilySymbol	VZ-Identificador Elevação em Planta	Identificador Elevação em Planta	VIZZE_IDENTIFICADOR ELEVAÇÃO EM PLANTA	template	
+FamilySymbol	VZ-Identificador Escrito Janela 1-100	VZ-Identificador Escritro Janela 1-100	VIZZE_IDENTIFICADOR ESCRITO JANELA 1-100	template	
+FamilySymbol	VZ-Identificador Escrito Janela 1-50	VZ-Identificador Escritro Janela 1-50	VIZZE_IDENTIFICADOR ESCRITO JANELA 1-50	template	
+FamilySymbol	VZ-Identificador Escrito Porta 1-100	VZ-Identificador Escritro Porta 1-100	VIZZE_IDENTIFICADOR ESCRITO PORTA 1-100	template	
+FamilySymbol	VZ-Identificador Escrito Porta 1-50	VZ-Identificador Escritro Porta 1-50	VIZZE_IDENTIFICADOR ESCRITO PORTA 1-50	template	
+FamilySymbol	VZ-Identificador de Ambiente	Identificador de Ambiente	VIZZE_IDENTIFICADOR DE AMBIENTE	template	
+FamilySymbol	VZ-Identificador de Ambiente Corte	Identificador de Ambiente Corte	VIZZE_IDENTIFICADOR DE AMBIENTE CORTE	template	
+FamilySymbol	VZ-Identificador de Janela	Identificador de Janela	VIZZE_IDENTIFICADOR DE JANELA	template	
+FamilySymbol	VZ-Identificador de Material	Identificador de Material	VIZZE_IDENTIFICADOR DE MATERIAL	template	
+FamilySymbol	VZ-Identificador de Material Corte	Identificador de Material Corte	VIZZE_IDENTIFICADOR DE MATERIAL CORTE	template	
+FamilySymbol	VZ-Identificador de Nicho	Identificador de Nicho	VIZZE_IDENTIFICADOR DE NICHO	template	
+FamilySymbol	VZ-Inversor fotovoltáico	Inversor fotovoltáico	VIZZE_INVERSOR FOTOVOLTAICO	template + projeto padrão	
+FamilySymbol	VZ-JANELA FIXA	VZ-JANELA FIXA	VIZZE_JANELA FIXA	projeto padrão	
+FamilySymbol	VZ-JANELA FIXA	VZ-JANELA FIXA 2	VIZZE_JANELA FIXA 2	projeto padrão	
+FamilySymbol	VZ-JANELA MAXIM-AR	VZ-JANELA MAXIM-AR	VIZZE_JANELA MAXIM-AR	projeto padrão	
+FamilySymbol	VZ-JANELA PADRÃO	VZ-JANELA PADRÃO	VIZZE_JANELA PADRÃO	projeto padrão	
+FamilySymbol	VZ-JANELA VIDRO FIXO INFERIOR	VZ-JANELA VIDRO FIXO INFERIOR	VIZZE_JANELA VIDRO FIXO INFERIOR	projeto padrão	
+FamilySymbol	VZ-Janela Fixa	Janela Fixa	VIZZE_JANELA FIXA	template	
+FamilySymbol	VZ-Janela Fixa com Painel	Janela Fixa com Painel	VIZZE_JANELA FIXA COM PAINEL	template	
+FamilySymbol	VZ-Janela Maxim-ar	Janela Maxim-ar	VIZZE_JANELA MAXIM-AR	template	
+FamilySymbol	VZ-Janela Maxim-ar Com Painel	Janela Maxim-ar Com Painel	VIZZE_JANELA MAXIM-AR COM PAINEL	template	
+FamilySymbol	VZ-Janela Padrão	Janela Padrão	VIZZE_JANELA PADRÃO	template	
+FamilySymbol	VZ-Janela Padrão com Painel	Janela Padrão com Painel	VIZZE_JANELA PADRÃO COM PAINEL	template	
+FamilySymbol	VZ-Janela Vidro Fixo Inferior	Janela Vidro Fixo Inferior	VIZZE_JANELA VIDRO FIXO INFERIOR	template	
+FamilySymbol	VZ-Janela em L	Janela em L	VIZZE_JANELA EM L	template	
+FamilySymbol	VZ-Lava Louças	Lava Louças	VIZZE_LAVA LOUÇAS	template	
+FamilySymbol	VZ-Lava Louças	VZ-Lava Louças	VIZZE_LAVA LOUÇAS	projeto padrão	
+FamilySymbol	VZ-Lava e seca	VZ-Máquina de lavar	VIZZE_MÁQUINA DE LAVAR	projeto padrão	
+FamilySymbol	VZ-Lavatório com Coluna	Lavatório com Coluna	VIZZE_LAVATÓRIO COM COLUNA	template	
+FamilySymbol	VZ-Luminaria High Bay	VZ-Luminaria High Bay	VIZZE_LUMINARIA HIGH BAY	template	
+FamilySymbol	VZ-Mesa de Cabeceira	Mesa de Cabeceira	VIZZE_MESA DE CABECEIRA	template	
+FamilySymbol	VZ-Mesa de Cabeceira	VZ-Mesa de Cabeceira	VIZZE_MESA DE CABECEIRA	projeto padrão	
+FamilySymbol	VZ-Mesa de Jantar Orgânica	Mesa de Jantar Orgânica	VIZZE_MESA DE JANTAR ORGÂNICA	template	
+FamilySymbol	VZ-Mesa de Jantar Orgânica	VZ-Mesa de Jantar Orgânica	VIZZE_MESA DE JANTAR ORGÂNICA	projeto padrão	
+FamilySymbol	VZ-Mesa de Jantar Oval	Mesa de Jantar Oval	VIZZE_MESA DE JANTAR OVAL	template	
+FamilySymbol	VZ-Mesa de Jantar Redonda	Mesa de Jantar Redonda	VIZZE_MESA DE JANTAR REDONDA	template	
+FamilySymbol	VZ-Mesa de Jantar Redonda	VZ-Mesa de Jantar Redonda	VIZZE_MESA DE JANTAR REDONDA	projeto padrão	
+FamilySymbol	VZ-Mesa de Jantar Retângular	Mesa de Jantar Retângular	VIZZE_MESA DE JANTAR RETANGULAR	template	
+FamilySymbol	VZ-Mesa de Jantar Retângular	VZ-Mesa de Jantar Retângular	VIZZE_MESA DE JANTAR RETANGULAR	projeto padrão	
+FamilySymbol	VZ-Mesa lateral	Mesa lateral	VIZZE_MESA LATERAL	template + projeto padrão	
+FamilySymbol	VZ-Misturador de Parede Cubo-Deca	Misturador de Parede Cubo-Deca	VIZZE_MISTURADOR DE PAREDE CUBO-DECA	template	
+FamilySymbol	VZ-Misturador de Parede Cubo-Deca	VZ-Misturador de Parede Cubo-Deca	VIZZE_MISTURADOR DE PAREDE CUBO-DECA	projeto padrão	
+FamilySymbol	VZ-Monocomando Chuveiro Level-Deca	Monocomando Chuveiro Level-Deca	VIZZE_MONOCOMANDO CHUVEIRO LEVEL-DECA	template	
+FamilySymbol	VZ-Monocomando Chuveiro Level-Deca	VZ-Monocomando Chuveiro Level-Deca	VIZZE_MONOCOMANDO CHUVEIRO LEVEL-DECA	projeto padrão	
+FamilySymbol	VZ-Monocomando Level Bica Alta-Deca	Monocomando Level Bica Alta-Deca	VIZZE_MONOCOMANDO LEVEL BICA ALTA-DECA	template	
+FamilySymbol	VZ-Monocomando Level Bica Alta-Deca	VZ-Monocomando Level Bica Alta-Deca	VIZZE_MONOCOMANDO LEVEL BICA ALTA-DECA	projeto padrão	
+FamilySymbol	VZ-Monocomando Level Bica Baixa-Deca	Monocomando Level Bica Baixa-Deca	VIZZE_MONOCOMANDO LEVEL BICA BAIXA-DECA	template	
+FamilySymbol	VZ-Monocomando Level Bica Baixa-Deca	VZ-Monocomando Level Bica Baixa-Deca	VIZZE_MONOCOMANDO LEVEL BICA BAIXA-DECA	projeto padrão	
+FamilySymbol	VZ-Monocomando Level Bica Média-Deca	Monocomando Level Bica Média-Deca	VIZZE_MONOCOMANDO LEVEL BICA MÉDIA-DECA	template	
+FamilySymbol	VZ-Monocomando Level Bica Média-Deca	VZ-Monocomando Level Bica Média-Deca	VIZZE_MONOCOMANDO LEVEL BICA MÉDIA-DECA	projeto padrão	
+FamilySymbol	VZ-Máquina de lavar	Máquina de lavar	VIZZE_MÁQUINA DE LAVAR	template	
+FamilySymbol	VZ-NICHO	Nicho	VIZZE_NICHO	projeto padrão	
+FamilySymbol	VZ-Nicho	Nicho	VIZZE_NICHO	template	
+FamilySymbol	VZ-Nicho Geladeira	VZ-Nicho Geladeira	VIZZE_NICHO GELADEIRA	template + projeto padrão	
+FamilySymbol	VZ-Norte	Norte	VIZZE_NORTE	template	
+FamilySymbol	VZ-Nível	Nível	VIZZE_NÍVEL	template	
+FamilySymbol	VZ-Nível Corte	Nível Corte	VIZZE_NÍVEL CORTE	template	
+FamilySymbol	VZ-PORTA DE CORRER 1 FOLHA	VZ-PORTA DE CORRER 1 FOLHA	VIZZE_PORTA DE CORRER 1 FOLHA	projeto padrão	
+FamilySymbol	VZ-PORTA DE CORRER 1 FOLHA EMBUTIR	VZ-PORTA DE CORRER 1 FOLHA EMBUTIR	VIZZE_PORTA DE CORRER 1 FOLHA EMBUTIR	projeto padrão	
+FamilySymbol	VZ-PORTA DE CORRER 1 FOLHA EMBUTIR	VZ-PORTA DE CORRER 1 FOLHA EMBUTIR 80M	VIZZE_PORTA DE CORRER 1 FOLHA EMBUTIR 80M	projeto padrão	
+FamilySymbol	VZ-PORTA PIVOTANTE	VZ-PORTA PIVOTANTE	VIZZE_PORTA PIVOTANTE	projeto padrão	
+FamilySymbol	VZ-PORTÃO DE CORRER	VZ-PORTÃO DE CORRER	VIZZE_PORTÃO DE CORRER	projeto padrão	
+FamilySymbol	VZ-PORTÃO DE CORRER VAZADO	VZ-PORTÃO DE CORRER VAZADO	VIZZE_PORTÃO DE CORRER VAZADO	projeto padrão	
+FamilySymbol	VZ-PORTÃO DE ELEVAÇÃO	VZ-PORTÃO DE ELEVAÇÃO	VIZZE_PORTÃO DE ELEVAÇÃO	projeto padrão	
+FamilySymbol	VZ-Palmeira	Palmeira	VIZZE_PALMEIRA	template	
+FamilySymbol	VZ-Pendente	Pendente	VIZZE_PENDENTE	template	
+FamilySymbol	VZ-Pendente Ilha	Pendente Ilha	VIZZE_PENDENTE ILHA	template	
+FamilySymbol	VZ-Perfil de LED - Marcenaria	Perfil de LED - Marcenaria	VIZZE_PERFIL DE LED - MARCENARIA	template	
+FamilySymbol	VZ-Pilar Retangular	Pilar Retangular	VIZZE_PILAR RETANGULAR	template	
+FamilySymbol	VZ-Placa 1 tecla	VZ-Placa uma tecla	VIZZE_PLACA UMA TECLA	template	
+FamilySymbol	VZ-Placa 2 Teclas	Placa 2 Teclas	VIZZE_PLACA 2 TECLAS	template + projeto padrão	
+FamilySymbol	VZ-Placa 3 Teclas	Placa 3 Teclas	VIZZE_PLACA 3 TECLAS	template + projeto padrão	
+FamilySymbol	VZ-Placa 4 Teclas	Placa 4 Teclas	VIZZE_PLACA 4 TECLAS	template + projeto padrão	
+FamilySymbol	VZ-Placa 6 Teclas	Placa 6 Teclas	VIZZE_PLACA 6 TECLAS	template	
+FamilySymbol	VZ-Placa Horizontal 1 Tecla	Placa Horizontal 1 Tecla	VIZZE_PLACA HORIZONTAL 1 TECLA	template	
+FamilySymbol	VZ-Placa Horizontal 1 Tecla	VZ-Placa horizontal uma tecla	VIZZE_PLACA HORIZONTAL UMA TECLA	template	
+FamilySymbol	VZ-Placa Horizontal 2 Teclas	Placa Horizontal 2 Teclas	VIZZE_PLACA HORIZONTAL 2 TECLAS	template	
+FamilySymbol	VZ-Placa cega	Placa Cega	VIZZE_PLACA CEGA	template	
+FamilySymbol	VZ-Placa de Piso Dupla	Placa de Piso Dupla	VIZZE_PLACA DE PISO DUPLA	template + projeto padrão	
+FamilySymbol	VZ-Placa horizontal duas teclas	VZ-Placa horizontal duas teclas	VIZZE_PLACA HORIZONTAL DUAS TECLAS	template	
+FamilySymbol	VZ-Placa uma tecla	VZ-Placa uma tecla	VIZZE_PLACA UMA TECLA	projeto padrão	
+FamilySymbol	VZ-Plafon Quadrado	Plafon Quadrado	VIZZE_PLAFON QUADRADO	template	
+FamilySymbol	VZ-Plafon Redondo	Plafon Redondo	VIZZE_PLAFON REDONDO	template + projeto padrão	
+FamilySymbol	VZ-Poltrona	Poltrona	VIZZE_POLTRONA	template	
+FamilySymbol	VZ-Poltrona	VZ-Poltrona	VIZZE_POLTRONA	projeto padrão	
+FamilySymbol	VZ-Porta Duas Cores	Porta Duas Cores	VIZZE_PORTA DUAS CORES	template	
+FamilySymbol	VZ-Porta Elevador	VZ-Porta Elevador	VIZZE_PORTA ELEVADOR	template	
+FamilySymbol	VZ-Porta Pivotante	Porta Pivotante	VIZZE_PORTA PIVOTANTE	template	
+FamilySymbol	VZ-Porta Ripada	Porta Ripada	VIZZE_PORTA RIPADA	template	
+FamilySymbol	VZ-Porta Toalha Barra Clean-Deca	VZ-Porta Toalha Barra-Deca Clean	VIZZE_PORTA TOALHA BARRA-DECA CLEAN	projeto padrão	
+FamilySymbol	VZ-Porta Vazada	Porta Vazada	VIZZE_PORTA VAZADA	template	
+FamilySymbol	VZ-Porta Veneziana com Vidro	Porta Veneziana com Vidro	VIZZE_PORTA VENEZIANA COM VIDRO	template	
+FamilySymbol	VZ-Porta Veneziana sem Vidro	Porta Veneziana sem Vidro	VIZZE_PORTA VENEZIANA SEM VIDRO	template	
+FamilySymbol	VZ-Porta de Correr 1 Folha	Porta de Correr 1 Folha	VIZZE_PORTA DE CORRER 1 FOLHA	template	
+FamilySymbol	VZ-Porta de Correr Embutida 1 Folha	Porta de Correr Embutida 1 Folha	VIZZE_PORTA DE CORRER EMBUTIDA 1 FOLHA	template	
+FamilySymbol	VZ-Porta de Giro	Porta de Giro	VIZZE_PORTA DE GIRO	template	
+FamilySymbol	VZ-Porta de Giro Mimetizada	Porta de Giro Mimetizada	VIZZE_PORTA DE GIRO MIMETIZADA	template	
+FamilySymbol	VZ-Porta de Giro com Vidro	Porta de Giro com Vidro	VIZZE_PORTA DE GIRO COM VIDRO	template	
+FamilySymbol	VZ-Porta de Vidro	VZ-Porta de Vidro	VIZZE_PORTA DE VIDRO	template	
+FamilySymbol	VZ-Porta de Vidro	VZ-Porta de Vidro 70	VIZZE_PORTA DE VIDRO 70	projeto padrão	
+FamilySymbol	VZ-Porta de Vidro	VZ-Porta de Vidro 80	VIZZE_PORTA DE VIDRO 80	projeto padrão	
+FamilySymbol	VZ-Porta de Vidro Parede Cortina 1 Folha	VZ-Porta de Vidro Parede Cortina 1 Folha	VIZZE_PORTA DE VIDRO PAREDE CORTINA 1 FOLHA	template	
+FamilySymbol	VZ-Porta de Vidro Parede Cortina 2 Folhas	VZ-Porta de Vidro Parede Cortina 2 Folhas	VIZZE_PORTA DE VIDRO PAREDE CORTINA 2 FOLHAS	template	
+FamilySymbol	VZ-Portão Barracão	Portão Barracão	VIZZE_PORTÃO BARRACÃO	template	
+FamilySymbol	VZ-Portão de Correr	Portão de Correr	VIZZE_PORTÃO DE CORRER	template	
+FamilySymbol	VZ-Portão de Correr 2 Folhas	Portão de Correr 2 Folhas	VIZZE_PORTÃO DE CORRER 2 FOLHAS	template	
+FamilySymbol	VZ-Portão de Correr Vazado	Portão de Correr Vazado	VIZZE_PORTÃO DE CORRER VAZADO	template	
+FamilySymbol	VZ-Portão de Elevação	Portão de Elevação	VIZZE_PORTÃO DE ELEVAÇÃO	template	
+FamilySymbol	VZ-Portão de Pedestre	Portão de Pedestre	VIZZE_PORTÃO DE PEDESTRE	template + projeto padrão	
+FamilySymbol	VZ-Portão de Vazado	Portão de Vazado	VIZZE_PORTÃO DE VAZADO	template + projeto padrão	
+FamilySymbol	VZ-Prancha A1 Detalhes Arquitetônico	Prancha A1 Detalhes Arquitetônico	VIZZE_PRANCHA A1 DETALHES ARQUITETÔNICO	template	
+FamilySymbol	VZ-Prancha A1 Executivo Arquitetônico	Prancha A1 Executivo Arquitetônico	VIZZE_PRANCHA A1 EXECUTIVO ARQUITETÔNICO	template	
+FamilySymbol	VZ-Prancha A1 Proposta Layout	Prancha A1 Proposta Layout	VIZZE_PRANCHA A1 PROPOSTA ARQUITETÔNICO	template	
+FamilySymbol	VZ-Prancha A3 Executivo Interiores/Detalhamento	Prancha A3 Executivo Interiores/Detalhamento	VIZZE_PRANCHA A3 EXECUTIVO INTERIORES	template	
+FamilySymbol	VZ-Puff	Puff	VIZZE_PUFF	template	
+FamilySymbol	VZ-Puff	VZ-Puff	VIZZE_PUFF	projeto padrão	
+FamilySymbol	VZ-Purificador de Água	Purificador de Água	VIZZE_PURIFICADOR DE ÁGUA	template	
+FamilySymbol	VZ-Purificador de água	Purificador de água	VIZZE_PURIFICADOR DE ÁGUA MOBILIÁRIO	template	
+FamilySymbol	VZ-Rack	Rack	VIZZE_RACK	template	
+FamilySymbol	VZ-Rack	VZ-Rack	VIZZE_RACK	projeto padrão	
+FamilySymbol	VZ-Recamier	Recamier	VIZZE_RECAMIER	template	
+FamilySymbol	VZ-Recamier	VZ-Recamier	VIZZE_RECAMIER	projeto padrão	
+FamilySymbol	VZ-Refletor	Refletor	VIZZE_REFLETOR	template + projeto padrão	
+FamilySymbol	VZ-Refrigerador	Refrigerador	VIZZE_REFRIGERADOR	template	
+FamilySymbol	VZ-Refrigerador	VZ-Refrigerador	VIZZE_REFRIGERADOR	projeto padrão	
+FamilySymbol	VZ-Registro de Gaveta Level-Lift	Registro de Gaveta Level-Lift	VIZZE_REGISTRO DE GAVETA LEVEL-LIFT	template	
+FamilySymbol	VZ-Ripa (15x50) mm	Ripa (15x50) mm	VIZZE_RIPA (15X50) MM	template	
+FamilySymbol	VZ-Rodameio Santa Luzia Linha	Rodameio Santa Luzia Linha	VIZZE_RODAMEIO SANTA LUZIA LINHA	template	
+FamilySymbol	VZ-Rodameio Santa Luzia Retângulo	Rodameio Santa Luzia Retângulo	VIZZE_RODAMEIO SANTA LUZIA RETÂNGULO	template	
+FamilySymbol	VZ-Roupeiro	Roupeiro	VIZZE_ROUPEIRO	template	
+FamilySymbol	VZ-Roupeiro	VZ-Roupeiro	VIZZE_ROUPEIRO	projeto padrão	
+FamilySymbol	VZ-Seta de Elevação	Seta de Elevação	VIZZE_SETA DE ELEVAÇÃO	template	
+FamilySymbol	VZ-Setorização	Setorização	VIZZE_SETORIZAÇÃO	template	
+FamilySymbol	VZ-Sofá Modular	VZ-Sofá Modular	VIZZE_SOFÁ MODULAR	template + projeto padrão	
+FamilySymbol	VZ-Sofá Modular	Sofá Modular	VIZZE_SOFÁ MODULAR 2	template	
+FamilySymbol	VZ-Spot Direcionável	VZ-Spot Direcionável	VIZZE_SPOT DIRECIONÁVEL	template	
+FamilySymbol	VZ-Spot infinity	VZ-Spot Preto	VIZZE_SPOT PRETO	template	
+FamilySymbol	VZ-Símbolo Elevação	Símbolo Elevação	VIZZE_SÍMBOLO ELEVAÇÃO	template	
+FamilySymbol	VZ-Símbolo Genérico Portas e Janelas	Símbolo Genérico Portas e Janelas	VIZZE_SÍMBOLO GENÉRICO PORTAS E JANELAS	template	
+FamilySymbol	VZ-Símbolo Materiais	Símbolo Materiais	VIZZE_SÍMBOLO MATERIAIS	template	
+FamilySymbol	VZ-TAPETE REDONDO	VZ-TAPETE REDONDO	VIZZE_TAPETE REDONDO	projeto padrão	
+FamilySymbol	VZ-TAPETE RETANGULAR	VZ-TAPETE RETANGULAR	VIZZE_TAPETE RETANGULAR	projeto padrão	
+FamilySymbol	VZ-TORRE	TORRE	VIZZE_TORRE	projeto padrão	
+FamilySymbol	VZ-Tapete Redondo	Tapete Redondo	VIZZE_TAPETE REDONDO	template	
+FamilySymbol	VZ-Tapete Retangular	Tapete Retangular	VIZZE_TAPETE RETANGULAR	template	
+FamilySymbol	VZ-Televisão	Televisão	VIZZE_TELEVISÃO	template	
+FamilySymbol	VZ-Televisão	VZ-Televisão	VIZZE_TELEVISÃO	projeto padrão	
+FamilySymbol	VZ-Televisão	VZ-Televisão 2	VIZZE_TELEVISÃO 2	projeto padrão	
+FamilySymbol	VZ-Televisão	VZ-Televisão 3	VIZZE_TELEVISÃO 3	projeto padrão	
+FamilySymbol	VZ-Terça (60x120) mm	Terça (60x120) mm	VIZZE_TERÇA (60X120) MM	template	
+FamilySymbol	VZ-Tomada de Piso	Tomada de Piso	VIZZE_TOMADA DE PISO	template	
+FamilySymbol	VZ-Torneira Spin-Deca	Torneira Spin-Deca	VIZZE_TORNEIRA SPIN-DECA	template	
+FamilySymbol	VZ-Torneira Spin-Deca	VZ-Torneira Spin-Deca	VIZZE_TORNEIRA SPIN-DECA	projeto padrão	
+FamilySymbol	VZ-Torneira Tanque	Torneira Tanque	VIZZE_TORNEIRA TANQUE	template	
+FamilySymbol	VZ-Torneira Tube Bica Alta-Deca	Torneira Tube Bica Alta-Deca	VIZZE_TORNEIRA TUBE BICA ALTA-DECA	template	
+FamilySymbol	VZ-Torneira Tube Bica Alta-Deca	VZ-Torneira Tube Bica Alta-Deca	VIZZE_TORNEIRA TUBE BICA ALTA-DECA	projeto padrão	
+FamilySymbol	VZ-Torneira Tube Bica Baixa-Deca	Torneira Tube Bica Baixa-Deca	VIZZE_TORNEIRA TUBE BICA BAIXA-DECA	template	
+FamilySymbol	VZ-Torneira Tube Bica Baixa-Deca	VZ-Torneira Tube Bica Baixa-Deca	VIZZE_TORNEIRA TUBE BICA BAIXA-DECA	projeto padrão	
+FamilySymbol	VZ-Torneira de Jardim	Torneira de Jardim	VIZZE_TORNEIRA DE JARDIM	template + projeto padrão	
+FamilySymbol	VZ-Torre Quente	Torre Quente	VIZZE_TORRE QUENTE	template	
+FamilySymbol	VZ-Torre Quente	VZ-Torre Quente	VIZZE_TORRE QUENTE	projeto padrão	
+FamilySymbol	VZ-Tubular 60cm	Tubular 60cm	VIZZE_TUBULAR 60CM	template	
+FamilySymbol	VZ-Título da Vista	Título da Vista	VIZZE_TÍTULO DA VISTA	template	
+FamilySymbol	VZ-Vaga	Vaga	VIZZE_VAGA	template	
+FamilySymbol	VZ-Vaga Idoso	Vaga Idoso	VIZZE_VAGA IDOSO	template	
+FamilySymbol	VZ-Vaga Moto	Vaga Moto	VIZZE_VAGA MOTO	template	
+FamilySymbol	VZ-Vaga PNE	Vaga PNE	VIZZE_VAGA PNE	template	
+FamilySymbol	VZ-Veneziana de Correr 2 Folhas	Veneziana de Correr 2 Folhas	VIZZE_VENEZIANA DE CORRER 2 FOLHAS	template	
+FamilySymbol	VZ-Viga Retangular Concreto	Viga Retangular Concreto	VIZZE_VIGA RETANGULAR CONCRETO	template	
+FamilySymbol	VZ-Árvore	Árvore	VIZZE_ÁRVORE	template	
+FamilySymbol	VZ_Ar Condicionado - 1 Via	Ar Condicionado - 1 Via	VIZZE_AR CONDICIONADO - 1 VIA	template	
+FamilySymbol	VZ_Ar Condicionado - Cassete	Ar Condicionado - Cassete	VIZZE_AR CONDICIONADO - CASSETE	template	
+FamilySymbol	VZ_Ar Condicionado - Split	Ar Condicionado - Split	VIZZE_AR CONDICIONADO - SPLIT	template	
+FilledRegionType		AZUL	VIZZE_AZUL	projeto padrão	
+FilledRegionType		VZ-Branco	VIZZE_BRANCO	template	
+FilledRegionType		CALHA	VIZZE_CALHA METÁLICA	projeto padrão	
+FilledRegionType		VZ-Calha Metálica	VIZZE_CALHA METÁLICA	template	
+FilledRegionType		CINZA	VIZZE_CINZA	projeto padrão	CONFLITO no projeto padrão: "VIZZE_CINZA" já existe
+FilledRegionType		.SÓLIDO_CINZA TRANSPARENTE	VIZZE_CINZA TRANSPARENTE	projeto padrão	
+FilledRegionType		VZ-Cinza Transparente	VIZZE_CINZA TRANSPARENTE	template	
+FilledRegionType		CORTINEIRO ILUMINADO	VIZZE_CORTINEIRO ILUMINADO	projeto padrão	
+FilledRegionType		VZ-Cortineiro Iluminado	VIZZE_CORTINEIRO ILUMINADO	template	
+FilledRegionType		FORRO DE GESSO JUNTA PAULISTA	VIZZE_FORRO DE GESSO COM JUNTA PAULISTA	projeto padrão	
+FilledRegionType		VZ-Forro de Gesso com Junta Paulista	VIZZE_FORRO DE GESSO COM JUNTA PAULISTA	template	
+FilledRegionType		VZ-Forro de Lambril de Madeira	VIZZE_FORRO DE LAMBRIL DE MADEIRA	template	
+FilledRegionType		GRAMA	VIZZE_GRAMA	projeto padrão	UNIFICAR (decidido pelo arquiteto, 09/12/2026): se o documento tiver mais de um, os elementos passam para um só e o duplicado é apagado
+FilledRegionType		VERDE GRAMA	VIZZE_GRAMA	projeto padrão	UNIFICAR (decidido pelo arquiteto, 09/12/2026): se o documento tiver mais de um, os elementos passam para um só e o duplicado é apagado
+FilledRegionType		VIZZE_GRAMA VERDE	VIZZE_GRAMA	template (v2)	UNIFICAR (decidido pelo arquiteto, 09/12/2026): se o documento tiver mais de um, os elementos passam para um só e o duplicado é apagado
+FilledRegionType		VZ-Grama Verde	VIZZE_GRAMA	template	UNIFICAR (decidido pelo arquiteto, 09/12/2026): se o documento tiver mais de um, os elementos passam para um só e o duplicado é apagado
+FilledRegionType		INTERTRAVADO DE CONCRETO	VIZZE_INTERTRAVADO DE CONCRETO	projeto padrão	CONFLITO no projeto padrão com: PISO INTERTRAVADO
+FilledRegionType		PISO INTERTRAVADO	VIZZE_INTERTRAVADO DE CONCRETO	projeto padrão	CONFLITO no projeto padrão com: INTERTRAVADO DE CONCRETO
+FilledRegionType		VZ-Intertravado de Concreto	VIZZE_INTERTRAVADO DE CONCRETO	template	
+FilledRegionType		LARANJA SHAFT	VIZZE_LARANJA SHAFT	projeto padrão	
+FilledRegionType		VZ-Laranja Shaft	VIZZE_LARANJA SHAFT	template	
+FilledRegionType		LEGENDA	VIZZE_LEGENDA	projeto padrão	
+FilledRegionType		PAGINAÇÃO	VIZZE_PAGINAÇÃO DE PISO	projeto padrão	
+FilledRegionType		VZ-Paginação de Piso	VIZZE_PAGINAÇÃO DE PISO	template	
+FilledRegionType		PEDRA VISTA	VIZZE_PEDRA VISTA	projeto padrão	
+FilledRegionType		PINGADEIRA	VIZZE_PINGADEIRA METÁLICA	projeto padrão	
+FilledRegionType		VZ-Pingadeira Metálica	VIZZE_PINGADEIRA METÁLICA	template	
+FilledRegionType		SÓLIDO CINZA	VIZZE_PREENCHIMENTO CINZA	projeto padrão	
+FilledRegionType		VZ-Preenchimento Cinza	VIZZE_PREENCHIMENTO CINZA	template	
+FilledRegionType		VZ-Preenchimento Concreto	VIZZE_PREENCHIMENTO CONCRETO	template	
+FilledRegionType		PRETO	VIZZE_PREENCHIMENTO PRETO	projeto padrão	CONFLITO no projeto padrão com: VIZZE_PRETO
+FilledRegionType		VIZZE_PRETO	VIZZE_PREENCHIMENTO PRETO	projeto padrão	CONFLITO no projeto padrão com: PRETO
+FilledRegionType		VZ-Preenchimento Preto	VIZZE_PREENCHIMENTO PRETO	template	
+FilledRegionType		VZ-Preenchimento Água	VIZZE_PREENCHIMENTO ÁGUA	template	
+FilledRegionType		ÁGUA	VIZZE_PREENCHIMENTO ÁGUA	projeto padrão	
+FilledRegionType		RASGO ILUMINADO NO GESSO	VIZZE_RASGO ILUMINADO NO GESSO	projeto padrão	
+FilledRegionType		SANCA ILUMINADA REBAIXO DE 12CM	VIZZE_SANCA ILUMINADA REBAIXO DE 12CM	projeto padrão	
+FilledRegionType		SANCA INVERTIDA ILUMINADO	VIZZE_SANCA INVERTIDA ILUMINADO	projeto padrão	
+FilledRegionType		VZ-Sombra	VIZZE_SOMBRA	template	
+FilledRegionType		EARTH	VIZZE_TERRA	projeto padrão	UNIFICAR (decidido pelo arquiteto, 09/12/2026): se o documento tiver mais de um, os elementos passam para um só e o duplicado é apagado
+FilledRegionType		TERRA	VIZZE_TERRA	projeto padrão	UNIFICAR (decidido pelo arquiteto, 09/12/2026): se o documento tiver mais de um, os elementos passam para um só e o duplicado é apagado
+FilledRegionType		VZ-Terra	VIZZE_TERRA	template	
+FilledRegionType		TUBULAÇÃO	VIZZE_TUBULAÇÃO	projeto padrão	
+FilledRegionType		VERDE	VIZZE_VERDE	projeto padrão	
+FilledRegionType		VERMELHO	VIZZE_VERMELHO	projeto padrão	
+FilledRegionType		VERMELHO 2	VIZZE_VERMELHO 2	projeto padrão	
+FilledRegionType		.ÁREA CONSTRUÍDA PAVIMENTO SUPERIOR	VIZZE_ÁREA CONSTRUÍDA PAVIMENTO SUPERIOR	projeto padrão	
+FilledRegionType		VZ-Área Construída Pavimento Superior	VIZZE_ÁREA CONSTRUÍDA PAVIMENTO SUPERIOR	template	
+FilledRegionType		.ÁREA CONSTRUÍDA PAVIMENTO TÉRREO	VIZZE_ÁREA CONSTRUÍDA PAVIMENTO TÉRREO	projeto padrão	
+FilledRegionType		VZ-Área Construída Pavimento Térreo	VIZZE_ÁREA CONSTRUÍDA PAVIMENTO TÉRREO	template	
+FilledRegionType		VZ_Área da Piscina	VIZZE_ÁREA DA PISCINA	template	
+FilledRegionType		VIZZE_ÁREA PERMEÁVEL	VIZZE_ÁREA PERMEÁVEL	projeto padrão	
+FilledRegionType		VZ-Área Permeável	VIZZE_ÁREA PERMEÁVEL	template	
+LineStyle		Direção de abertura - Portas	VIZZE_DIREÇÃO DE ABERTURA PORTAS	projeto padrão	
+LineStyle		VZ-Direção de abertura - Portas	VIZZE_DIREÇÃO DE ABERTURA PORTAS	template	
+LineStyle		VZ-Linha Azul	VIZZE_LINHA AZUL	template	
+LineStyle		LINHA CINZA	VIZZE_LINHA CINZA	projeto padrão	
+LineStyle		VZ-Linha Cinza	VIZZE_LINHA CINZA	template	
+LineStyle		Linha Fina	VIZZE_LINHA FINA	projeto padrão	
+LineStyle		Fina Laranja	VIZZE_LINHA LARANJA	projeto padrão	
+LineStyle		VZ-Linha Laranja	VIZZE_LINHA LARANJA	template	
+LineStyle		VZ-Projeção Azul	VIZZE_PROJEÇÃO AZUL	template	
+LineStyle		VZ-Projeção Boiler	VIZZE_PROJEÇÃO BOILER	template	
+LineStyle		VIZZE_PROJEÇÃO CAIXA DAGUA	VIZZE_PROJEÇÃO CAIXA D'ÁGUA	projeto padrão	
+LineStyle		VZ-Projeção Caixa D'Água	VIZZE_PROJEÇÃO CAIXA D'ÁGUA	template	
+LineStyle		VZ-Projeção Casa de Máquinas	VIZZE_PROJEÇÃO CASA DE MÁQUINAS	template	
+LineStyle		VZ-Projeção Magenta	VIZZE_PROJEÇÃO MAGENTA	template	
+LineStyle		VZ-Projeção Pav. Superior/Inferior	VIZZE_PROJEÇÃO PAV. SUPERIOR/INFERIOR	template	
+LineStyle		VZ-Projeção Preta	VIZZE_PROJEÇÃO PRETA	template	
+LineStyle		VZ-Projeção Pé Direito Duplo	VIZZE_PROJEÇÃO PÉ DIREITO DUPLO	template	
+LineStyle		VZ-Projeção Recúo	VIZZE_PROJEÇÃO RECUO	template	
+LineStyle		VIZZE_PROJEÇAO TOPOGRAFIA	VIZZE_PROJEÇÃO TOPOGRAFIA	projeto padrão	
+LineStyle		VZ-Projeção Tracejada Vermelha	VIZZE_PROJEÇÃO TRACEJADA VERMELHA	template	
+LineStyle		VZ-Projeção Vazio	VIZZE_PROJEÇÃO VAZIO	template	
+LineStyle		ARVORE	VIZZE_PROJEÇÃO ÁRVORE	projeto padrão	
+LineStyle		VZ-Projeção Árvore	VIZZE_PROJEÇÃO ÁRVORE	template	
+FillPattern		VIZZE_Concreto	VIZZE_CONCRETO	template + projeto padrão	
+FillPattern		VIZZE_Impermeabilização	VIZZE_IMPERMEABILIZAÇÃO	template + projeto padrão	
+FillPattern		VZ-INT-MDF	VIZZE_INT-MDF	template	
+FillPattern		VIZZE_Madeira	VIZZE_MADEIRA	template + projeto padrão	
+FillPattern		VIZZE_Pedra	VIZZE_PEDRA	template	
+FillPattern		VIZZE_Porcelanato 20X20	VIZZE_PORCELANATO 20X20	template + projeto padrão	
+FillPattern		VIZZE_Porcelanato 80x80	VIZZE_PORCELANATO 80X80	template + projeto padrão	
+FillPattern		VIZZE_Vidro	VIZZE_VIDRO	template + projeto padrão	
+FillPattern		Vizze_Vidro1	VIZZE_VIDRO1	template + projeto padrão	
+LinePattern		.LINHA EIXO_MAC	VIZZE_LINHA EIXO MAC	template + projeto padrão	
+ViewTemplate		VZ-3D	VIZZE_3D	template	
+ViewTemplate		.VIZZE_3D_Fundo Cinza Claro	VIZZE_3D FUNDO CINZA CLARO	projeto padrão	
+ViewTemplate		VZ-3D FUNDO CINZA CLARO	VIZZE_3D FUNDO CINZA CLARO	template	
+ViewTemplate		.VIZZE_3D_Fundo Cinza Escuro #4E4E4E	VIZZE_3D FUNDO CINZA ESCURO	projeto padrão	
+ViewTemplate		VZ-3D FUNDO CINZA ESCURO	VIZZE_3D FUNDO CINZA ESCURO	template	
+ViewTemplate		.VIZZE_3D_Fundo RGB 78,78,78	VIZZE_3D FUNDO RGB 78,78,78	projeto padrão	
+ViewTemplate		VZ-3D FUNDO RGB 78,78,78	VIZZE_3D FUNDO RGB 78,78,78	template	
+ViewTemplate		VZ-3D MARCENARIA	VIZZE_3D MARCENARIA	template	
+ViewTemplate		.VIZZE_3D_ REFORMA	VIZZE_3D REFORMA	projeto padrão	
+ViewTemplate		VZ-3D REFORMA	VIZZE_3D REFORMA	template	
+ViewTemplate		.VIZZE_3D_Sem Fundo	VIZZE_3D SEM FUNDO	projeto padrão	
+ViewTemplate		VZ-3D SEM FUNDO	VIZZE_3D SEM FUNDO	template	
+ViewTemplate		.VIZZE_CORTE_Executivo	VIZZE_CORTE EXECUTIVO	projeto padrão	
+ViewTemplate		VZ-CORTE EXECUTIVO	VIZZE_CORTE EXECUTIVO	template	
+ViewTemplate		VZ-CORTE MARCENARIA	VIZZE_CORTE MARCENARIA	template	
+ViewTemplate		.VIZZE_CORTE_Trabalho	VIZZE_CORTE TRABALHO	projeto padrão	
+ViewTemplate		VZ-CORTE TRABALHO	VIZZE_CORTE TRABALHO	template	
+ViewTemplate		.VIZZE_FACHADA	VIZZE_ELEVAÇÃO FACHADA	projeto padrão	
+ViewTemplate		VZ-ELEVAÇÃO FACHADA	VIZZE_ELEVAÇÃO FACHADA	template	
+ViewTemplate		VZ-ELEVAÇÃO ILUMINAÇÃO	VIZZE_ELEVAÇÃO ILUMINAÇÃO	template	
+ViewTemplate		VZ-ELEVAÇÃO MARCENARIA	VIZZE_ELEVAÇÃO MARCENARIA	template	
+ViewTemplate		VZ-ELEVAÇÃO PAGINAÇÃO	VIZZE_ELEVAÇÃO PAGINAÇÃO	template	
+ViewTemplate		VZ-ELEVAÇÃO VISTAS	VIZZE_ELEVAÇÃO VISTAS	template	
+ViewTemplate		.VIZZE_EXPORTAÇÃO_ESTRUTURAL	VIZZE_EXPORTAÇÃO ESTRUTURAL	projeto padrão	
+ViewTemplate		VZ-EXPORTAÇÃO ESTRUTURAL	VIZZE_EXPORTAÇÃO ESTRUTURAL	template	
+ViewTemplate		.VIZZE_EXPORTAÇÃO_INSTALAÇÕES	VIZZE_EXPORTAÇÃO INSTALAÇÕES	projeto padrão	
+ViewTemplate		VZ-EXPORTAÇÃO INSTALAÇÕES	VIZZE_EXPORTAÇÃO INSTALAÇÕES	template	
+ViewTemplate		.VIZZE_Implantação Layout	VIZZE_IMPLANTAÇÃO LAYOUT	projeto padrão	
+ViewTemplate		VZ-IMPLANTAÇÃO LAYOUT	VIZZE_IMPLANTAÇÃO LAYOUT	template	
+ViewTemplate		VZ-MODELAGEM FACHADA	VIZZE_MODELAGEM FACHADA	template	
+ViewTemplate		.VIZZE_MONTAGEM_3D Sem Fundo	VIZZE_MONTAGEM 3D SEM FUNDO	projeto padrão	
+ViewTemplate		VZ-MONTAGEM 3D SEM FUNDO	VIZZE_MONTAGEM 3D SEM FUNDO	template	
+ViewTemplate		.VIZZE_MONTAGEM_Vistas Mobiliários	VIZZE_MONTAGEM VISTAS MOBILIÁRIOS	projeto padrão	
+ViewTemplate		VZ-MONTAGEM VISTAS MOBILIÁRIOS	VIZZE_MONTAGEM VISTAS MOBILIÁRIOS	template	
+ViewTemplate		PAGINAÇÃO	VIZZE_PAGINAÇÃO	projeto padrão	
+ViewTemplate		VZ-PAGINAÇÃO	VIZZE_PAGINAÇÃO	template	
+ViewTemplate		CADERNO DE PINTURAS	VIZZE_PLANTA BAIXA CADERNO DE PINTURAS	projeto padrão	
+ViewTemplate		VZ-PLANTA BAIXA CADERNO DE PINTURAS	VIZZE_PLANTA BAIXA CADERNO DE PINTURAS	template	
+ViewTemplate		.VIZZE_PLANTA BAIXA_Cobertura	VIZZE_PLANTA BAIXA COBERTURA	projeto padrão	
+ViewTemplate		VZ-PLANTA BAIXA COBERTURA	VIZZE_PLANTA BAIXA COBERTURA	template	
+ViewTemplate		.VIZZE_PLANTA BAIXA_Executivo	VIZZE_PLANTA BAIXA EXECUTIVO	projeto padrão	
+ViewTemplate		VZ-PLANTA BAIXA EXECUTIVO	VIZZE_PLANTA BAIXA EXECUTIVO	template	
+ViewTemplate		VZ-PLANTA BAIXA HIDROSSANITARIO	VIZZE_PLANTA BAIXA HIDROSSANITARIO	template	
+ViewTemplate		.VIZZE_PLANTA BAIXA_Iluminação	VIZZE_PLANTA BAIXA ILUMINAÇÃO	projeto padrão	
+ViewTemplate		VZ-PLANTA BAIXA ILUMINAÇÃO	VIZZE_PLANTA BAIXA ILUMINAÇÃO	template	
+ViewTemplate		.VIZZE_PLANTA BAIXA_Implantação	VIZZE_PLANTA BAIXA IMPLANTAÇÃO	projeto padrão	
+ViewTemplate		VZ-PLANTA BAIXA IMPLANTAÇÃO	VIZZE_PLANTA BAIXA IMPLANTAÇÃO	template	
+ViewTemplate		.VIZZE_PLANTA BAIXA_Layout	VIZZE_PLANTA BAIXA LAYOUT	projeto padrão	CONFLITO no projeto padrão: "VIZZE_PLANTA BAIXA LAYOUT" já existe
+ViewTemplate		VZ-PLANTA BAIXA LAYOUT	VIZZE_PLANTA BAIXA LAYOUT	template	
+ViewTemplate		.VIZZE_PLANTA BAIXA_Luminotécnico	VIZZE_PLANTA BAIXA LUMINOTÉCNICO	projeto padrão	
+ViewTemplate		VZ-PLANTA BAIXA LUMINOTÉCNICO	VIZZE_PLANTA BAIXA LUMINOTÉCNICO	template	
+ViewTemplate		VZ-PLANTA BAIXA MARCENARIA	VIZZE_PLANTA BAIXA MARCENARIA	template	
+ViewTemplate		.VIZZE_PLANTA BAIXA_Paginação de Piso	VIZZE_PLANTA BAIXA PAGINAÇÃO DE PISO	projeto padrão	
+ViewTemplate		VZ-PLANTA BAIXA PAGINAÇÃO DE PISO	VIZZE_PLANTA BAIXA PAGINAÇÃO DE PISO	template	
+ViewTemplate		.VIZZE_PLANTA BAIXA_Planialtimétrico	VIZZE_PLANTA BAIXA PLANIALTIMÉTRICO	projeto padrão	
+ViewTemplate		VZ-PLANTA BAIXA PLANIALTIMÉTRICO	VIZZE_PLANTA BAIXA PLANIALTIMÉTRICO	template	
+ViewTemplate		.VIZZE_PLANTA BAIXA_Pontos Elétricos	VIZZE_PLANTA BAIXA PONTOS ELÉTRICOS	projeto padrão	
+ViewTemplate		VZ-PLANTA BAIXA PONTOS ELÉTRICOS	VIZZE_PLANTA BAIXA PONTOS ELÉTRICOS	template	
+ViewTemplate		.VIZZE_PLANTA BAIXA_Trabalho	VIZZE_PLANTA BAIXA TRABALHO	projeto padrão	
+ViewTemplate		VZ-PLANTA BAIXA TRABALHO	VIZZE_PLANTA BAIXA TRABALHO	template	
+ViewTemplate		.VIZZE_PLANTA BAIXA_Trabalho No Terreno	VIZZE_PLANTA BAIXA TRABALHO NO TERRENO	projeto padrão	
+ViewTemplate		VZ-PLANTA BAIXA TRABALHO NO TERRENO	VIZZE_PLANTA BAIXA TRABALHO NO TERRENO	template	
+ViewTemplate		.VIZZE_PLANTA BAIXA_Técnica Reforma	VIZZE_PLANTA BAIXA TÉCNICA REFORMA	projeto padrão	
+ViewTemplate		VZ-PLANTA BAIXA TÉCNICA REFORMA	VIZZE_PLANTA BAIXA TÉCNICA REFORMA	template	
+ViewTemplate		.VIZZE_PLANTA DE FORRO	VIZZE_PLANTA DE FORRO	projeto padrão	CONFLITO no projeto padrão: "VIZZE_PLANTA DE FORRO" já existe
+ViewTemplate		VZ-PLANTA DE FORRO	VIZZE_PLANTA DE FORRO	template	
+ViewTemplate		VZ-PLANTA DE FORRO LUMINOTÉCNICO	VIZZE_PLANTA DE FORRO LUMINOTÉCNICO	template	
+ViewTemplate		.VIZZE_PLANTA DE ÁREA_Construída	VIZZE_PLANTA DE ÁREA CONSTRUÍDA	projeto padrão	
+ViewTemplate		VZ-PLANTA DE ÁREA CONSTRUÍDA	VIZZE_PLANTA DE ÁREA CONSTRUÍDA	template	
+ViewTemplate		.VIZZE_PLANTA DE ÁREA_Ocupada	VIZZE_PLANTA DE ÁREA OCUPADA	projeto padrão	
+ViewTemplate		VZ-PLANTA DE ÁREA OCUPADA	VIZZE_PLANTA DE ÁREA OCUPADA	template	
+ViewTemplate		.VIZZE_PLANTA DE ÁREA_Permeável	VIZZE_PLANTA DE ÁREA PERMEÁVEL	projeto padrão	
+ViewTemplate		VZ-PLANTA DE ÁREA PERMEÁVEL	VIZZE_PLANTA DE ÁREA PERMEÁVEL	template	
+ViewTemplate		PLANTA DEMOLIR E CONSTRUIR	VIZZE_PLANTA DEMOLIR E CONSTRUIR	projeto padrão	
+ViewTemplate		VZ-PLANTA DEMOLIR E CONSTRUIR	VIZZE_PLANTA DEMOLIR E CONSTRUIR	template	
+ViewTemplate		PLANTA EXECUTIVO	VIZZE_PLANTA EXECUTIVO	projeto padrão	
+ViewTemplate		VZ-PLANTA EXECUTIVO	VIZZE_PLANTA EXECUTIVO	template	
+ViewTemplate		PLANTA LAYOUT S/ ELEVAÇÃO	VIZZE_PLANTA LAYOUT S/ ELEVAÇÃO	projeto padrão	
+ViewTemplate		VZ-PLANTA LAYOUT S/ ELEVAÇÃO	VIZZE_PLANTA LAYOUT S/ ELEVAÇÃO	template	
+ViewTemplate		VZ-PONTOS ELÉTRICOS	VIZZE_PONTOS ELÉTRICOS	template	
+ViewTemplate		VIZZE_TABELA_ARIAL 2.5mm	VIZZE_TABELA ARIAL 2,5	projeto padrão	
+ViewTemplate		VZ-TABELA PADRÃO ARIAL 2.50mm	VIZZE_TABELA ARIAL 2,5	template	
+ViewTemplate		VZ-TABELA PADRÃO BRANCO ARIAL 2.50mm	VIZZE_TABELA ARIAL 2,5 BRANCO	template	
+ViewTemplate		.VIZZE_TABELA_Título 2.5mm Branco_Corpo 2mm	VIZZE_TABELA TÍTULO 2,5 BRANCO CORPO 2,0	projeto padrão	
+ViewTemplate		.VIZZE_VOLUMETRIA	VIZZE_VOLUMETRIA	projeto padrão	
+ViewTemplate		VZ-VOLUMETRIA	VIZZE_VOLUMETRIA	template	
+ViewFilter		VZ-AR CONDICIONADO SPLIT	VIZZE_AR CONDICIONADO SPLIT	template	
+ViewFilter		.CADERNO Ambientes	VIZZE_CADERNO AMBIENTES	template + projeto padrão	
+ViewFilter		.CADERNO Arquitetônico	VIZZE_CADERNO ARQUITETÔNICO	template + projeto padrão	
+ViewFilter		.CADERNO Mobiliário	VIZZE_CADERNO MOBILIÁRIO	template + projeto padrão	
+ViewFilter		.Detalhamento Planejados Isolar	VIZZE_DETALHAMENTO PLANEJADOS ISOLAR	template + projeto padrão	
+ViewFilter		.Detalhamento Planejados Ocultar	VIZZE_DETALHAMENTO PLANEJADOS OCULTAR	template + projeto padrão	
+ViewFilter		Esquadrias - Alumínio	VIZZE_ESQUADRIAS ALUMÍNIO	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+ViewFilter		Esquadrias - Madeira	VIZZE_ESQUADRIAS MADEIRA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+ViewFilter		VZ-FORRO DE GESSO	VIZZE_FORRO DE GESSO	template + projeto padrão	
+ViewFilter		VZ-FORRO LAMBRIL	VIZZE_FORRO LAMBRIL	template + projeto padrão	CONFLITO no projeto padrão: "VIZZE_FORRO LAMBRIL" já existe
+ViewFilter		GRAMA	VIZZE_GRAMA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+ViewFilter		VIZZE_Grama	VIZZE_GRAMA	projeto padrão	
+ViewFilter		VZ-GRAMA PREENCHIDA	VIZZE_GRAMA PREENCHIDA	template	
+ViewFilter		.Gráfico_Luzes	VIZZE_GRÁFICO LUZES	template + projeto padrão	
+ViewFilter		VZ-INTERTRAVADO	VIZZE_INTERTRAVADO	template	
+ViewFilter		Janela - Alumínio	VIZZE_JANELA ALUMÍNIO	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+ViewFilter		NÍVEIS_NÍVEL OSSO	VIZZE_NÍVEIS NÍVEL OSSO	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+ViewFilter		VIZZE_Painéis Cortina	VIZZE_PAINÉIS CORTINA	template + projeto padrão	
+ViewFilter		VZ-PINGADEIRA METÁLICA	VIZZE_PINGADEIRA METÁLICA	template	
+ViewFilter		VZ-PISCINA	VIZZE_PISCINA	template	
+ViewFilter		VZ-PISO ACABAMENTO	VIZZE_PISO ACABAMENTO	template	
+ViewFilter		PISO TELHADO VERDE	VIZZE_PISO TELHADO VERDE	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+ViewFilter		PISOS_ARGILA EXPANDIDA	VIZZE_PISOS ARGILA EXPANDIDA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+ViewFilter		PISOS_GRAMA	VIZZE_PISOS GRAMA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+ViewFilter		PISOS_PISOGRAMA	VIZZE_PISOS PISOGRAMA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+ViewFilter		VZ-PISOS PRAINHA	VIZZE_PISOS PRAINHA	template	
+ViewFilter		PRAINHA	VIZZE_PRAINHA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026); DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+ViewFilter		VZ-PRAINHA	VIZZE_PRAINHA	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+ViewFilter		VZ-REVESTIMENTO EM PEDRA	VIZZE_REVESTIMENTO EM PEDRA	template	
+ViewFilter		VZ-TELHADO VERDE	VIZZE_TELHADO VERDE	template	
+ViewFilter		TELHADOS_CALHA	VIZZE_TELHADOS CALHA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+ViewFamilyType		3D APRESENTAÇÃO	VIZZE_3D APRESENTAÇÃO	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+ViewFamilyType		3D REFORMA	VIZZE_3D REFORMA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+ViewFamilyType		VIZZE_ELEVAÇÃO-FACHADA	VIZZE_ELEVAÇÃO FACHADA	template	
+ViewFamilyType		VIZZE_ELEVAÇÃO-Fachada	VIZZE_ELEVAÇÃO FACHADA	projeto padrão	
+ViewFamilyType		VIZZE_ELEVAÇÃO- PAGINAÇÃO	VIZZE_ELEVAÇÃO PAGINAÇÃO	template + projeto padrão	
+ViewFamilyType		VIZZE_Forro	VIZZE_FORRO	template + projeto padrão	
+ViewFamilyType		LOGO VIZZE	VIZZE_LOGO	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+ViewFamilyType		TRABALHO BANCADAS	VIZZE_TRABALHO BANCADAS	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+ViewFamilyType		Área construída	VIZZE_ÁREA CONSTRUÍDA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+ViewFamilyType		Área Ocupada	VIZZE_ÁREA OCUPADA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+ViewFamilyType		Área Permeável	VIZZE_ÁREA PERMEÁVEL	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Material		VZ-Acabamento Alumínio	VIZZE_ACABAMENTO ALUMÍNIO	template	
+Material		VZ-Acabamento Aço inox	VIZZE_ACABAMENTO AÇO INOX	template	
+Material		.ACABAMENTO_Blocos de Concreto	VIZZE_ACABAMENTO BLOCOS DE CONCRETO	template	
+Material		.ACABAMENTO_Borda Atérmica	VIZZE_ACABAMENTO BORDA ATÉRMICA	projeto padrão	
+Material		VZ-Acabamento Borracha Preta	VIZZE_ACABAMENTO BORRACHA PRETA	template	
+Material		VZ-Acabamento Branco	VIZZE_ACABAMENTO BRANCO	template + projeto padrão	
+Material		.ACABAMENTO_Dourado_M2013 Leclerc	VIZZE_ACABAMENTO DOURADO M2013 LECLERC	projeto padrão	
+Material		VZ-Acabamento Estofado	VIZZE_ACABAMENTO ESTOFADO	template	
+Material		.ACABAMENTO_Externo Amadeirado	VIZZE_ACABAMENTO EXTERNO AMADEIRADO	projeto padrão	
+Material		.ACABAMENTO_Fullget	VIZZE_ACABAMENTO FULLGET	projeto padrão	
+Material		.ACABAMENTO_Granito Bianco Artico	VIZZE_ACABAMENTO GRANITO BIANCO ARTICO	projeto padrão	
+Material		VZ-Acabamento Granito Bianco Artico	VIZZE_ACABAMENTO GRANITO BIANCO ARTICO	template	
+Material		VZ-Acabamento Granito Branco	VIZZE_ACABAMENTO GRANITO BRANCO	template	
+Material		VZ-Acabamento Granito Branco Pitaya	VIZZE_ACABAMENTO GRANITO BRANCO PITAYA	template	
+Material		.ACABAMENTO_Granito Cinza Andorinha	VIZZE_ACABAMENTO GRANITO CINZA ANDORINHA	projeto padrão	
+Material		VZ-Acabamento Granito Cinza Andorinha	VIZZE_ACABAMENTO GRANITO CINZA ANDORINHA	template	
+Material		VZ-Acabamento Granito Itaúnas	VIZZE_ACABAMENTO GRANITO ITAÚNAS	template	
+Material		.ACABAMENTO_Granito São Gabriel	VIZZE_ACABAMENTO GRANITO SÃO GABRIEL	projeto padrão	
+Material		VZ-Acabamento Granito São Gabriel	VIZZE_ACABAMENTO GRANITO SÃO GABRIEL	template	
+Material		.ACABAMENTO_Laminado Legno Crema	VIZZE_ACABAMENTO LAMINADO LEGNO CREMA	projeto padrão	
+Material		VZ-Acabamento Laminado Legno Crema	VIZZE_ACABAMENTO LAMINADO LEGNO CREMA	template	
+Material		.ACABAMENTO_Massa Corrida	VIZZE_ACABAMENTO MASSA CORRIDA	projeto padrão	
+Material		VZ-Acabamento Massa Corrida	VIZZE_ACABAMENTO MASSA CORRIDA	template	
+Material		.ACABAMENTO_Massa de Assentamento	VIZZE_ACABAMENTO MASSA DE ASSENTAMENTO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Acabamento Massa de Assentamento	VIZZE_ACABAMENTO MASSA DE ASSENTAMENTO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		.ACABAMENTO_Massa de Regularização	VIZZE_ACABAMENTO MASSA DE REGULARIZAÇÃO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Acabamento Massa de Regularização	VIZZE_ACABAMENTO MASSA DE REGULARIZAÇÃO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Acabamento Metal Preto	VIZZE_ACABAMENTO METAL PRETO	template	
+Material		.ACABAMENTO PEDRA GOIANA	VIZZE_ACABAMENTO PEDRA GOIANA	projeto padrão	
+Material		VZ-Acabamento Pedra Quartzo Cinza	VIZZE_ACABAMENTO PEDRA QUARTZO CINZA	template	
+Material		VZ-Acabamento Pedra São Tomé	VIZZE_ACABAMENTO PEDRA SÃO TOMÉ	template	
+Material		VZ-Acabamento Pedra Taj Mahal	VIZZE_ACABAMENTO PEDRA TAJ MAHAL	template	
+Material		.ACABAMENTO_Pintura Amarelo	VIZZE_ACABAMENTO PINTURA AMARELO	template	
+Material		.ACABAMENTO_Pintura Vermelho	VIZZE_ACABAMENTO PINTURA VERMELHO	template	
+Material		.ACABAMENTO_Placa de gesso comum (RU)	VIZZE_ACABAMENTO PLACA DE GESSO COMUM (RU)	projeto padrão	
+Material		VZ-Acabamento Placa de gesso comum (RU)	VIZZE_ACABAMENTO PLACA DE GESSO COMUM (RU)	template	
+Material		VZ-Acabamento Placa de gesso comum (ST)	VIZZE_ACABAMENTO PLACA DE GESSO COMUM (ST)	template	
+Material		.ACABAMENTO_Plastico Branco	VIZZE_ACABAMENTO PLASTICO BRANCO	projeto padrão	
+Material		VZ-Acabamento Plastico Branco	VIZZE_ACABAMENTO PLASTICO BRANCO	template	
+Material		VZ-Acabamento Porcelanato 100x100cm	VIZZE_ACABAMENTO PORCELANATO 100X100CM	template	
+Material		.ACABAMENTO_Porcelanato 120x120cm	VIZZE_ACABAMENTO PORCELANATO 120X120CM	template	
+Material		.ACABAMENTO_Porcelanato 300x100 cm	VIZZE_ACABAMENTO PORCELANATO 300X100 CM	projeto padrão	
+Material		.ACABAMENTO_Porcelanato 60x60 cm	VIZZE_ACABAMENTO PORCELANATO 60X60 CM	projeto padrão	
+Material		.ACABAMENTO_Porcelanato 90x90 cm	VIZZE_ACABAMENTO PORCELANATO 90X90 CM	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Acabamento Porcelanato 90x90 cm	VIZZE_ACABAMENTO PORCELANATO 90X90 CM	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Acabamento Preto	VIZZE_ACABAMENTO PRETO	template	
+Material		.ACABAMENTO_PVC Amarelo	VIZZE_ACABAMENTO PVC AMARELO	projeto padrão	
+Material		VZ-Acabamento Quartzo Cinza	VIZZE_ACABAMENTO QUARTZO CINZA	template	
+Material		.ACABAMENTO_Reboco	VIZZE_ACABAMENTO REBOCO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Acabamento Reboco	VIZZE_ACABAMENTO REBOCO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		.ACABAMENTO_Seixo Rolado Cinza	VIZZE_ACABAMENTO SEIXO ROLADO CINZA	projeto padrão	
+Material		VZ-Acabamento Seixo Rolado Cinza	VIZZE_ACABAMENTO SEIXO ROLADO CINZA	template	
+Material		.ACABAMENTO_Tijolo Refratario 5 cm	VIZZE_ACABAMENTO TIJOLO REFRATARIO 5 CM	projeto padrão	
+Material		VZ-Acabamento Tijolo Refratario 5 cm	VIZZE_ACABAMENTO TIJOLO REFRATARIO 5 CM	template	
+Material		.ACABAMENTO_Tijolo Refratário 2,5 cm	VIZZE_ACABAMENTO TIJOLO REFRATÁRIO 2,5 CM	projeto padrão	
+Material		VZ-Acabamento Tijolo Refratário 2,5 cm	VIZZE_ACABAMENTO TIJOLO REFRATÁRIO 2,5 CM	template	
+Material		.ACABAMENTO_WEG_Amarelo	VIZZE_ACABAMENTO WEG AMARELO	projeto padrão	
+Material		.ACABAMENTO_WEG_Azul	VIZZE_ACABAMENTO WEG AZUL	projeto padrão	
+Material		.ACABAMENTO_WEG_Branco	VIZZE_ACABAMENTO WEG BRANCO	template + projeto padrão	
+Material		.ACABAMENTO_WEG_Cinza	VIZZE_ACABAMENTO WEG CINZA	projeto padrão	
+Material		.ACABAMENTO_WEG_Marfim	VIZZE_ACABAMENTO WEG MARFIM	projeto padrão	
+Material		.ACABAMENTO_WEG_Marrom	VIZZE_ACABAMENTO WEG MARROM	projeto padrão	
+Material		.ACABAMENTO_WEG_Preto	VIZZE_ACABAMENTO WEG PRETO	template + projeto padrão	
+Material		.ACABAMENTO_WEG_Rosa	VIZZE_ACABAMENTO WEG ROSA	projeto padrão	
+Material		.ACABAMENTO_WEG_Verde	VIZZE_ACABAMENTO WEG VERDE	projeto padrão	
+Material		.ACABAMENTO_WEG_Vermelho	VIZZE_ACABAMENTO WEG VERMELHO	template + projeto padrão	
+Material		VIZZE_Alumínio	VIZZE_ALUMÍNIO	projeto padrão	
+Material		VZ-Alumínio com Pintura Eletrostática Branca	VIZZE_ALUMÍNIO COM PINTURA ELETROSTÁTICA BRANCA	template	
+Material		VZ-Alumínio com Pintura Eletrostática Preta	VIZZE_ALUMÍNIO COM PINTURA ELETROSTÁTICA PRETA	template	
+Material		VZ-Amarelo Estacionamento	VIZZE_AMARELO ESTACIONAMENTO	template	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		amarelo estacionamento	VIZZE_AMARELO ESTACIONAMENTO	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026); DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Arbusto Verde Claro	VIZZE_ARBUSTO VERDE CLARO	template	
+Material		VZ-Asfalto	VIZZE_ASFALTO	template	
+Material		VZ-Aço Cromado	VIZZE_AÇO CROMADO	template	
+Material		VZ-Aço Escovado	VIZZE_AÇO ESCOVADO	template	
+Material		.Aço inox	VIZZE_AÇO INOX	projeto padrão	
+Material		Branco	VIZZE_BRANCO	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026); DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Branco	VIZZE_BRANCO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Buxinho Verde	VIZZE_BUXINHO VERDE	template	
+Material		Caibro	VIZZE_CAIBRO	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Material		CAIXA D'ÁGUA	VIZZE_CAIXA D'ÁGUA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Material		CALHA METÁLICA	VIZZE_CALHA METÁLICA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Material		VZ-Chapisco	VIZZE_CHAPISCO	template + projeto padrão	
+Material		CONCREGRAMA	VIZZE_CONCREGRAMA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026); DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Concregrama	VIZZE_CONCREGRAMA	template	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Concreto Laje	VIZZE_CONCRETO LAJE	template	
+Material		CONCRETO MEIO FIO	VIZZE_CONCRETO MEIO FIO	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Material		VZ-Emboço	VIZZE_EMBOÇO	template + projeto padrão	
+Material		VZ-Emissivo 3000K	VIZZE_EMISSIVO 3000K	template + projeto padrão	
+Material		VZ-Espelho	VIZZE_ESPELHO	template	
+Material		.estofado	VIZZE_ESTOFADO	projeto padrão	
+Material		.ESTRUTURA_Aço Galvanizado + Lã de Vidro	VIZZE_ESTRUTURA AÇO GALVANIZADO + LÃ DE VIDRO	projeto padrão	
+Material		VZ-Estrutura Aço Galvanizado + Lã de Vidro	VIZZE_ESTRUTURA AÇO GALVANIZADO + LÃ DE VIDRO	template	
+Material		VZ-Estrutura Concreto Moldado no Local	VIZZE_ESTRUTURA CONCRETO MOLDADO NO LOCAL	template	
+Material		.ESTRUTURA_Concreto, Moldado no Local	VIZZE_ESTRUTURA CONCRETO, MOLDADO NO LOCAL	template + projeto padrão	
+Material		VZ-Estrutura Tijolo Comum	VIZZE_ESTRUTURA TIJOLO COMUM	template + projeto padrão	
+Material		.ESTRUTURA_Tijolo, Comum	VIZZE_ESTRUTURA TIJOLO, COMUM	template + projeto padrão	
+Material		VZ-Fase Demolir	VIZZE_FASE DEMOLIR	template + projeto padrão	
+Material		FORRO DE GESSO COM JUNTA PAULISTA	VIZZE_FORRO DE GESSO COM JUNTA PAULISTA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Material		FORRO DE LAMBIL DE MADEIRA	VIZZE_FORRO DE LAMBRIL DE MADEIRA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Material		VZ-Grama	VIZZE_GRAMA	template + projeto padrão	
+Material		VIZZE_Grama2	VIZZE_GRAMA2	projeto padrão	
+Material		VIZZE_Impermeabilização	VIZZE_IMPERMEABILIZAÇÃO	projeto padrão	
+Material		VZ-Impermeabilização	VIZZE_IMPERMEABILIZAÇÃO	template	
+Material		VZ-INT-MDF-Nogueira Pecan	VIZZE_INT-MDF-NOGUEIRA PECAN	template	
+Material		VZ-INT-METAL-Preto fosco	VIZZE_INT-METAL-PRETO FOSCO	template	
+Material		VZ-INT-Piso Tribeca Grey Satin	VIZZE_INT-PISO TRIBECA GREY SATIN	template	
+Material		VZ-Intertravado de concreto	VIZZE_INTERTRAVADO DE CONCRETO	template	
+Material		VZ-Jardim	VIZZE_JARDIM	template + projeto padrão	
+Material		VZ-Layout Branco	VIZZE_LAYOUT BRANCO	template + projeto padrão	
+Material		VZ-Layout Nude	VIZZE_LAYOUT NUDE	template + projeto padrão	
+Material		.madeira	VIZZE_MADEIRA	projeto padrão	
+Material		VZ-Madeira	VIZZE_MADEIRA	template	
+Material		VZ-MDF Nogueira	VIZZE_MDF NOGUEIRA	template	
+Material		.MEMBRANA_Manta de Polietileno Expandido	VIZZE_MEMBRANA MANTA DE POLIETILENO EXPANDIDO	projeto padrão	
+Material		METAL BRANCO	VIZZE_METAL BRANCO	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Material		VZ-Metal Cromado	VIZZE_METAL CROMADO	template	
+Material		VZ-Metal Dourado	VIZZE_METAL DOURADO	template + projeto padrão	
+Material		VZ-Metal Preto	VIZZE_METAL PRETO	template + projeto padrão	
+Material		VZ-Metal Preto Fosco	VIZZE_METAL PRETO FOSCO	template + projeto padrão	
+Material		VZ-Pedra Madeira Amarela	VIZZE_PEDRA MADEIRA AMARELA	template	
+Material		VIZZE_Pedras	VIZZE_PEDRAS	projeto padrão	
+Material		VZ-Pedras	VIZZE_PEDRAS	template	
+Material		PINGADEIRA METÁLICA	VIZZE_PINGADEIRA METÁLICA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Material		PINTURA EM GRANELLI NA COR BANHO DE PLATINA - SUVINIL	VIZZE_PINTURA GRANELLI SUVINIL BANHO DE PLATINA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Material		PINTURA EM GRANELLI NA COR CINZA GEADA - SUVINIL	VIZZE_PINTURA GRANELLI SUVINIL CINZA GEADA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Material		PINTURA EM GRANELLI NA COR CINZA URBANO - SUVINIL	VIZZE_PINTURA GRANELLI SUVINIL CINZA URBANO	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Material		PINTURA EM GRANELLI NA COR PAPEL PICADO - SUVINIL	VIZZE_PINTURA GRANELLI SUVINIL PAPEL PICADO	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Material		PINTURA EM GRANELLI NA COR PATATIVA - SUVINIL	VIZZE_PINTURA GRANELLI SUVINIL PATATIVA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Material		PINTURA EM GRANELLI NA COR ROCK'N ROLL - SUVINIL	VIZZE_PINTURA GRANELLI SUVINIL ROCK'N ROLL	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Material		VZ- Pintura na Cor Ouro Branco - Suvinil	VIZZE_PINTURA NA COR OURO BRANCO - SUVINIL	template	
+Material		VIZZE_Piscina	VIZZE_PISCINA	projeto padrão	
+Material		VZ-Piscina	VIZZE_PISCINA	template	
+Material		VZ-Piso Vinilico	VIZZE_PISO VINILICO	template + projeto padrão	
+Material		VZ-Piso Vinílico Madeleine 18,4x122,0cm	VIZZE_PISO VINÍLICO MADELEINE 18,4X122,0CM	template	
+Material		Podotátil Amarelo	VIZZE_PODOTÁTIL AMARELO	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026); DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Podotátil Amarelo	VIZZE_PODOTÁTIL AMARELO	template	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		Podotátil Vermelho	VIZZE_PODOTÁTIL VERMELHO	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026); DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Podotátil Vermelho	VIZZE_PODOTÁTIL VERMELHO	template	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		PORCELANATO VERONA BE NAT 90x90	VIZZE_PORCELANATO VERONA BE NAT 90X90	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Material		VIZZE_Prainha	VIZZE_PRAINHA	projeto padrão	
+Material		VZ-Prainha	VIZZE_PRAINHA	template	
+Material		Preto	VIZZE_PRETO	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026); DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Preto	VIZZE_PRETO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Reboco	VIZZE_REBOCO	template + projeto padrão	
+Material		Ripa	VIZZE_RIPA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Material		VZ-Spot Branco	VIZZE_SPOT BRANCO	template + projeto padrão	
+Material		VZ-Spot Preto	VIZZE_SPOT PRETO	template + projeto padrão	
+Material		.SUBSTRATO_Chapisco	VIZZE_SUBSTRATO CHAPISCO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Substrato Chapisco	VIZZE_SUBSTRATO CHAPISCO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		.SUBSTRATO_Emboço	VIZZE_SUBSTRATO EMBOÇO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Substrato Emboço	VIZZE_SUBSTRATO EMBOÇO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Tecido cinza	VIZZE_TECIDO CINZA	template	
+Material		VZ-Tecido cortina rolo	VIZZE_TECIDO CORTINA ROLO	template	
+Material		VZ-Tecido marrom	VIZZE_TECIDO MARROM	template	
+Material		VZ-Tecido verde	VIZZE_TECIDO VERDE	template	
+Material		VZ-Telha Cerâmica	VIZZE_TELHA CERÂMICA	template	
+Material		TELHA METÁLICA	VIZZE_TELHA METÁLICA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Material		Terra	VIZZE_TERRA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026); DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VIZZE_Terra	VIZZE_TERRA	projeto padrão	
+Material		VZ-Terra	VIZZE_TERRA	template	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		Terça	VIZZE_TERÇA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+Material		VZ-Textura Madeira	VIZZE_TEXTURA MADEIRA	template	
+Material		VZ-Tijolo	VIZZE_TIJOLO	template + projeto padrão	
+Material		VZ-Tijolo Refratário	VIZZE_TIJOLO REFRATÁRIO	template + projeto padrão	
+Material		VZ-Tramontina Cromado	VIZZE_TRAMONTINA CROMADO	template	
+Material		VZ-Tramontina Inox	VIZZE_TRAMONTINA INOX	template	
+Material		VIZZE_Veneziana	VIZZE_VENEZIANA	projeto padrão	
+Material		VZ-Veneziana	VIZZE_VENEZIANA	template	
+Material		VZ-Verde	VIZZE_VERDE	template	
+Material		.Vidro	VIZZE_VIDRO	projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VIZZE_Vidro	VIZZE_VIDRO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Vidro	VIZZE_VIDRO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		Vidro	VIZZE_VIDRO	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026); DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Vidro Canelado	VIZZE_VIDRO CANELADO	template	
+Material		VZ-Árvore Verde Escuro	VIZZE_ÁRVORE VERDE ESCURO	template	
+WallType		VZ-Alvenaria (10cm)	VIZZE_ALVENARIA (10CM)	template	
+WallType		VZ-Alvenaria (15cm)	VIZZE_ALVENARIA (15CM)	template + projeto padrão	
+WallType		VZ-Alvenaria (20cm)	VIZZE_ALVENARIA (20CM)	template	
+WallType		VZ-Alvenaria (25cm)	VIZZE_ALVENARIA (25CM)	template	
+WallType		.ALVENARIA_10cm	VIZZE_ALVENARIA 10CM	projeto padrão	
+WallType		.ALVENARIA_15cm	VIZZE_ALVENARIA 15CM	projeto padrão	
+WallType		.ALVENARIA_20CM	VIZZE_ALVENARIA 20CM	projeto padrão	
+WallType		.ALVENARIA_25CM	VIZZE_ALVENARIA 25CM	projeto padrão	
+WallType		.ALVENARIA_EMPILHADA	VIZZE_ALVENARIA EMPILHADA	projeto padrão	
+WallType		VZ-Alvenaria Empilhada	VIZZE_ALVENARIA EMPILHADA	template	
+WallType		.ALVENARIA PISCINA (25CM)	VIZZE_ALVENARIA PISCINA (25CM)	projeto padrão	
+WallType		VZ-Alvenaria Piscina (25cm)	VIZZE_ALVENARIA PISCINA (25CM)	template	
+WallType		VZ-Alvenaria-15cm	VIZZE_ALVENARIA-15CM	projeto padrão	
+WallType		.GESSO_1.2cm	VIZZE_GESSO 1.2CM	projeto padrão	
+WallType		.GESSO_10cm	VIZZE_GESSO 10CM	projeto padrão	
+WallType		.GESSO ACARTONADO 10CM	VIZZE_GESSO ACARTONADO 10CM	projeto padrão	
+WallType		VZ-Gesso(1.2cm)	VIZZE_GESSO(1.2CM)	template	
+WallType		VZ-Gesso(10cm)	VIZZE_GESSO(10CM)	template	
+WallType		Parede Cortina Exterior - Divisórias	VIZZE_PAREDE CORTINA EXTERIOR DIVISÓRIAS	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+WallType		Parede Cortina Lisa	VIZZE_PAREDE CORTINA LISA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+WallType		.REVESTIMENTO_30 mm	VIZZE_REVESTIMENTO 30 MM	projeto padrão	
+FloorType		VZ-Acabamento Asfalto	VIZZE_ACABAMENTO ASFALTO	template	
+FloorType		.ACABAMENTO_Borda de Piscina Atérmica	VIZZE_ACABAMENTO BORDA DE PISCINA ATÉRMICA	projeto padrão	
+FloorType		.ACABAMENTO_Cedrinho	VIZZE_ACABAMENTO CEDRINHO	projeto padrão	
+FloorType		VZ-Acabamento Cedrinho	VIZZE_ACABAMENTO CEDRINHO	template	
+FloorType		VZ-Acabamento Concregrama	VIZZE_ACABAMENTO CONCREGRAMA	template	
+FloorType		.ACABAMENTO_Floreira	VIZZE_ACABAMENTO FLOREIRA	projeto padrão	
+FloorType		VZ-Acabamento Floreira	VIZZE_ACABAMENTO FLOREIRA	template	
+FloorType		.ACABAMENTO_Fullget	VIZZE_ACABAMENTO FULLGET	projeto padrão	
+FloorType		VZ-Acabamento Grama	VIZZE_ACABAMENTO GRAMA	template	
+FloorType		.ACABAMENTO_Granito Bianco Artico	VIZZE_ACABAMENTO GRANITO BIANCO ARTICO	projeto padrão	
+FloorType		VZ-Acabamento Granito Bianco Artico	VIZZE_ACABAMENTO GRANITO BIANCO ARTICO	template	
+FloorType		.ACABAMENTO_Granito São Gabriel	VIZZE_ACABAMENTO GRANITO SÃO GABRIEL	projeto padrão	
+FloorType		VZ-Acabamento Granito São Gabriel	VIZZE_ACABAMENTO GRANITO SÃO GABRIEL	template	
+FloorType		.ACABAMENTO_Intertravado de concreto	VIZZE_ACABAMENTO INTERTRAVADO DE CONCRETO	projeto padrão	
+FloorType		VZ-Acabamento Intertravado de Concreto	VIZZE_ACABAMENTO INTERTRAVADO DE CONCRETO	template	
+FloorType		VZ-Acabamento Laje Pav Superior-14cm	VIZZE_ACABAMENTO LAJE PAV SUPERIOR-14CM	template	
+FloorType		VZ-Acabamento Laje Pav Superior-20cm	VIZZE_ACABAMENTO LAJE PAV SUPERIOR-20CM	template	
+FloorType		VZ-Acabamento Laje Pav Térreo-10cm	VIZZE_ACABAMENTO LAJE PAV TÉRREO-10CM	template	
+FloorType		.ACABAMENTO_Laminado-29,2x135,7 cm	VIZZE_ACABAMENTO LAMINADO-29,2X135,7 CM	projeto padrão	
+FloorType		VZ-Acabamento Laminado-29,2x135,7cm	VIZZE_ACABAMENTO LAMINADO-29,2X135,7CM	template	
+FloorType		.ACABAMENTO_Pedra Cinza Andorinha	VIZZE_ACABAMENTO PEDRA CINZA ANDORINHA	projeto padrão	
+FloorType		VZ-Acabamento Pedra Cinza Andorinha	VIZZE_ACABAMENTO PEDRA CINZA ANDORINHA	template	
+FloorType		.ACABAMENTO_Pedra Goiana	VIZZE_ACABAMENTO PEDRA GOIANA	projeto padrão	
+FloorType		VZ-Acabamento Pedra Goiana	VIZZE_ACABAMENTO PEDRA GOIANA	template	
+FloorType		.ACABAMENTO_Pingadeira	VIZZE_ACABAMENTO PINGADEIRA	projeto padrão	
+FloorType		VZ-Acabamento Pingadeira	VIZZE_ACABAMENTO PINGADEIRA	template	
+FloorType		.ACABAMENTO_Piscina-12cm	VIZZE_ACABAMENTO PISCINA-12CM	projeto padrão	
+FloorType		VZ-Acabamento Piscina-12cm	VIZZE_ACABAMENTO PISCINA-12CM	template	
+FloorType		VZ-Acabamento Porcelanato 100x100cm	VIZZE_ACABAMENTO PORCELANATO 100X100CM	template	
+FloorType		.ACABAMENTO_Porcelanato 300x100 cm	VIZZE_ACABAMENTO PORCELANATO 300X100 CM	projeto padrão	
+FloorType		.ACABAMENTO_Porcelanato 90x90 cm	VIZZE_ACABAMENTO PORCELANATO 90X90 CM	projeto padrão	
+FloorType		VZ-Acabamento Porcelanato 90x90cm	VIZZE_ACABAMENTO PORCELANATO 90X90CM	template + projeto padrão	
+FloorType		VZ-Acabamento Prainha 12cm	VIZZE_ACABAMENTO PRAINHA 12CM	template	
+FloorType		.ACABAMENTO_Prainha-12 cm	VIZZE_ACABAMENTO PRAINHA-12 CM	projeto padrão	
+FloorType		.ACABAMENTO_Seixo Rolado Cinza	VIZZE_ACABAMENTO SEIXO ROLADO CINZA	projeto padrão	
+FloorType		VZ-Acabamento Seixo Rolado Cinza	VIZZE_ACABAMENTO SEIXO ROLADO CINZA	template	
+FloorType		.ACABAMENTO_Soleira	VIZZE_ACABAMENTO SOLEIRA	projeto padrão	
+FloorType		VZ-Acabamento Soleira	VIZZE_ACABAMENTO SOLEIRA	template	
+FloorType		VZ-Acabamento Vinílico 18,4x122,00cm (Intertravado)	VIZZE_ACABAMENTO VINÍLICO 18,4X122,00CM (INTERTRAVADO)	template	
+FloorType		VZ-Acabamento Vinílico 18,4x122,00cm (Intertravado) 2	VIZZE_ACABAMENTO VINÍLICO 18,4X122,00CM (INTERTRAVADO) 2	projeto padrão	
+FloorType		.ACABAMENTO_VINÍLICO MADELEINE 18,4 X 122,00 CM (INTERTRAVADO)	VIZZE_ACABAMENTO VINÍLICO MADELEINE 18,4 X 122,00 CM (INTERTRAVADO)	projeto padrão	
+FloorType		.ESTRUTURA_Laje base móveis -15CM	VIZZE_ESTRUTURA LAJE BASE MÓVEIS -15CM	projeto padrão	
+FloorType		.ESTRUTURA_Laje base móveis -7cm	VIZZE_ESTRUTURA LAJE BASE MÓVEIS -7CM	projeto padrão	
+FloorType		.ESTRUTURA_Laje Pav Superior-14cm	VIZZE_ESTRUTURA LAJE PAV SUPERIOR-14CM	projeto padrão	
+FloorType		.ESTRUTURA_Laje Pav Térreo-10cm	VIZZE_ESTRUTURA LAJE PAV TÉRREO-10CM	projeto padrão	
+FloorType		.EXTERNO_Asfalto	VIZZE_EXTERNO ASFALTO	projeto padrão	
+FloorType		.EXTERNO_Grama	VIZZE_EXTERNO GRAMA	projeto padrão	
+FloorType		.EXTERNO_Grama Preenchida	VIZZE_EXTERNO GRAMA PREENCHIDA	projeto padrão	
+FloorType		.EXTERNO_Pisograma-10cm	VIZZE_EXTERNO PISOGRAMA-10CM	projeto padrão	
+CeilingType		VZ-Forro de Gesso com Junta Paulista	VIZZE_FORRO DE GESSO COM JUNTA PAULISTA	template	
+CeilingType		VZ-Forro Genérico	VIZZE_FORRO GENÉRICO	template	
+CeilingType		VZ-Lambril de Madeira	VIZZE_LAMBRIL DE MADEIRA	template	
+RoofType		Estrutura - Caibros	VIZZE_ESTRUTURA CAIBROS	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+RoofType		Estrutura - Ripas	VIZZE_ESTRUTURA RIPAS	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+RoofType		Estrutura - Terças	VIZZE_ESTRUTURA TERÇAS	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+RoofType		Telha Cerâmica	VIZZE_TELHA CERÂMICA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+RoofType		Telha Metálica	VIZZE_TELHA METÁLICA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+RoofType		Vidros Inclinados	VIZZE_VIDROS INCLINADOS	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026)
+AreaScheme		Área construída	VIZZE_ÁREA CONSTRUÍDA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026); o tipo de vista de planta de área segue este nome
+AreaScheme		Área da Piscina	VIZZE_ÁREA DA PISCINA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026); o tipo de vista de planta de área segue este nome
+AreaScheme		Área Ocupada	VIZZE_ÁREA OCUPADA	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026); o tipo de vista de planta de área segue este nome
+AreaScheme		Área Permeável	VIZZE_ÁREA PERMEÁVEL	template (v2)	prefixo único (decidido pelo arquiteto, 09/12/2026); o tipo de vista de planta de área segue este nome

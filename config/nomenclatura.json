@@ -1,0 +1,462 @@
+{
+  "_leia": "Nome canônico de cada item que os scripts procuram. Os scripts devem procurar \"nome\" e, se não achar, cada um de \"antigos\" (nessa ordem) e avisar quando usar um antigo. Gerado por skills_analise/nomenclatura.py; tabela completa em config/nomenclatura_tabela.tsv e references/nomenclatura.md.",
+  "_convencao": "prefixo VIZZE_, sem ponto na frente, MAIÚSCULAS com acento, descrição pela função, escala no fim (1-50, 1-100)",
+  "cota_interna": {
+    "nome": "VIZZE_COTA INTERNA",
+    "antigos": [
+      "VZ-Cota Interna"
+    ],
+    "categoria": "Cotas lineares"
+  },
+  "cota_1_50": {
+    "nome": "VIZZE_COTA 1-50",
+    "antigos": [
+      "COTA 1-50",
+      "VZ-Cota 1-50"
+    ],
+    "categoria": "Cotas lineares"
+  },
+  "cota_azul_1_50": {
+    "nome": "VIZZE_COTA AZUL 1-50",
+    "antigos": [
+      "COTA 1-50 Azul",
+      "COTA 1-50 Azul 2",
+      "VZ-Cota Azul 1-50"
+    ],
+    "categoria": "Cotas lineares"
+  },
+  "cota_escala_prefixo": {
+    "nome": "VIZZE_COTA 1-",
+    "antigos": [
+      "VZ-Cota 1-"
+    ],
+    "categoria": "Cotas lineares (prefixo + escala)"
+  },
+  "cota_executivo_1_50": {
+    "nome": "VIZZE_COTA EXECUTIVO 1-50",
+    "antigos": [
+      "VIZZE_Cota Executivo",
+      "VZ-Cota Executivo 1-50"
+    ],
+    "categoria": "Cotas lineares"
+  },
+  "cota_executivo_1_100": {
+    "nome": "VIZZE_COTA EXECUTIVO 1-100",
+    "antigos": [
+      "VIZZE_Cota Executivo_100",
+      "VZ-Cota Executivo 1-100"
+    ],
+    "categoria": "Cotas lineares"
+  },
+  "nivel_planta": {
+    "nome": "VIZZE_NÍVEL PLANTA",
+    "antigos": [
+      "VIZZE_NIVEL PLANTA (PROJETO)",
+      "VZ-Nível Planta"
+    ],
+    "categoria": "Elevação de ponto"
+  },
+  "nivel_corte": {
+    "nome": "VIZZE_NÍVEL CORTE",
+    "antigos": [
+      "VIZZE_NÍVEL CORTE (PROJETO)",
+      "VZ-Nível Corte"
+    ],
+    "categoria": "Elevação de ponto"
+  },
+  "texto_arial_2_0_preto": {
+    "nome": "VIZZE_TEXTO ARIAL 2,0 PRETO",
+    "antigos": [
+      "2.0mm Arial 3",
+      "VZ-Arial Preta 2.00mm"
+    ],
+    "categoria": "Notas de texto"
+  },
+  "texto_arial_2_5_preto": {
+    "nome": "VIZZE_TEXTO ARIAL 2,5 PRETO",
+    "antigos": [
+      "ARIAL 2,5 mm PRETO",
+      "VZ-Arial Preta 2.50mm"
+    ],
+    "categoria": "Notas de texto"
+  },
+  "texto_arial_1_5_preto": {
+    "nome": "VIZZE_TEXTO ARIAL 1,5 PRETO",
+    "antigos": [
+      "1.5mm Arial",
+      "ARIAL 1,5mm PRETO",
+      "VZ-Arial Preta 1.50mm"
+    ],
+    "categoria": "Notas de texto"
+  },
+  "texto_legenda_cinza": {
+    "nome": "VIZZE_LEGENDA (H) CINZA",
+    "antigos": [],
+    "categoria": "Notas de texto"
+  },
+  "norte": {
+    "nome": "VIZZE_NORTE",
+    "antigos": [
+      "VZ-Norte"
+    ],
+    "categoria": "Anotações genéricas"
+  },
+  "acesso_veiculos": {
+    "nome": "VIZZE_ACESSO VEÍCULOS",
+    "antigos": [
+      "VZ-Acesso Veículos"
+    ],
+    "categoria": "Anotações genéricas"
+  },
+  "acesso_pedestres": {
+    "nome": "VIZZE_ACESSO PEDESTRES",
+    "antigos": [
+      "VZ-Acesso Pedestres"
+    ],
+    "categoria": "Anotações genéricas"
+  },
+  "inclinacao_telhado_1_50": {
+    "nome": "VIZZE_INCLINAÇÃO DE TELHADO 1-50",
+    "antigos": [
+      "VIZZE_INCLINAÇÃO DE TELHADO",
+      "VZ-INCLINACAO TELHADO",
+      "VZ-Inclinação Telhado ESC 1/50"
+    ],
+    "categoria": "Anotações genéricas"
+  },
+  "inclinacao_telhado_1_100": {
+    "nome": "VIZZE_INCLINAÇÃO DE TELHADO 1-100",
+    "antigos": [
+      "VIZZE_INCLINAÇÃO DE TELHADO ESC.MENOR",
+      "VZ-Inclinação Telhado ESC 1/100"
+    ],
+    "categoria": "Anotações genéricas"
+  },
+  "anotacao_telhado": {
+    "nome": "VIZZE_ANOTAÇÃO TELHADO",
+    "antigos": [
+      "VZ-Anotação Telhado"
+    ],
+    "categoria": "Identificadores de telhado"
+  },
+  "anotacao_calha": {
+    "nome": "VIZZE_ANOTAÇÃO CALHA",
+    "antigos": [
+      "VZ-Anotação Calha"
+    ],
+    "categoria": "Identificadores de calha"
+  },
+  "identificador_ambiente": {
+    "nome": "VIZZE_IDENTIFICADOR DE AMBIENTE",
+    "antigos": [
+      "VZ-Identificador de Ambiente"
+    ],
+    "categoria": "Identificadores de ambiente"
+  },
+  "identificador_ambiente_corte": {
+    "nome": "VIZZE_IDENTIFICADOR DE AMBIENTE CORTE",
+    "antigos": [
+      "VZ-Identificador de Ambiente Corte"
+    ],
+    "categoria": "Identificadores de ambiente"
+  },
+  "identificador_material_corte": {
+    "nome": "VIZZE_IDENTIFICADOR DE MATERIAL CORTE",
+    "antigos": [
+      "VZ-Identificador de Material Corte"
+    ],
+    "categoria": "Identificadores de material"
+  },
+  "identificador_porta": {
+    "nome": "VIZZE_IDENTIFICADOR DE PORTA",
+    "antigos": [
+      "VZ-Identificador de Porta"
+    ],
+    "categoria": "Identificadores de porta"
+  },
+  "identificador_janela": {
+    "nome": "VIZZE_IDENTIFICADOR DE JANELA",
+    "antigos": [
+      "VZ-Identificador de Janela"
+    ],
+    "categoria": "Identificadores de janela"
+  },
+  "identificador_componente_gabinete": {
+    "nome": "VIZZE_IDENTIFICADOR DE COMPONENTE DE GABINETE",
+    "antigos": [
+      "VIZZE_COMPONENTE DE GABINETE",
+      "VZ-Identificador Componente de Gabinete"
+    ],
+    "categoria": "Identificadores de componentes de gabinete"
+  },
+  "titulo_da_vista": {
+    "nome": "VIZZE_TÍTULO DA VISTA",
+    "antigos": [
+      "VZ-Título da Vista"
+    ],
+    "categoria": "Títulos da vista"
+  },
+  "prancha_a1_proposta": {
+    "nome": "VIZZE_PRANCHA A1 PROPOSTA ARQUITETÔNICO",
+    "antigos": [
+      "VZ-Prancha A1 Proposta Layout"
+    ],
+    "categoria": "Blocos de margens e carimbo"
+  },
+  "prancha_a1_executivo": {
+    "nome": "VIZZE_PRANCHA A1 EXECUTIVO ARQUITETÔNICO",
+    "antigos": [
+      "VZ-Prancha A1 Executivo Arquitetônico"
+    ],
+    "categoria": "Blocos de margens e carimbo"
+  },
+  "prancha_a1_detalhes": {
+    "nome": "VIZZE_PRANCHA A1 DETALHES ARQUITETÔNICO",
+    "antigos": [
+      "VZ-Prancha A1 Detalhes Arquitetônico"
+    ],
+    "categoria": "Blocos de margens e carimbo"
+  },
+  "prancha_a3_interiores": {
+    "nome": "VIZZE_PRANCHA A3 EXECUTIVO INTERIORES",
+    "antigos": [
+      "VZ-Prancha A3 Executivo Interiores/Detalhamento"
+    ],
+    "categoria": "Blocos de margens e carimbo"
+  },
+  "meio_fio": {
+    "nome": "VIZZE_MEIO-FIO",
+    "antigos": [
+      "VZ-MEIO-FIO",
+      "VZ-Meio-Fio com Rebaixo"
+    ],
+    "categoria": "Modelos genéricos (criada pelo script)"
+  },
+  "regiao_terra": {
+    "nome": "VIZZE_TERRA",
+    "antigos": [
+      "EARTH",
+      "TERRA",
+      "VZ-Terra"
+    ],
+    "categoria": "Região preenchida"
+  },
+  "regiao_calha_metalica": {
+    "nome": "VIZZE_CALHA METÁLICA",
+    "antigos": [
+      "CALHA",
+      "VZ-Calha Metálica"
+    ],
+    "categoria": "Região preenchida"
+  },
+  "regiao_lote": {
+    "nome": "VIZZE_LOTE DO PROJETO",
+    "antigos": [
+      "VZ-Lote do Projeto"
+    ],
+    "categoria": "Região preenchida (criada pelo script)"
+  },
+  "regiao_area_permeavel": {
+    "nome": "VIZZE_ÁREA PERMEÁVEL",
+    "antigos": [
+      "VIZZE\u001f_ÁREA PERMEÁVEL",
+      "VZ-Área Permeável"
+    ],
+    "categoria": "Região preenchida"
+  },
+  "regiao_grama": {
+    "nome": "VIZZE_GRAMA",
+    "antigos": [
+      "GRAMA",
+      "VERDE GRAMA",
+      "VIZZE_GRAMA VERDE",
+      "VZ-Grama Verde"
+    ],
+    "categoria": "Região preenchida"
+  },
+  "padrao_hachura_lote": {
+    "nome": "VIZZE_HACHURA CRUZADA 45",
+    "antigos": [
+      "VZ-Hachura Cruzada 45"
+    ],
+    "categoria": "Padrão de preenchimento (criado pelo script)"
+  },
+  "material_calcada": {
+    "nome": "VIZZE_CALÇADA",
+    "antigos": [
+      "VZ-Calçada"
+    ],
+    "categoria": "Material"
+  },
+  "material_meio_fio": {
+    "nome": "VIZZE_CONCRETO MEIO FIO",
+    "antigos": [
+      "CONCRETO MEIO FIO"
+    ],
+    "categoria": "Material"
+  },
+  "linha_recuo": {
+    "nome": "VIZZE_PROJEÇÃO RECUO",
+    "antigos": [
+      "VZ-Projeção Recúo",
+      "VZ-RECUO"
+    ],
+    "categoria": "Estilo de linha"
+  },
+  "linha_projecao_prefixo": {
+    "nome": "VIZZE_PROJEÇÃO",
+    "antigos": [
+      "VZ-PROJEÇÃO",
+      "VZ-Projeção"
+    ],
+    "categoria": "Estilo de linha (prefixo)"
+  },
+  "linha_projecao_preta": {
+    "nome": "VIZZE_PROJEÇÃO PRETA",
+    "antigos": [
+      "VZ-PROJEÇÃO PRETA",
+      "VZ-Projeção Preta"
+    ],
+    "categoria": "Estilo de linha"
+  },
+  "linha_projecao_pavimento": {
+    "nome": "VIZZE_PROJEÇÃO PAV. SUPERIOR/INFERIOR",
+    "antigos": [
+      "VZ-Projeção Pav. Superior/Inferior"
+    ],
+    "categoria": "Estilo de linha"
+  },
+  "linha_projecao_azul": {
+    "nome": "VIZZE_PROJEÇÃO AZUL",
+    "antigos": [
+      "VZ-Projeção Azul"
+    ],
+    "categoria": "Estilo de linha"
+  },
+  "modelo_corte_executivo": {
+    "nome": "VIZZE_CORTE EXECUTIVO",
+    "antigos": [
+      ".VIZZE_CORTE_Executivo",
+      "VZ-CORTE EXECUTIVO"
+    ],
+    "categoria": "Modelo de vista"
+  },
+  "modelo_elevacao_fachada": {
+    "nome": "VIZZE_ELEVAÇÃO FACHADA",
+    "antigos": [
+      ".VIZZE_FACHADA",
+      "VZ-ELEVAÇÃO FACHADA"
+    ],
+    "categoria": "Modelo de vista"
+  },
+  "modelo_modelagem_fachada": {
+    "nome": "VIZZE_MODELAGEM FACHADA",
+    "antigos": [
+      "VZ-MODELAGEM FACHADA"
+    ],
+    "categoria": "Modelo de vista"
+  },
+  "modelo_planta_layout": {
+    "nome": "VIZZE_PLANTA BAIXA LAYOUT",
+    "antigos": [
+      ".VIZZE_PLANTA BAIXA_Layout",
+      "VZ-PLANTA BAIXA LAYOUT"
+    ],
+    "categoria": "Modelo de vista"
+  },
+  "modelo_planta_executivo": {
+    "nome": "VIZZE_PLANTA BAIXA EXECUTIVO",
+    "antigos": [
+      ".VIZZE_PLANTA BAIXA_Executivo",
+      "VZ-PLANTA BAIXA EXECUTIVO"
+    ],
+    "categoria": "Modelo de vista"
+  },
+  "modelo_planta_cobertura": {
+    "nome": "VIZZE_PLANTA BAIXA COBERTURA",
+    "antigos": [
+      ".VIZZE_PLANTA BAIXA_Cobertura",
+      "VZ-PLANTA BAIXA COBERTURA"
+    ],
+    "categoria": "Modelo de vista"
+  },
+  "modelo_planta_implantacao": {
+    "nome": "VIZZE_PLANTA BAIXA IMPLANTAÇÃO",
+    "antigos": [
+      ".VIZZE_PLANTA BAIXA_Implantação",
+      "VZ-PLANTA BAIXA IMPLANTAÇÃO"
+    ],
+    "categoria": "Modelo de vista"
+  },
+  "texto_arial_1_5_vermelho": {
+    "nome": "VIZZE_TEXTO ARIAL 1,5 VERMELHO",
+    "antigos": [],
+    "categoria": "Notas de texto"
+  },
+  "texto_arial_1_0_vermelho": {
+    "nome": "VIZZE_TEXTO ARIAL 1,0 VERMELHO",
+    "antigos": [],
+    "categoria": "Notas de texto"
+  },
+  "texto_arial_1_8_vermelho_negrito": {
+    "nome": "VIZZE_TEXTO ARIAL 1,8 VERMELHO NEGRITO",
+    "antigos": [
+      "ARIAL 1,8 mm VERMELHO"
+    ],
+    "categoria": "Notas de texto"
+  },
+  "linha_projecao_magenta": {
+    "nome": "VIZZE_PROJEÇÃO MAGENTA",
+    "antigos": [],
+    "categoria": "Estilo de linha"
+  },
+  "simbolo_paginacao_piso": {
+    "nome": "VIZZE_SÍMBOLO PAGINAÇÃO PISO 2",
+    "antigos": [],
+    "categoria": "Símbolos de anotação genérica"
+  },
+  "seta_paginacao": {
+    "nome": "VIZZE_SETA PAGINAÇÃO DE PISO",
+    "antigos": [
+      "VIZZE_PAGINAÇÃO DE PISO"
+    ],
+    "categoria": "Símbolos de anotação genérica"
+  },
+  "regiao_cinza": {
+    "nome": "VIZZE_CINZA",
+    "antigos": [],
+    "categoria": "Região preenchida"
+  },
+  "texto_arial_1_8_cinza": {
+    "nome": "VIZZE_TEXTO ARIAL 1,8 CINZA",
+    "antigos": [
+      "ARIAL 1,8mm PRETO"
+    ],
+    "categoria": "Notas de texto"
+  },
+  "regiao_ralo": {
+    "nome": "VIZZE_PREENCHIMENTO PRETO",
+    "antigos": [],
+    "categoria": "Tipos de região preenchida",
+    "observacao": "região do ralo nos banheiros (resposta E10) — tamanho e tipo ainda em proposta"
+  },
+  "ponto_hidraulico": {
+    "nome": "VIZZE_PONTOS HIDRÁULICOS",
+    "antigos": [
+      "Ponto Agua"
+    ],
+    "categoria": "Peças hidrossanitárias / símbolos",
+    "observacao": "tipos de água fria e de água quente"
+  },
+  "ponto_gas": {
+    "nome": "VIZZE_PONTO GÁS",
+    "antigos": [],
+    "categoria": "símbolos"
+  },
+  "ponto_esgoto": {
+    "nome": "VIZZE_PONTO ESGOTO",
+    "antigos": [],
+    "categoria": "símbolos",
+    "observacao": "ainda não existe no template; a legenda de hidro sai só com o texto"
+  }
+}

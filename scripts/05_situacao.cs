@@ -29,6 +29,50 @@ var cardeal = P(9).ToUpper().Replace("W", "O").Replace("E", "L");
 double larguraRua = Num(P(10), 12);
 Func<double, double> F = m => m / 0.3048;
 var log = new System.Text.StringBuilder();
+/* nomenclatura única do escritório (config\nomenclatura.json): procura o nome VIZZE_ e depois os antigos, nessa ordem;
+   sem o json usa a lista escrita no script. Avisa quando acha só um nome antigo. */
+var __nomesVZ = new Dictionary<string, string[]>();
+try {
+    var __pastasVZ = new List<string>();
+    var __cfgVZ = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SkillExecutivoRevit", "config.json");
+    if (System.IO.File.Exists(__cfgVZ)) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__cfgVZ))) {
+        System.Text.Json.JsonElement __p;
+        if (__j.RootElement.TryGetProperty("pastaBase", out __p) && __p.ValueKind == System.Text.Json.JsonValueKind.String) { __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "config")); __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "skill", "config")); }
+    }
+    __pastasVZ.Add(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VZExecutivo", "rotinas"));
+    var __arqVZ = __pastasVZ.Select(p => System.IO.Path.Combine(p, "nomenclatura.json")).FirstOrDefault(System.IO.File.Exists);
+    if (__arqVZ != null) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__arqVZ))) {
+        foreach (var __k in __j.RootElement.EnumerateObject()) {
+            if (__k.Value.ValueKind != System.Text.Json.JsonValueKind.Object) continue;
+            var __l = new List<string>(); System.Text.Json.JsonElement __v;
+            if (__k.Value.TryGetProperty("nome", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__v.GetString());
+            if (__k.Value.TryGetProperty("antigos", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.Array)
+                foreach (var __a in __v.EnumerateArray()) if (__a.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__a.GetString());
+            if (__l.Count > 0) __nomesVZ[__k.Name] = __l.ToArray();
+        }
+    }
+} catch { }
+Func<string, string[], string[]> NomesVZ = (chave, padrao) => { string[] l; return __nomesVZ.TryGetValue(chave, out l) ? l : padrao; };
+var __avisadosVZ = new HashSet<string>();
+Action<string, string> AvisoNomeVZ = (usado, novo) => { if (!string.Equals(usado, novo, StringComparison.OrdinalIgnoreCase) && __avisadosVZ.Add(usado)) log.AppendLine("⚠ nome antigo em uso: \"" + usado + "\" (o padrão agora é \"" + novo + "\")"); };
+Func<IEnumerable<Element>, string[], Element> AcharNomeVZ = (els, nomes) => {
+    var lista = els.ToList();
+    foreach (var n in nomes) {
+        var e = lista.FirstOrDefault(x => string.Equals((x is FamilySymbol ? ((FamilySymbol)x).FamilyName : x.Name ?? "").Trim(), n.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (e != null) { AvisoNomeVZ(n, nomes[0]); return e; }
+    }
+    return null;
+};
+/* nome sem o prefixo do escritório (VIZZE_, VZ-, .VIZZE_), em maiúsculas: compara "VZ-PLANTA BAIXA EXECUTIVO" com "VIZZE_PLANTA BAIXA EXECUTIVO" */
+Func<string, string> SemPrefixoVZ = n => { var s = System.Text.RegularExpressions.Regex.Replace((n ?? "").Trim().TrimStart('.').ToUpperInvariant(), @"^(VIZZE|VZ)\s*[-_ ]\s*", ""); return System.Text.RegularExpressions.Regex.Replace(s.Replace('_', ' '), @"\s+", " ").Trim(); };
+Func<IEnumerable<View>, string, View> ModeloVZ = (mods, nome) => {
+    var l = mods.Where(m => m.IsTemplate).ToList();
+    var exato = l.FirstOrDefault(m => m.Name == nome); if (exato != null) return exato;
+    var alvo = SemPrefixoVZ(nome);
+    var achado = l.Where(m => SemPrefixoVZ(m.Name) == alvo).OrderByDescending(m => m.Name.StartsWith("VIZZE_")).FirstOrDefault();
+    if (achado != null && !achado.Name.StartsWith("VIZZE_")) AvisoNomeVZ(achado.Name, "VIZZE_" + alvo);
+    return achado;
+};
 
 // --- testada (T) e profundidade (Pr) do lote
 double T = 0, Pr = 0;
@@ -68,9 +112,9 @@ xMax = xNorte + 10 * mmM; yMax = Math.Max(yMax, yNorte + 10 * mmM);
 // --- recursos do template
 var tipoDesenho = new FilteredElementCollector(document).OfClass(typeof(ViewFamilyType)).Cast<ViewFamilyType>().Where(t => t.ViewFamily == ViewFamily.Drafting).OrderBy(t => t.Name.ToUpper().Contains("LOGO") ? 1 : 0).First();
 var tiposTexto = new FilteredElementCollector(document).OfClass(typeof(TextNoteType)).Cast<TextNoteType>().ToList();
-var txt = tiposTexto.FirstOrDefault(t => t.Name == "VZ-Arial Preta 2.50mm") ?? tiposTexto.First();
-var txtRua = tiposTexto.FirstOrDefault(t => t.Name == "ARIAL 3,5mm CINZA") ?? tiposTexto.FirstOrDefault(t => t.Name.Contains("3,5") || t.Name.Contains("3.5")) ?? txt;
-var txtPeq = tiposTexto.FirstOrDefault(t => t.Name == "VZ-Arial Preta 2.00mm") ?? txt;
+var txt = (AcharNomeVZ(tiposTexto, NomesVZ("texto_arial_2_5_preto", new[] { "VIZZE_TEXTO ARIAL 2,5 PRETO", "ARIAL 2,5 mm PRETO", "VZ-Arial Preta 2.50mm" })) as TextNoteType) ?? tiposTexto.First();
+var txtRua = (AcharNomeVZ(tiposTexto, new[] { "VIZZE_TEXTO ARIAL 3,5 CINZA", "ARIAL 3,5mm CINZA" }) as TextNoteType) ?? tiposTexto.FirstOrDefault(t => t.Name.Contains("3,5") || t.Name.Contains("3.5")) ?? txt;
+var txtPeq = (AcharNomeVZ(tiposTexto, NomesVZ("texto_arial_2_0_preto", new[] { "VIZZE_TEXTO ARIAL 2,0 PRETO", "2.0mm Arial 3", "VZ-Arial Preta 2.00mm" })) as TextNoteType) ?? txt;
 var catLinhas = document.Settings.Categories.get_Item(BuiltInCategory.OST_Lines);
 Func<string, GraphicsStyle> Estilo = n => { var c = catLinhas.SubCategories.Cast<Category>().FirstOrDefault(x => x.Name == n); return c != null ? c.GetGraphicsStyle(GraphicsStyleType.Projection) : null; };
 var gGrossa = Estilo("<Linhas grossas>"); var gMedia = Estilo("<Linhas médias>"); var gFina = Estilo("<Linhas finas>");
@@ -85,10 +129,12 @@ using (var t = new Transaction(document, "Skill: planta de situação")) {
     // tipo de hachura do lote: cruzada vermelha (cria se não existir)
     var tiposRegiao = new FilteredElementCollector(document).OfClass(typeof(FilledRegionType)).Cast<FilledRegionType>().ToList();
     // hachura do lote: cruzada a 45°, vermelha (padrão e tipo próprios da skill; cria se não existirem)
-    var padrao = new FilteredElementCollector(document).OfClass(typeof(FillPatternElement)).Cast<FillPatternElement>().FirstOrDefault(f => f.Name == "VZ-Hachura Cruzada 45");
-    if (padrao == null) padrao = FillPatternElement.Create(document, new FillPattern("VZ-Hachura Cruzada 45", FillPatternTarget.Drafting, FillPatternHostOrientation.ToView, Math.PI / 4, F(0.0025), F(0.0025)));
-    var regiaoLote = tiposRegiao.FirstOrDefault(r => r.Name == "VZ-Lote do Projeto");
-    if (regiaoLote == null) { regiaoLote = tiposRegiao.First().Duplicate("VZ-Lote do Projeto") as FilledRegionType; log.AppendLine("Criado o tipo de região 'VZ-Lote do Projeto'."); }
+    var nomesHachura = NomesVZ("padrao_hachura_lote", new[] { "VIZZE_HACHURA CRUZADA 45", "VZ-Hachura Cruzada 45" });
+    var padrao = AcharNomeVZ(new FilteredElementCollector(document).OfClass(typeof(FillPatternElement)).ToElements(), nomesHachura) as FillPatternElement;
+    if (padrao == null) padrao = FillPatternElement.Create(document, new FillPattern(nomesHachura[0], FillPatternTarget.Drafting, FillPatternHostOrientation.ToView, Math.PI / 4, F(0.0025), F(0.0025)));
+    var nomesLote = NomesVZ("regiao_lote", new[] { "VIZZE_LOTE DO PROJETO", "VZ-Lote do Projeto" });
+    var regiaoLote = AcharNomeVZ(tiposRegiao, nomesLote) as FilledRegionType;
+    if (regiaoLote == null) { regiaoLote = tiposRegiao.First().Duplicate(nomesLote[0]) as FilledRegionType; log.AppendLine("Criado o tipo de região '" + nomesLote[0] + "'."); }
     regiaoLote.ForegroundPatternId = padrao.Id; regiaoLote.ForegroundPatternColor = new Color(220, 0, 0);
     regiaoLote.BackgroundPatternId = ElementId.InvalidElementId;
     Action<double, double, double, double, GraphicsStyle> L = (ax, ay, bx, by, g) => {

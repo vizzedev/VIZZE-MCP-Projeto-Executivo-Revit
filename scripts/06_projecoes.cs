@@ -1,14 +1,14 @@
 // SKILL EXECUTIVO REVIT — Fase 6: projeções tracejadas nas plantas executivas
 // send_code_to_revit · transactionMode "none"
 // Regra do escritório: na planta executiva de um pavimento aparecem, tracejadas, as projeções do que está acima dele:
-//   1. paredes do pavimento de cima  — estilo "VZ-Projeção Pav. Superior/Inferior" (contorno da união das paredes)
+//   1. paredes do pavimento de cima  — estilo "VIZZE_PROJEÇÃO PAV. SUPERIOR/INFERIOR" (contorno da união das paredes)
 //   2. borda da laje do pavimento de cima — mesmo estilo, texto "PROJEÇÃO PAV. SUPERIOR"
-//   3. cobertura (telhados + platibandas acima do último pavimento) — estilo com "COBERTURA" no nome, senão "VZ-Projeção Preta";
+//   3. cobertura (telhados + platibandas acima do último pavimento) — estilo com "COBERTURA" no nome, senão "VIZZE_PROJEÇÃO PRETA";
 //      texto "PROJEÇÃO COBERTURA"; trecho da cobertura que passa da laje de baixo = "PROJEÇÃO COBERTURA (MARQUISE)"
 //   Trechos que caem sobre paredes do próprio pavimento (ou sobre as paredes de cima, para laje e cobertura) não são desenhados.
 //   Textos ARIAL 1,8mm PRETO, girados ao longo do maior trecho de cada projeção, afastados para o lado do corpo da casa.
 // parameters[0] = nome da planta (ex.: "PAVIMENTO TERREO EXECUTIVO")
-// parameters[1] = "refazer" apaga antes as linhas de detalhe com estilo "VZ-Projeção…" e os textos "PROJEÇÃO…" da vista
+// parameters[1] = "refazer" apaga antes as linhas de detalhe com estilo "VIZZE_PROJEÇÃO…" (ou o antigo "VZ-Projeção…") e os textos "PROJEÇÃO…" da vista
 // Paredes retas e ortogonais (paredes curvas/inclinadas: avisa). Uma transação "Skill: projeções". Não salva.
 // --- projeto pelo caminho (regra 5): se o 1º parâmetro for "DOC:<caminho do .rvt>", trabalha nesse arquivo aberto.
 if (parameters != null && parameters.Length > 0 && ((parameters[0] as string) ?? "").StartsWith("DOC:")) {
@@ -20,6 +20,50 @@ if (parameters != null && parameters.Length > 0 && ((parameters[0] as string) ??
 Func<int, string> P = i => parameters != null && parameters.Length > i ? ((parameters[i] as string) ?? "").Trim() : "";
 Func<double, double> F = m => m / 0.3048;
 var log = new System.Text.StringBuilder();
+/* nomenclatura única do escritório (config\nomenclatura.json): procura o nome VIZZE_ e depois os antigos, nessa ordem;
+   sem o json usa a lista escrita no script. Avisa quando acha só um nome antigo. */
+var __nomesVZ = new Dictionary<string, string[]>();
+try {
+    var __pastasVZ = new List<string>();
+    var __cfgVZ = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SkillExecutivoRevit", "config.json");
+    if (System.IO.File.Exists(__cfgVZ)) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__cfgVZ))) {
+        System.Text.Json.JsonElement __p;
+        if (__j.RootElement.TryGetProperty("pastaBase", out __p) && __p.ValueKind == System.Text.Json.JsonValueKind.String) { __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "config")); __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "skill", "config")); }
+    }
+    __pastasVZ.Add(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VZExecutivo", "rotinas"));
+    var __arqVZ = __pastasVZ.Select(p => System.IO.Path.Combine(p, "nomenclatura.json")).FirstOrDefault(System.IO.File.Exists);
+    if (__arqVZ != null) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__arqVZ))) {
+        foreach (var __k in __j.RootElement.EnumerateObject()) {
+            if (__k.Value.ValueKind != System.Text.Json.JsonValueKind.Object) continue;
+            var __l = new List<string>(); System.Text.Json.JsonElement __v;
+            if (__k.Value.TryGetProperty("nome", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__v.GetString());
+            if (__k.Value.TryGetProperty("antigos", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.Array)
+                foreach (var __a in __v.EnumerateArray()) if (__a.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__a.GetString());
+            if (__l.Count > 0) __nomesVZ[__k.Name] = __l.ToArray();
+        }
+    }
+} catch { }
+Func<string, string[], string[]> NomesVZ = (chave, padrao) => { string[] l; return __nomesVZ.TryGetValue(chave, out l) ? l : padrao; };
+var __avisadosVZ = new HashSet<string>();
+Action<string, string> AvisoNomeVZ = (usado, novo) => { if (!string.Equals(usado, novo, StringComparison.OrdinalIgnoreCase) && __avisadosVZ.Add(usado)) log.AppendLine("⚠ nome antigo em uso: \"" + usado + "\" (o padrão agora é \"" + novo + "\")"); };
+Func<IEnumerable<Element>, string[], Element> AcharNomeVZ = (els, nomes) => {
+    var lista = els.ToList();
+    foreach (var n in nomes) {
+        var e = lista.FirstOrDefault(x => string.Equals((x is FamilySymbol ? ((FamilySymbol)x).FamilyName : x.Name ?? "").Trim(), n.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (e != null) { AvisoNomeVZ(n, nomes[0]); return e; }
+    }
+    return null;
+};
+/* nome sem o prefixo do escritório (VIZZE_, VZ-, .VIZZE_), em maiúsculas: compara "VZ-PLANTA BAIXA EXECUTIVO" com "VIZZE_PLANTA BAIXA EXECUTIVO" */
+Func<string, string> SemPrefixoVZ = n => { var s = System.Text.RegularExpressions.Regex.Replace((n ?? "").Trim().TrimStart('.').ToUpperInvariant(), @"^(VIZZE|VZ)\s*[-_ ]\s*", ""); return System.Text.RegularExpressions.Regex.Replace(s.Replace('_', ' '), @"\s+", " ").Trim(); };
+Func<IEnumerable<View>, string, View> ModeloVZ = (mods, nome) => {
+    var l = mods.Where(m => m.IsTemplate).ToList();
+    var exato = l.FirstOrDefault(m => m.Name == nome); if (exato != null) return exato;
+    var alvo = SemPrefixoVZ(nome);
+    var achado = l.Where(m => SemPrefixoVZ(m.Name) == alvo).OrderByDescending(m => m.Name.StartsWith("VIZZE_")).FirstOrDefault();
+    if (achado != null && !achado.Name.StartsWith("VIZZE_")) AvisoNomeVZ(achado.Name, "VIZZE_" + alvo);
+    return achado;
+};
 var v = new FilteredElementCollector(document).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().FirstOrDefault(x => !x.IsTemplate && x.Name == P(0));
 if (v == null || v.GenLevel == null) return "ERRO: planta '" + P(0) + "' não encontrada.";
 double zV = v.GenLevel.Elevation;
@@ -29,8 +73,8 @@ var lvS = new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_
 var cat = document.Settings.Categories.get_Item(BuiltInCategory.OST_Lines);
 Func<Func<string, bool>, GraphicsStyle> GS = cond => { foreach (Category sc in cat.SubCategories) if (cond(sc.Name.ToUpper())) return sc.GetGraphicsStyle(GraphicsStyleType.Projection); return null; };
 var gSup = GS(n => n.Contains("PROJEÇÃO PAV") || n.Contains("PROJECAO PAV")) ?? GS(n => n.Contains("PROJE"));
-var gCob = GS(n => (n.Contains("PROJE") && (n.Contains("COBERT") || n.Contains("TELHA")))) ?? GS(n => n == "VZ-PROJEÇÃO PRETA") ?? gSup;
-var tt = new FilteredElementCollector(document).OfClass(typeof(TextNoteType)).Cast<TextNoteType>().FirstOrDefault(x => x.Name == "ARIAL 1,8mm PRETO")
+var gCob = GS(n => (n.Contains("PROJE") && (n.Contains("COBERT") || n.Contains("TELHA")))) ?? GS(n => NomesVZ("linha_projecao_preta", new[] { "VIZZE_PROJEÇÃO PRETA", "VZ-PROJEÇÃO PRETA", "VZ-Projeção Preta" }).Any(x => x.ToUpper() == n)) ?? gSup;
+var tt = (AcharNomeVZ(new FilteredElementCollector(document).OfClass(typeof(TextNoteType)).ToElements(), new[] { "VIZZE_TEXTO ARIAL 1,8 CINZA", "ARIAL 1,8mm PRETO" }) as TextNoteType)
       ?? new FilteredElementCollector(document).OfClass(typeof(TextNoteType)).Cast<TextNoteType>().First();
 // retângulos 2D das paredes retas ortogonais
 var avisos = new List<string>();
@@ -110,7 +154,7 @@ try {
     using (var t = new Transaction(document, "Skill: projeções")) {
         t.Start();
         if (P(1).ToLower() == "refazer") {
-            var velhas = new FilteredElementCollector(document, v.Id).OfClass(typeof(CurveElement)).Cast<CurveElement>().Where(c => c.LineStyle != null && c.LineStyle.Name.ToUpper().StartsWith("VZ-PROJEÇÃO") && !c.LineStyle.Name.ToUpper().Contains("RECÚO") && !c.LineStyle.Name.ToUpper().Contains("RECUO")).Select(c => c.Id).ToList();
+            var velhas = new FilteredElementCollector(document, v.Id).OfClass(typeof(CurveElement)).Cast<CurveElement>().Where(c => c.LineStyle != null && NomesVZ("linha_projecao_prefixo", new[] { "VIZZE_PROJEÇÃO", "VZ-PROJEÇÃO", "VZ-Projeção" }).Any(px => c.LineStyle.Name.StartsWith(px, StringComparison.OrdinalIgnoreCase)) && !c.LineStyle.Name.ToUpper().Contains("RECÚO") && !c.LineStyle.Name.ToUpper().Contains("RECUO")).Select(c => c.Id).ToList();
             velhas.AddRange(new FilteredElementCollector(document, v.Id).OfClass(typeof(TextNote)).Cast<TextNote>().Where(x => x.Text.StartsWith("PROJEÇÃO")).Select(x => x.Id));
             if (velhas.Count > 0) document.Delete(velhas); log.AppendLine("apagados: " + velhas.Count);
         }

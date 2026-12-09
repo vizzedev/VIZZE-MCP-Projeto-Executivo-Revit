@@ -2,8 +2,12 @@
 // send_code_to_revit · transactionMode "none"
 // Regras do escritório:
 //   executivo   — fica no 06_anotar_planta.cs (cadeia integrada + total do lote por fora dos muros, nas 4 faces)
-//   layout      — medidas internas de cada ambiente (largura e comprimento), tipo de cota só com texto
-//   tomadas     — ao longo de cada parede com tomada: limite da parede → tomada → tomada → limite da parede
+//   layout      — medidas internas de cada ambiente (largura e comprimento), SÓ de parede a parede (portas e janelas no meio
+//                 são ignoradas). Linha próxima da parede, sem grudar: horizontais junto à parede de baixo, verticais junto à
+//                 da direita, com o texto do lado de dentro do ambiente e uma folga entre a base do texto e a parede
+//                 (regra do arquiteto, 09/12/2026; parameters[4])
+//   tomadas     — ao longo de cada parede com tomada, cadeia CONTÍNUA: parede → tomada → tomada → parede, só tomadas e
+//                 parede — porta, pilar e interruptor não entram (resposta nº 7 + C15 do arquiteto, 09/12/2026)
 //   hidro       — eixos hidrossanitários amarrados (checklist): ao longo de cada parede com louça/ponto hidráulico,
 //                 limite da parede → eixo da peça → eixo da peça → limite da parede (planta de hidro e gás ou executivo)
 //   iluminacao  — por ambiente, eixo e fileira: parede → luminária → luminária → parede, com a linha passando pela fileira; linear pelas pontas
@@ -15,11 +19,57 @@
 // parameters[1] = modo: auto (padrão) | layout | tomadas | hidro | iluminacao | cobertura | corte
 //                 auto = pelo nome do modelo de vista e da vista (LAYOUT, TOMADA/PONTOS ELÉTRICOS, ILUMINAÇÃO/LUMINOTÉCNICO, COBERTURA, corte)
 // parameters[2] = "refazer" apaga antes as cotas lineares DO TIPO desta rotina (as do lote e as executivas ficam); sem isso, vista que já tem é pulada
-// parameters[3] = nome do tipo de cota (opcional; padrão: layout "VZ-Cota Interna", demais "VZ-Cota 1-<escala mais próxima>")
+// parameters[3] = nome do tipo de cota (opcional; padrão: layout "VIZZE_COTA INTERNA", demais "VIZZE_COTA EXECUTIVO 1-<escala mais próxima>"
+//                 — resposta nº 25 do arquiteto, 09/12/2026: layout = cota interna; executivo = vermelha; VIZZE_COTA AZUL 1-50 só em bancadas)
+// parameters[4] = só layout: folga em mm de papel entre a parede e a linha de cota (o texto fica do lado de dentro); padrão 1,5
 // Uma transação "Skill: cotar pranchas" (Ctrl+Z desfaz). Não salva.
 Func<int, string> P = i => parameters.Length > i ? ((parameters[i] as string) ?? "").Trim() : "";
 Func<double, double> F = m => m / 0.3048;
 var log = new System.Text.StringBuilder();
+/* nomenclatura única do escritório (config\nomenclatura.json): procura o nome VIZZE_ e depois os antigos, nessa ordem;
+   sem o json usa a lista escrita no script. Avisa quando acha só um nome antigo. */
+var __nomesVZ = new Dictionary<string, string[]>();
+try {
+    var __pastasVZ = new List<string>();
+    var __cfgVZ = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SkillExecutivoRevit", "config.json");
+    if (System.IO.File.Exists(__cfgVZ)) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__cfgVZ))) {
+        System.Text.Json.JsonElement __p;
+        if (__j.RootElement.TryGetProperty("pastaBase", out __p) && __p.ValueKind == System.Text.Json.JsonValueKind.String) { __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "config")); __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "skill", "config")); }
+    }
+    __pastasVZ.Add(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VZExecutivo", "rotinas"));
+    var __arqVZ = __pastasVZ.Select(p => System.IO.Path.Combine(p, "nomenclatura.json")).FirstOrDefault(System.IO.File.Exists);
+    if (__arqVZ != null) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__arqVZ))) {
+        foreach (var __k in __j.RootElement.EnumerateObject()) {
+            if (__k.Value.ValueKind != System.Text.Json.JsonValueKind.Object) continue;
+            var __l = new List<string>(); System.Text.Json.JsonElement __v;
+            if (__k.Value.TryGetProperty("nome", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__v.GetString());
+            if (__k.Value.TryGetProperty("antigos", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.Array)
+                foreach (var __a in __v.EnumerateArray()) if (__a.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__a.GetString());
+            if (__l.Count > 0) __nomesVZ[__k.Name] = __l.ToArray();
+        }
+    }
+} catch { }
+Func<string, string[], string[]> NomesVZ = (chave, padrao) => { string[] l; return __nomesVZ.TryGetValue(chave, out l) ? l : padrao; };
+var __avisadosVZ = new HashSet<string>();
+Action<string, string> AvisoNomeVZ = (usado, novo) => { if (!string.Equals(usado, novo, StringComparison.OrdinalIgnoreCase) && __avisadosVZ.Add(usado)) log.AppendLine("⚠ nome antigo em uso: \"" + usado + "\" (o padrão agora é \"" + novo + "\")"); };
+Func<IEnumerable<Element>, string[], Element> AcharNomeVZ = (els, nomes) => {
+    var lista = els.ToList();
+    foreach (var n in nomes) {
+        var e = lista.FirstOrDefault(x => string.Equals((x is FamilySymbol ? ((FamilySymbol)x).FamilyName : x.Name ?? "").Trim(), n.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (e != null) { AvisoNomeVZ(n, nomes[0]); return e; }
+    }
+    return null;
+};
+/* nome sem o prefixo do escritório (VIZZE_, VZ-, .VIZZE_), em maiúsculas: compara "VZ-PLANTA BAIXA EXECUTIVO" com "VIZZE_PLANTA BAIXA EXECUTIVO" */
+Func<string, string> SemPrefixoVZ = n => { var s = System.Text.RegularExpressions.Regex.Replace((n ?? "").Trim().TrimStart('.').ToUpperInvariant(), @"^(VIZZE|VZ)\s*[-_ ]\s*", ""); return System.Text.RegularExpressions.Regex.Replace(s.Replace('_', ' '), @"\s+", " ").Trim(); };
+Func<IEnumerable<View>, string, View> ModeloVZ = (mods, nome) => {
+    var l = mods.Where(m => m.IsTemplate).ToList();
+    var exato = l.FirstOrDefault(m => m.Name == nome); if (exato != null) return exato;
+    var alvo = SemPrefixoVZ(nome);
+    var achado = l.Where(m => SemPrefixoVZ(m.Name) == alvo).OrderByDescending(m => m.Name.StartsWith("VIZZE_")).FirstOrDefault();
+    if (achado != null && !achado.Name.StartsWith("VIZZE_")) AvisoNomeVZ(achado.Name, "VIZZE_" + alvo);
+    return achado;
+};
 var nomes = P(0).Split(';').Select(s => s.Trim()).Where(s => s != "").ToList();
 if (nomes.Count == 0) return "ERRO: informe as vistas em parameters[0].";
 var modoPedido = P(1) == "" ? "auto" : P(1).ToLower();
@@ -40,10 +90,12 @@ Func<View, string> Modo = v => {
 };
 Func<View, string, DimensionType> Tipo = (v, modo) => {
     if (P(3) != "") return tiposL.FirstOrDefault(d => d.Name == P(3));
-    if (modo == "layout") return tiposL.FirstOrDefault(d => d.Name.ToUpper().Contains("LAYOUT")) ?? tiposL.FirstOrDefault(d => d.Name == "VZ-Cota Interna");
-    var comuns = tiposL.Where(d => EscTipo(d) > 0 && !d.Name.ToUpper().Contains("EXECUTIVO") && !d.Name.ToUpper().Contains("AZUL")).ToList();
+    if (modo == "layout") return tiposL.FirstOrDefault(d => d.Name.ToUpper().Contains("LAYOUT")) ?? (AcharNomeVZ(tiposL, NomesVZ("cota_interna", new[] { "VIZZE_COTA INTERNA", "VZ-Cota Interna" })) as DimensionType);
+    /* fora do layout: executiva vermelha para elementos e paredes (resposta nº 25, 09/12/2026); azul só em bancadas */
+    var comuns = tiposL.Where(d => EscTipo(d) > 0 && d.Name.ToUpper().Contains("EXECUTIVO") && !d.Name.ToUpper().Contains("AZUL")).ToList();
+    if (comuns.Count == 0) comuns = tiposL.Where(d => EscTipo(d) > 0 && !d.Name.ToUpper().Contains("AZUL")).ToList();
     if (comuns.Count == 0) comuns = tiposL.Where(d => EscTipo(d) > 0).ToList();
-    return comuns.OrderBy(d => Math.Abs(EscTipo(d) - v.Scale)).ThenBy(d => EscTipo(d)).FirstOrDefault() ?? tiposL.FirstOrDefault(d => d.Name.StartsWith("VZ"));
+    return comuns.OrderBy(d => Math.Abs(EscTipo(d) - v.Scale)).ThenBy(d => EscTipo(d)).FirstOrDefault() ?? tiposL.FirstOrDefault(d => d.Name.StartsWith("VIZZE") || d.Name.StartsWith("VZ"));
 };
 // face lateral (PlanarFace com referência) de uma parede que passa sobre um segmento de contorno de ambiente
 Func<Wall, Line, Reference> FaceSobre = (w, seg) => {
@@ -103,6 +155,7 @@ using (var t = new Transaction(document, "Skill: cotar pranchas")) {
         Func<Autodesk.Revit.DB.Architecture.Room, XYZ, List<Tuple<double, Line, Wall>>> Perp = (r, eixo) => {
             var res = new List<Tuple<double, Line, Wall>>(); var segs = r.GetBoundarySegments(bOpt); if (segs == null) return res;
             foreach (var lp in segs) foreach (var s in lp) { var l = s.GetCurve() as Line; var w = document.GetElement(s.ElementId) as Wall; if (l == null || w == null) continue;
+                if (((w.WallType.Name ?? "") + " " + (w.Name ?? "")).ToUpper().Contains("PILAR")) continue;   /* pilar modelado como parede não limita a cadeia (C15) */
                 if (Math.Abs(l.Direction.DotProduct(eixo)) < 0.01) res.Add(Tuple.Create(Coord(l.GetEndPoint(0), eixo), l, w)); }
             return res;
         };
@@ -124,7 +177,12 @@ using (var t = new Transaction(document, "Skill: cotar pranchas")) {
                     var perp = Perp(r, eixo); if (perp.Count < 2) continue;
                     var r1 = Limite(perp, Coord(bb.Min, eixo), +1, transv, t0); var r2 = Limite(perp, Coord(bb.Max, eixo), -1, transv, t0);
                     if (r1 == null || r2 == null) { avisos.Add(r.get_Parameter(BuiltInParameter.ROOM_NAME).AsString() + ": contorno sem parede num dos lados"); continue; }
-                    var a = eixo.Multiply(Coord(bb.Min, eixo)) + transv.Multiply(t0) + XYZ.BasisZ * z; var b = eixo.Multiply(Coord(bb.Max, eixo)) + transv.Multiply(t0) + XYZ.BasisZ * z;
+                    /* linha junto à parede: horizontal (eixo X) junto à de baixo, vertical (eixo Y) junto à da direita; o texto do Revit
+                       fica acima da linha horizontal e à esquerda da vertical, ou seja, para dentro do ambiente, longe da parede */
+                    double folgaMm = 1.5; double.TryParse(P(4).Replace(',', '.'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out folgaMm); if (folgaMm <= 0) folgaMm = 1.5;
+                    double folga = F(folgaMm / 1000.0 * esc);
+                    double tLinha = eixo.IsAlmostEqualTo(XYZ.BasisX) ? Coord(bb.Min, transv) + folga : Coord(bb.Max, transv) - folga;
+                    var a = eixo.Multiply(Coord(bb.Min, eixo)) + transv.Multiply(tLinha) + XYZ.BasisZ * z; var b = eixo.Multiply(Coord(bb.Max, eixo)) + transv.Multiply(tLinha) + XYZ.BasisZ * z;
                     Cotar(new List<Reference> { r1, r2 }, Line.CreateBound(a, b));
                 }
             }
@@ -132,7 +190,8 @@ using (var t = new Transaction(document, "Skill: cotar pranchas")) {
         else if (modo == "tomadas" || modo == "iluminacao" || modo == "hidro") {
             var cat = modo == "tomadas" ? BuiltInCategory.OST_ElectricalFixtures : modo == "hidro" ? BuiltInCategory.OST_PlumbingFixtures : BuiltInCategory.OST_LightingFixtures;
             var pecas = new FilteredElementCollector(document, vista.Id).OfCategory(cat).WhereElementIsNotElementType().OfType<FamilyInstance>().ToList();
-            if (modo == "tomadas") pecas.AddRange(new FilteredElementCollector(document, vista.Id).OfCategory(BuiltInCategory.OST_LightingDevices).WhereElementIsNotElementType().OfType<FamilyInstance>());   // interruptores
+            /* resposta C15: na cadeia das tomadas só entram tomadas e parede (interruptor, porta e pilar não) */
+            if (modo == "tomadas" && false) pecas.AddRange(new FilteredElementCollector(document, vista.Id).OfCategory(BuiltInCategory.OST_LightingDevices).WhereElementIsNotElementType().OfType<FamilyInstance>());   // interruptores
             Func<FamilyInstance, XYZ> Pt = fi => (fi.Location as LocationPoint)?.Point;
             Func<FamilyInstance, Autodesk.Revit.DB.Architecture.Room> Amb = fi => { var p = Pt(fi); if (p == null || nivel == null) return null;
                 return rooms.FirstOrDefault(r => r.IsPointInRoom(new XYZ(p.X, p.Y, z + F(1.0)))) ?? rooms.FirstOrDefault(r => r.IsPointInRoom(new XYZ(p.X - fi.FacingOrientation.X * F(0.1), p.Y - fi.FacingOrientation.Y * F(0.1), z + F(1.0))))

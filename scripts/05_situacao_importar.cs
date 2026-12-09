@@ -5,7 +5,7 @@
 // parameters[2] = largura desejada na folha em mm (padrão 400)
 // parameters[3] = página do PDF (padrão 1)
 // Cria (ou recria) a vista de desenho, insere o arquivo e ajusta o tamanho para a largura pedida na folha.
-// O arquiteto marca o lote com a região "VZ-Lote do Projeto" (hachura cruzada vermelha) — a skill não sabe onde ele está na imagem.
+// O arquiteto marca o lote com a região "VIZZE_LOTE DO PROJETO" (hachura cruzada vermelha) — a skill não sabe onde ele está na imagem.
 Func<int, string> P = i => parameters.Length > i ? ((parameters[i] as string) ?? "").Trim() : "";
 var arquivo = P(0); var nomeVista = P(1) != "" ? P(1) : "PLANTA DE SITUAÇÃO";
 double largura = 400; double.TryParse(P(2).Replace(",", "."), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out largura); if (largura <= 0) largura = 400;

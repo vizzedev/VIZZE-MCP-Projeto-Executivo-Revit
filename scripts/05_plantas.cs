@@ -1,20 +1,65 @@
 // SKILL EXECUTIVO REVIT — Fase 5: plantas do caderno (garante que existem e confere o conteúdo)
 // send_code_to_revit · transactionMode "none"
 // parameters[0] = prefixo ("" no uso real; "SKILL " em teste: trabalha em duplicatas "SKILL <nome>" das plantas existentes)
-// parameters[1] = prefixo dos modelos de vista e tipos do escritório (padrão "VZ-"; os tipos de planta são localizados por trecho do nome)
+// parameters[1] = prefixo dos modelos de vista e tipos do escritório (padrão "VIZZE_", acha também "VZ-" e ".VIZZE_"; os tipos de planta são localizados por trecho do nome)
 //
 // O template master já traz as plantas; a skill só cria a que faltar (tipo + modelo + nível + escala do escritório),
 // sem recorte (como o arquiteto faz — a vista mostra o lote inteiro).
 // Por pavimento com ambientes ("PAV. X N.A"): EXECUTIVO, PONTOS DE TOMADA, ILUMINAÇÃO E INTERRUPTORES, FORRO, PAGINAÇÃO DE PISO.
 // Plantas complementares (checklist executivo), só quando a equipe modelou os pontos naquele pavimento:
-//   AR CONDICIONADO (equipamentos mecânicos), HIDRO E GÁS (peças hidráulicas, acessórios de tubulação, "GÁS"),
+//   AR CONDICIONADO (equipamentos mecânicos), HIDRO E GÁS (peças hidráulicas, acessórios de tubulação, "GÁS"; na MESMA
+//   escala da planta de tomadas do pavimento — resposta nº 23 + C5 do arquiteto, 09/12/2026),
 //   ILUMINAÇÃO EXTERNA (no pavimento mais baixo, luminárias fora dos ambientes internos: jardim, arandelas, balizadores).
 //   Modelo de vista: o do escritório com esse nome; se não houver, o da planta executiva / pontos elétricos (avisa).
 // Uma vez: COBERTURA EXECUTIVO (nível com "COBERTURA") e IMPLANTAÇÃO (nível mais alto).
 // Relatório: conteúdo de cada planta (paredes, tomadas, luminárias, forros, pisos) e pavimentos sem ambientes (vistas não usadas).
 var prefixo = parameters.Length > 0 ? ((parameters[0] as string) ?? "") : "";
-var pm = parameters.Length > 1 && !string.IsNullOrWhiteSpace(parameters[1] as string) ? (string)parameters[1] : "VZ-";
+var pm = parameters.Length > 1 && !string.IsNullOrWhiteSpace(parameters[1] as string) ? (string)parameters[1] : "VIZZE_";
 var log = new System.Text.StringBuilder();
+/* nomenclatura única do escritório (config\nomenclatura.json): procura o nome VIZZE_ e depois os antigos, nessa ordem;
+   sem o json usa a lista escrita no script. Avisa quando acha só um nome antigo. */
+var __nomesVZ = new Dictionary<string, string[]>();
+try {
+    var __pastasVZ = new List<string>();
+    var __cfgVZ = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SkillExecutivoRevit", "config.json");
+    if (System.IO.File.Exists(__cfgVZ)) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__cfgVZ))) {
+        System.Text.Json.JsonElement __p;
+        if (__j.RootElement.TryGetProperty("pastaBase", out __p) && __p.ValueKind == System.Text.Json.JsonValueKind.String) { __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "config")); __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "skill", "config")); }
+    }
+    __pastasVZ.Add(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VZExecutivo", "rotinas"));
+    var __arqVZ = __pastasVZ.Select(p => System.IO.Path.Combine(p, "nomenclatura.json")).FirstOrDefault(System.IO.File.Exists);
+    if (__arqVZ != null) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__arqVZ))) {
+        foreach (var __k in __j.RootElement.EnumerateObject()) {
+            if (__k.Value.ValueKind != System.Text.Json.JsonValueKind.Object) continue;
+            var __l = new List<string>(); System.Text.Json.JsonElement __v;
+            if (__k.Value.TryGetProperty("nome", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__v.GetString());
+            if (__k.Value.TryGetProperty("antigos", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.Array)
+                foreach (var __a in __v.EnumerateArray()) if (__a.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__a.GetString());
+            if (__l.Count > 0) __nomesVZ[__k.Name] = __l.ToArray();
+        }
+    }
+} catch { }
+Func<string, string[], string[]> NomesVZ = (chave, padrao) => { string[] l; return __nomesVZ.TryGetValue(chave, out l) ? l : padrao; };
+var __avisadosVZ = new HashSet<string>();
+Action<string, string> AvisoNomeVZ = (usado, novo) => { if (!string.Equals(usado, novo, StringComparison.OrdinalIgnoreCase) && __avisadosVZ.Add(usado)) log.AppendLine("⚠ nome antigo em uso: \"" + usado + "\" (o padrão agora é \"" + novo + "\")"); };
+Func<IEnumerable<Element>, string[], Element> AcharNomeVZ = (els, nomes) => {
+    var lista = els.ToList();
+    foreach (var n in nomes) {
+        var e = lista.FirstOrDefault(x => string.Equals((x is FamilySymbol ? ((FamilySymbol)x).FamilyName : x.Name ?? "").Trim(), n.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (e != null) { AvisoNomeVZ(n, nomes[0]); return e; }
+    }
+    return null;
+};
+/* nome sem o prefixo do escritório (VIZZE_, VZ-, .VIZZE_), em maiúsculas: compara "VZ-PLANTA BAIXA EXECUTIVO" com "VIZZE_PLANTA BAIXA EXECUTIVO" */
+Func<string, string> SemPrefixoVZ = n => { var s = System.Text.RegularExpressions.Regex.Replace((n ?? "").Trim().TrimStart('.').ToUpperInvariant(), @"^(VIZZE|VZ)\s*[-_ ]\s*", ""); return System.Text.RegularExpressions.Regex.Replace(s.Replace('_', ' '), @"\s+", " ").Trim(); };
+Func<IEnumerable<View>, string, View> ModeloVZ = (mods, nome) => {
+    var l = mods.Where(m => m.IsTemplate).ToList();
+    var exato = l.FirstOrDefault(m => m.Name == nome); if (exato != null) return exato;
+    var alvo = SemPrefixoVZ(nome);
+    var achado = l.Where(m => SemPrefixoVZ(m.Name) == alvo).OrderByDescending(m => m.Name.StartsWith("VIZZE_")).FirstOrDefault();
+    if (achado != null && !achado.Name.StartsWith("VIZZE_")) AvisoNomeVZ(achado.Name, "VIZZE_" + alvo);
+    return achado;
+};
 var niveis = new FilteredElementCollector(document).OfClass(typeof(Level)).Cast<Level>().OrderBy(l => l.Elevation).ToList();
 var rooms = new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_Rooms).WhereElementIsNotElementType().Cast<Autodesk.Revit.DB.Architecture.Room>().Where(r => r.Area > 0).ToList();
 var vistas = new FilteredElementCollector(document).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().Where(v => !v.IsTemplate).ToList();
@@ -39,7 +84,9 @@ foreach (var nv in niveis.Where(l => l.Name.ToUpper().StartsWith("PAV.") && l.Na
     if (NoNivel(new[] { BuiltInCategory.OST_MechanicalEquipment }, null) > 0)
         specs.Add(Tuple.Create("PAVIMENTO " + pav + " AR CONDICIONADO", ViewFamily.FloorPlan, "AR CONDICIONADO", pm + "PLANTA BAIXA AR CONDICIONADO|" + pm + "PLANTA BAIXA EXECUTIVO", nv, 75, BuiltInCategory.OST_MechanicalEquipment));
     if (NoNivel(new[] { BuiltInCategory.OST_PlumbingFixtures, BuiltInCategory.OST_PipeAccessory }, null) > 0)
-        specs.Add(Tuple.Create("PAVIMENTO " + pav + " HIDRO E GÁS", ViewFamily.FloorPlan, "HIDRO", pm + "PLANTA BAIXA HIDRO E GÁS|" + pm + "PLANTA BAIXA PONTOS ELÉTRICOS", nv, 75, BuiltInCategory.OST_PlumbingFixtures));
+        specs.Add(Tuple.Create("PAVIMENTO " + pav + " HIDRO E GÁS", ViewFamily.FloorPlan, "HIDRO", pm + "PLANTA BAIXA HIDRO E GÁS|" + pm + "PLANTA BAIXA PONTOS ELÉTRICOS", nv,
+            /* resposta C5: mesma escala da planta de tomadas (a que existe; senão a da regra) */
+            new FilteredElementCollector(document).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().Where(v => !v.IsTemplate && v.Name == "PAVIMENTO " + pav + " PONTOS DE TOMADA").Select(v => v.Scale).DefaultIfEmpty(75).First(), BuiltInCategory.OST_PlumbingFixtures));
     bool maisBaixo = !niveis.Any(l => l.Elevation < nv.Elevation - 1.0 / 0.3048 && l.Name.ToUpper().StartsWith("PAV.") && rooms.Any(r => r.LevelId == l.Id));
     if (maisBaixo && NoNivel(new[] { BuiltInCategory.OST_LightingFixtures }, e => { var b = e.get_BoundingBox(null); var c = new XYZ((b.Min.X + b.Max.X) / 2, (b.Min.Y + b.Max.Y) / 2, nv.Elevation + 1.0 / 0.3048);
             return !rooms.Any(r => { var nn = (r.get_Parameter(BuiltInParameter.ROOM_NAME).AsString() ?? "").ToUpper(); if (nn.Contains("CALÇADA") || nn.Contains("JARDIM") || nn.Contains("QUINTAL") || nn.Contains("EXTERNA")) return false; try { return r.IsPointInRoom(c); } catch { return false; } }); }) > 0)
@@ -64,8 +111,8 @@ using (var t = new Transaction(document, "Skill: plantas do caderno")) {
             var tipo = tipos.Where(x => x.ViewFamily == s.Item2).OrderByDescending(x => x.Name.ToUpper().Contains(s.Item3)).FirstOrDefault();
             if (tipo == null) { log.AppendLine("⚠ " + nome + ": sem tipo de vista " + s.Item2); continue; }
             v = ViewPlan.Create(document, tipo.Id, s.Item5.Id); v.Name = nome;
-            var nomesMd = s.Item4.Split('|'); var md = nomesMd.Select(nm => modelos.FirstOrDefault(x => x.Name == nm)).FirstOrDefault(x => x != null);
-            if (md != null) { v.ViewTemplateId = md.Id; if (md.Name != nomesMd[0]) log.AppendLine("  ⚠ modelo '" + nomesMd[0] + "' não existe no template — usado '" + md.Name + "' (crie o modelo próprio para esta planta)"); }
+            var nomesMd = s.Item4.Split('|'); var md = nomesMd.Select(nm => ModeloVZ(modelos, nm)).FirstOrDefault(x => x != null);
+            if (md != null) { v.ViewTemplateId = md.Id; if (SemPrefixoVZ(md.Name) != SemPrefixoVZ(nomesMd[0])) log.AppendLine("  ⚠ modelo '" + nomesMd[0] + "' não existe no template — usado '" + md.Name + "' (crie o modelo próprio para esta planta)"); }
             else log.AppendLine("  ⚠ modelo '" + nomesMd[0] + "' não encontrado");
             v.Scale = s.Item6; v.CropBoxActive = false;
             acao = "criada (tipo '" + tipo.Name + "')";

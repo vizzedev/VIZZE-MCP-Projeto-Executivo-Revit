@@ -1,10 +1,15 @@
 // SKILL EXECUTIVO REVIT — Fase 6: símbolo de norte DENTRO das vistas (regra do arquiteto, 23/11/2026)
 // send_code_to_revit · transactionMode "none"
-// Regra: a família de anotação "VZ-Norte" vai em cada planta — implantação (layout e executiva), plantas baixas executivas
-//   de todos os pavimentos, plantas de layout e cobertura — nunca solta na folha. Junto à quina do lote do lado da rua, por
-//   fora das cotas (~22 mm de papel além da cota mais externa da frente e ~20 mm além da divisa lateral de cima/direita).
+// Regra: a família de anotação "VIZZE_NORTE" (antes "VZ-Norte") vai em cada planta — implantação (layout e executiva), plantas baixas executivas
+//   de todos os pavimentos, plantas de layout e cobertura — nunca solta na folha. SEMPRE no canto superior direito do
+//   desenho (regra do arquiteto, 09/12/2026): à direita do desenho, 12 mm de papel além do que estiver mais à direita
+//   (lote, cotas, anotações), com o topo alinhado ao topo do desenho. "Direita" e "cima" são as da vista.
 //   Se o recorte estiver ligado, amplia o recorte para conter o norte e repõe as vistas na folha pelo canto superior esquerdo.
-// parameters[0] = vistas separadas por ";" (vazio = plantas com EXECUTIVO, LAYOUT, IMPLANTA ou COBERTURA no nome)
+// Resposta nº 27 do arquiteto (09/12/2026): o norte aponta SEMPRE PARA O MESMO LADO e fica SEMPRE NA MESMA POSIÇÃO da vista,
+//   em TODAS as plantas (layout, executivo, implantação, cobertura, iluminação, tomadas, forro, paginação, ar, hidro).
+//   A direção vem do cardeal da frente (a mesma para todas as vistas); vista com orientação diferente das demais (recorte
+//   girado) é avisada, porque nela o norte apareceria virado na folha.
+// parameters[0] = vistas separadas por ";" (vazio = todas as plantas que mostram o lote inteiro; ampliações ficam de fora)
 // parameters[1] = cardeal para onde a frente do lote está voltada: N, S, L ou O (vazio = N)
 // parameters[2] = "refazer" apaga antes os nortes dessas vistas
 // Também apaga nortes soltos nas folhas. Frente = lado do lote mais próximo do ambiente CALÇADA. Lote retangular.
@@ -20,7 +25,7 @@ Func<double, double> MM = v => v / 304.8;
 Func<string, string> Sem = s => new string((s ?? "").Normalize(System.Text.NormalizationForm.FormD).Where(ch => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(ch) != System.Globalization.UnicodeCategory.NonSpacingMark).ToArray()).ToUpper();
 var log = new System.Text.StringBuilder();
 var simbolo = new FilteredElementCollector(doc).OfClass(typeof(FamilySymbol)).Cast<FamilySymbol>().FirstOrDefault(s => Sem(s.FamilyName).Contains("NORTE") && s.Category != null && s.Category.Id.Value == (long)BuiltInCategory.OST_GenericAnnotation);
-if (simbolo == null) return "ERRO: família de anotação de norte (\"VZ-Norte\") não carregada.";
+if (simbolo == null) return "ERRO: família de anotação de norte (\"VIZZE_NORTE\") não carregada.";
 var lote = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_SiteProperty).OfClass(typeof(PropertyLine)).ToElements()
     .Where(e => !Sem(e.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.AsString()).Contains("RECUO"))
     .OrderByDescending(e => e.get_Parameter(BuiltInParameter.PROPERTY_AREA)?.AsDouble() ?? 0).FirstOrDefault();
@@ -39,7 +44,17 @@ var card = Sem(P(1)); XYZ norte = n;
 if (card.StartsWith("S")) norte = -n; else if (card.StartsWith("L") || card.StartsWith("E")) norte = new XYZ(-n.Y, n.X, 0); else if (card.StartsWith("O") || card.StartsWith("W")) norte = new XYZ(n.Y, -n.X, 0);
 double ang = Math.Atan2(norte.Y, norte.X) - Math.PI / 2;
 var lista = P(0) != "" ? P(0).Split(';').Select(s => s.Trim()).Where(s => s != "").ToList() : null;
-var vistas = new FilteredElementCollector(doc).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().Where(v => !v.IsTemplate && (lista != null ? lista.Contains(v.Name) : new[] { "EXECUTIVO", "LAYOUT", "IMPLANTA", "COBERTURA" }.Any(k => Sem(v.Name).Contains(k)))).ToList();
+/* planta que mostra o lote inteiro: sem recorte, ou recorte cobrindo ao menos 90% da caixa do lote (ampliação fica de fora) */
+Func<ViewPlan, bool> PegaLote = v => {
+    if (!v.CropBoxActive) return true;
+    var cb = v.CropBox; var tr0 = cb.Transform; var cps = new[] { tr0.OfPoint(cb.Min), tr0.OfPoint(cb.Max), tr0.OfPoint(new XYZ(cb.Min.X, cb.Max.Y, cb.Min.Z)), tr0.OfPoint(new XYZ(cb.Max.X, cb.Min.Y, cb.Min.Z)) };
+    double ix = Math.Max(0, Math.Min(cps.Max(q => q.X), x1) - Math.Max(cps.Min(q => q.X), x0)), iy = Math.Max(0, Math.Min(cps.Max(q => q.Y), y1) - Math.Max(cps.Min(q => q.Y), y0));
+    return ix * iy >= 0.9 * (x1 - x0) * (y1 - y0); };
+var vistas = new FilteredElementCollector(doc).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().Where(v => !v.IsTemplate && (lista != null ? lista.Contains(v.Name) :
+    (v.ViewType == ViewType.FloorPlan || v.ViewType == ViewType.CeilingPlan || v.ViewType == ViewType.EngineeringPlan) && v.GenLevel != null && PegaLote(v))).ToList();
+/* mesmo lado na folha: a direção do norte no papel tem de ser igual em todas as vistas */
+var angPapel = vistas.GroupBy(v => Math.Round(Math.Atan2(norte.DotProduct(v.UpDirection), norte.DotProduct(v.RightDirection)) * 180 / Math.PI)).ToList();
+if (angPapel.Count > 1) log.AppendLine("⚠ as plantas não têm a mesma orientação: o norte aparece em " + angPapel.Count + " direções na folha (" + string.Join("; ", angPapel.Select(g => g.Key + "°: " + string.Join(", ", g.Take(3).Select(v => v.Name)))) + "). Alinhe a orientação das vistas.");
 if (vistas.Count == 0) return "Nenhuma planta encontrada.";
 EventHandler<Autodesk.Revit.DB.Events.FailuresProcessingEventArgs> __avisos = (__s, __e) => { __e.GetFailuresAccessor().DeleteAllWarnings(); };
 doc.Application.FailuresProcessing += __avisos;
@@ -55,13 +70,15 @@ using (var tr = new Transaction(doc, "Skill: norte nas vistas")) {
         if (ja.Count > 0 && P(2).ToLower() != "refazer") { log.AppendLine(v.Name + ": já tem norte (use \"refazer\")"); continue; }
         if (ja.Count > 0) doc.Delete(ja);
         double s = v.Scale;
-        // cota mais externa do lado da frente e do lado t
-        double extN = 0, extT = 0;
-        foreach (var dm in new FilteredElementCollector(doc, v.Id).OfClass(typeof(Dimension)).Cast<Dimension>().Where(d => d.OwnerViewId == v.Id)) {
-            var b = dm.get_BoundingBox(v); if (b == null) continue;
-            foreach (var p in new[] { b.Min, b.Max }) { extN = Math.Max(extN, (p - quina).DotProduct(n)); extT = Math.Max(extT, (p - quina).DotProduct(t)); }
+        /* extremos do desenho na direção direita/cima da vista: lote + cotas e anotações da própria vista */
+        XYZ dir = v.RightDirection, cima = v.UpDirection; double maxR = double.MinValue, maxU = double.MinValue;
+        var pts = new List<XYZ> { new XYZ(x0, y0, 0), new XYZ(x1, y0, 0), new XYZ(x0, y1, 0), new XYZ(x1, y1, 0) };
+        foreach (var el in new FilteredElementCollector(doc, v.Id).WhereElementIsNotElementType().Where(e => e.OwnerViewId == v.Id && e.Category != null && e.Category.CategoryType == CategoryType.Annotation && !(e is FamilyInstance fi0 && fi0.Symbol.Id == simbolo.Id))) {
+            var b = el.get_BoundingBox(v); if (b == null) continue; pts.Add(b.Min); pts.Add(b.Max);
         }
-        var pos = quina + n * (extN + MM(22) * s) + t * (Math.Max(0, Math.Min(extT, MM(6) * s)) + MM(20) * s);
+        foreach (var p in pts) { maxR = Math.Max(maxR, p.DotProduct(dir)); maxU = Math.Max(maxU, p.DotProduct(cima)); }
+        double baseR = cen.DotProduct(dir), baseU = cen.DotProduct(cima);
+        var pos = cen + dir * (maxR - baseR + MM(12) * s) + cima * (maxU - baseU - MM(8) * s);
         pos = new XYZ(pos.X, pos.Y, v.GenLevel != null ? v.GenLevel.Elevation : 0);
         var inst = doc.Create.NewFamilyInstance(pos, simbolo, v);
         if (Math.Abs(ang) > 1e-6) ElementTransformUtils.RotateElement(doc, inst.Id, Line.CreateBound(pos, pos + XYZ.BasisZ), ang);

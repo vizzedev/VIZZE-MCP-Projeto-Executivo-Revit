@@ -4,8 +4,10 @@
 //   nome da rua + largura + pavimentação ("RUA DAS FLORES" / "LARGURA 12,00 m · RUA ASFALTADA") no leito da rua, em frente ao lote;
 //   números dos lotes vizinhos ("LOTE 11") fora de cada divisa; numeração predial ("Nº 123") junto à frente; símbolo de norte
 //   (família de anotação com "NORTE" no nome) no canto superior direito, se ainda não houver.
-// Desenha as linhas de recuo (frente, laterais, fundo) em azul tracejado, estilo de linha "VZ-RECUO" (criado se não existir),
-// na implantação e nas plantas listadas em "vistas_recuo".
+// Desenha as linhas de recuo (frente, laterais, fundo) em azul tracejado, estilo de linha "VIZZE_PROJEÇÃO RECUO" (criado se não existir; aproveita o antigo "VZ-RECUO"),
+// na implantação e nas plantas listadas em "vistas_recuo". Cada recuo leva LINHA + COTA + TEXTO (resposta nº 19 do
+// arquiteto, 09/12/2026): cota da divisa até a linha (tipo VIZZE_COTA EXECUTIVO da escala da vista) e o texto que identifica a
+// linha ("RECUO FRONTAL 4,00 m"), ao longo dela, por dentro. A referência da divisa é uma linha de detalhe invisível.
 // parameters[0] = dados "chave=valor" separados por ";":
 //   rua=RUA DAS FLORES; largura=12; asfalto=sim|nao; numero=123; lote_esq=11; lote_dir=13; lote_fundo=25;
 //   recuo_frente=4; recuo_lateral=1.5; recuo_esq=; recuo_dir=; recuo_fundo=2;
@@ -22,6 +24,50 @@ Func<string, string> D = k => dados.ContainsKey(k) ? dados[k] : "";
 Func<string, double> N = k => { double v; return double.TryParse(D(k).Replace(",", "."), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out v) ? v : 0; };
 bool refazer = P(1).ToLower() == "refazer";
 var log = new System.Text.StringBuilder();
+/* nomenclatura única do escritório (config\nomenclatura.json): procura o nome VIZZE_ e depois os antigos, nessa ordem;
+   sem o json usa a lista escrita no script. Avisa quando acha só um nome antigo. */
+var __nomesVZ = new Dictionary<string, string[]>();
+try {
+    var __pastasVZ = new List<string>();
+    var __cfgVZ = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SkillExecutivoRevit", "config.json");
+    if (System.IO.File.Exists(__cfgVZ)) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__cfgVZ))) {
+        System.Text.Json.JsonElement __p;
+        if (__j.RootElement.TryGetProperty("pastaBase", out __p) && __p.ValueKind == System.Text.Json.JsonValueKind.String) { __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "config")); __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "skill", "config")); }
+    }
+    __pastasVZ.Add(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VZExecutivo", "rotinas"));
+    var __arqVZ = __pastasVZ.Select(p => System.IO.Path.Combine(p, "nomenclatura.json")).FirstOrDefault(System.IO.File.Exists);
+    if (__arqVZ != null) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__arqVZ))) {
+        foreach (var __k in __j.RootElement.EnumerateObject()) {
+            if (__k.Value.ValueKind != System.Text.Json.JsonValueKind.Object) continue;
+            var __l = new List<string>(); System.Text.Json.JsonElement __v;
+            if (__k.Value.TryGetProperty("nome", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__v.GetString());
+            if (__k.Value.TryGetProperty("antigos", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.Array)
+                foreach (var __a in __v.EnumerateArray()) if (__a.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__a.GetString());
+            if (__l.Count > 0) __nomesVZ[__k.Name] = __l.ToArray();
+        }
+    }
+} catch { }
+Func<string, string[], string[]> NomesVZ = (chave, padrao) => { string[] l; return __nomesVZ.TryGetValue(chave, out l) ? l : padrao; };
+var __avisadosVZ = new HashSet<string>();
+Action<string, string> AvisoNomeVZ = (usado, novo) => { if (!string.Equals(usado, novo, StringComparison.OrdinalIgnoreCase) && __avisadosVZ.Add(usado)) log.AppendLine("⚠ nome antigo em uso: \"" + usado + "\" (o padrão agora é \"" + novo + "\")"); };
+Func<IEnumerable<Element>, string[], Element> AcharNomeVZ = (els, nomes) => {
+    var lista = els.ToList();
+    foreach (var n in nomes) {
+        var e = lista.FirstOrDefault(x => string.Equals((x is FamilySymbol ? ((FamilySymbol)x).FamilyName : x.Name ?? "").Trim(), n.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (e != null) { AvisoNomeVZ(n, nomes[0]); return e; }
+    }
+    return null;
+};
+/* nome sem o prefixo do escritório (VIZZE_, VZ-, .VIZZE_), em maiúsculas: compara "VZ-PLANTA BAIXA EXECUTIVO" com "VIZZE_PLANTA BAIXA EXECUTIVO" */
+Func<string, string> SemPrefixoVZ = n => { var s = System.Text.RegularExpressions.Regex.Replace((n ?? "").Trim().TrimStart('.').ToUpperInvariant(), @"^(VIZZE|VZ)\s*[-_ ]\s*", ""); return System.Text.RegularExpressions.Regex.Replace(s.Replace('_', ' '), @"\s+", " ").Trim(); };
+Func<IEnumerable<View>, string, View> ModeloVZ = (mods, nome) => {
+    var l = mods.Where(m => m.IsTemplate).ToList();
+    var exato = l.FirstOrDefault(m => m.Name == nome); if (exato != null) return exato;
+    var alvo = SemPrefixoVZ(nome);
+    var achado = l.Where(m => SemPrefixoVZ(m.Name) == alvo).OrderByDescending(m => m.Name.StartsWith("VIZZE_")).FirstOrDefault();
+    if (achado != null && !achado.Name.StartsWith("VIZZE_")) AvisoNomeVZ(achado.Name, "VIZZE_" + alvo);
+    return achado;
+};
 var cult = new System.Globalization.CultureInfo("pt-BR");
 var planos = new FilteredElementCollector(document).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().Where(v => !v.IsTemplate).ToList();
 var nomeImp = D("vista") != "" ? D("vista") : "IMPLANTAÇÃO";
@@ -80,12 +126,12 @@ using (var t = new Transaction(document, "Skill: implantação")) {
     var catLinhas = document.Settings.Categories.get_Item(BuiltInCategory.OST_Lines);
     Category sub = null; foreach (Category cs in catLinhas.SubCategories) if (cs.Name.ToUpper().Contains("RECUO")) { sub = cs; break; }
     if (sub == null) {
-        sub = document.Settings.Categories.NewSubcategory(catLinhas, "VZ-RECUO");
+        sub = document.Settings.Categories.NewSubcategory(catLinhas, NomesVZ("linha_recuo", new[] { "VIZZE_PROJEÇÃO RECUO", "VZ-Projeção Recúo", "VZ-RECUO" })[0]);
         sub.LineColor = new Color(0, 0, 255); sub.SetLineWeight(1, GraphicsStyleType.Projection);
         var padrao = new FilteredElementCollector(document).OfClass(typeof(LinePatternElement)).Cast<LinePatternElement>()
             .OrderBy(lp => { var nn = lp.Name.ToUpper(); return nn.Contains("TRACEJ") ? 0 : nn.Contains("DASH") || nn.Contains("OCULT") || nn.Contains("HIDDEN") ? 1 : 9; }).FirstOrDefault();
         if (padrao != null) sub.SetLinePatternId(padrao.Id, GraphicsStyleType.Projection);
-        log.AppendLine("estilo de linha \"VZ-RECUO\" criado (azul" + (padrao != null ? ", " + padrao.Name : "") + ")");
+        log.AppendLine("estilo de linha \"" + sub.Name + "\" criado (azul" + (padrao != null ? ", " + padrao.Name : "") + ")");
     }
     var estilo = sub.GetGraphicsStyle(GraphicsStyleType.Projection);
 
@@ -99,7 +145,15 @@ using (var t = new Transaction(document, "Skill: implantação")) {
         var apagar = new List<ElementId>();
         apagar.AddRange(new FilteredElementCollector(document, vImp.Id).OfClass(typeof(TextNote)).Cast<TextNote>().Where(tn => nossosTextos.Contains(tn.Text.Trim()) || tn.Text.StartsWith("LOTE ") || tn.Text.StartsWith("Nº ")).Select(tn => tn.Id));
         foreach (var v in vistasRecuo) apagar.AddRange(new FilteredElementCollector(document, v.Id).OfClass(typeof(CurveElement)).Cast<CurveElement>().Where(ce => { try { return ce.LineStyle != null && ce.LineStyle.Id == estilo.Id; } catch { return false; } }).Select(ce => ce.Id));
+        foreach (var v in vistasRecuo) apagar.AddRange(new FilteredElementCollector(document, v.Id).OfClass(typeof(TextNote)).Cast<TextNote>().Where(tn => tn.Text.Trim().StartsWith("RECUO ")).Select(tn => tn.Id));
         if (apagar.Count > 0) document.Delete(apagar.Distinct().ToList());
+        /* linhas invisíveis da divisa que ficaram sem cota nenhuma (eram só das cotas de recuo apagadas) */
+        document.Regenerate();
+        foreach (var v in vistasRecuo) {
+            var usadas = new HashSet<ElementId>(new FilteredElementCollector(document, v.Id).OfClass(typeof(Dimension)).Cast<Dimension>().SelectMany(d => { var l = new List<ElementId>(); try { foreach (Reference r in d.References) l.Add(r.ElementId); } catch { } return l; }));
+            var soltas = new FilteredElementCollector(document, v.Id).OfClass(typeof(CurveElement)).Cast<CurveElement>().Where(ce => { try { return ce.LineStyle != null && (ce.LineStyle.Name == "<Linhas invisíveis>" || ce.LineStyle.Name == "<Invisible lines>") && !usadas.Contains(ce.Id) && (ce.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.AsString() ?? "") == "SKILL RECUO"; } catch { return false; } }).Select(ce => ce.Id).ToList();
+            if (soltas.Count > 0) document.Delete(soltas);
+        }
         log.AppendLine("refazer: " + apagar.Count + " elementos anteriores apagados");
     } else if (new FilteredElementCollector(document, vImp.Id).OfClass(typeof(TextNote)).Cast<TextNote>().Any(tn => nossosTextos.Contains(tn.Text.Trim()))) {
         t.RollBack(); return "A implantação já tem as anotações da skill — use \"refazer\" para gerar de novo.";
@@ -139,12 +193,46 @@ using (var t = new Transaction(document, "Skill: implantação")) {
     if (re > 0) linhas.Add(Tuple.Create("esquerda " + re.ToString("0.00", cult), Pt(F(re), 0), Pt(F(re), Dp)));
     if (rd > 0) linhas.Add(Tuple.Create("direita " + rd.ToString("0.00", cult), Pt(W - F(rd), 0), Pt(W - F(rd), Dp)));
     if (linhas.Count == 0) avisos.Add("sem recuos informados (recuo_frente=…; recuo_lateral=…; recuo_fundo=…): linhas de recuo não desenhadas");
-    int nl = 0;
-    foreach (var v in vistasRecuo) { double zv = v.GenLevel != null ? v.GenLevel.Elevation : 0;
-        foreach (var ln in linhas) { try { var dc = document.Create.NewDetailCurve(v, Line.CreateBound(new XYZ(ln.Item2.X, ln.Item2.Y, zv), new XYZ(ln.Item3.X, ln.Item3.Y, zv))); dc.LineStyle = estilo; nl++; } catch (Exception ex) { avisos.Add("recuo " + ln.Item1 + " em " + v.Name + ": " + ex.Message); } } }
+    /* divisa correspondente a cada recuo (mesmo lado) e nome do texto */
+    var divisas = new Dictionary<string, Tuple<XYZ, XYZ, string, double>> {
+        { "frente", Tuple.Create(Pt(0, 0), Pt(W, 0), "RECUO FRONTAL", rf) }, { "fundo", Tuple.Create(Pt(0, Dp), Pt(W, Dp), "RECUO DE FUNDO", rfu) },
+        { "esquerda", Tuple.Create(Pt(0, 0), Pt(0, Dp), "RECUO LATERAL ESQUERDO", re) }, { "direita", Tuple.Create(Pt(W, 0), Pt(W, Dp), "RECUO LATERAL DIREITO", rd) } };
+    var tiposCota = new FilteredElementCollector(document).OfClass(typeof(DimensionType)).Cast<DimensionType>().Where(d => d.StyleType == DimensionStyleType.Linear).ToList();
+    Func<int, DimensionType> TipoCota = e => {
+        var ach = AcharNomeVZ(tiposCota.Cast<Element>(), NomesVZ(e > 50 ? "cota_executivo_1_100" : "cota_executivo_1_50", e > 50 ? new[] { "VIZZE_COTA EXECUTIVO 1-100", "VZ-Cota Executivo 1-100" } : new[] { "VIZZE_COTA EXECUTIVO 1-50", "VZ-Cota Executivo 1-50" })) as DimensionType;
+        return ach ?? tiposCota.Where(d => d.Name.StartsWith("VIZZE") || d.Name.StartsWith("VZ")).FirstOrDefault(); };
+    var invis = new FilteredElementCollector(document).OfClass(typeof(GraphicsStyle)).Cast<GraphicsStyle>().FirstOrDefault(g => g.Name == "<Linhas invisíveis>" || g.Name == "<Invisible lines>");
+    int nl = 0, nCotaR = 0, nTxtR = 0;
+    foreach (var v in vistasRecuo) { double zv = v.GenLevel != null ? v.GenLevel.Elevation : 0; double escV = v.Scale; Func<double, double> PapV = mm => F(mm / 1000.0 * escV);
+        Func<XYZ, XYZ> ZV = q => new XYZ(q.X, q.Y, zv); var tCota = TipoCota(v.Scale);
+        foreach (var ln in linhas) {
+            DetailCurve dc;
+            try { dc = document.Create.NewDetailCurve(v, Line.CreateBound(ZV(ln.Item2), ZV(ln.Item3))); dc.LineStyle = estilo; nl++; }
+            catch (Exception ex) { avisos.Add("recuo " + ln.Item1 + " em " + v.Name + ": " + ex.Message); continue; }
+            var lado = ln.Item1.Split(' ')[0]; var dv = divisas[lado];
+            var dirL = (ln.Item3 - ln.Item2).Normalize(); var perp = (ZV(ln.Item2) - ZV(dv.Item1)); var perpN = perp.Subtract(dirL.Multiply(perp.DotProduct(dirL)));
+            /* cota: divisa → linha de recuo, a 1/4 do comprimento */
+            try {
+                var dd = document.Create.NewDetailCurve(v, Line.CreateBound(ZV(dv.Item1), ZV(dv.Item2))); if (invis != null) dd.LineStyle = invis;
+                dd.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.Set("SKILL RECUO");
+                var pBase = ZV(dv.Item1) + (ZV(dv.Item2) - ZV(dv.Item1)).Multiply(0.25);
+                var ra = new ReferenceArray(); ra.Append(dd.GeometryCurve.Reference); ra.Append(dc.GeometryCurve.Reference);
+                var linhaCota = Line.CreateBound(pBase, pBase + perpN);
+                if (tCota != null) document.Create.NewDimension(v, linhaCota, ra, tCota); else document.Create.NewDimension(v, linhaCota, ra);
+                nCotaR++;
+            } catch (Exception ex) { avisos.Add("cota do recuo " + ln.Item1 + " em " + v.Name + ": " + ex.Message); }
+            /* texto: ao longo da linha, a 60% do comprimento, 1,5 mm para dentro do recuo */
+            try {
+                var dentro = perpN.GetLength() > 1e-9 ? perpN.Normalize() : XYZ.BasisY;
+                var pT = ZV(ln.Item2) + (ZV(ln.Item3) - ZV(ln.Item2)).Multiply(0.6) + dentro.Multiply(PapV(1.5));
+                double rot = Math.Abs(dirL.X) >= Math.Abs(dirL.Y) ? 0 : Math.PI / 2;
+                TextNote.Create(document, v.Id, pT, dv.Item3 + " " + dv.Item4.ToString("0.00", cult) + " m", new TextNoteOptions(tNota.Id) { HorizontalAlignment = HorizontalTextAlignment.Center, Rotation = rot });
+                nTxtR++;
+            } catch (Exception ex) { avisos.Add("texto do recuo " + ln.Item1 + " em " + v.Name + ": " + ex.Message); }
+        } }
     t.Commit();
     log.AppendLine("Implantação \"" + nomeImp + "\": lote " + (W * 0.3048).ToString("0.00", cult) + " × " + (Dp * 0.3048).ToString("0.00", cult) + " m (" + origemLote + "), frente " + frente
-        + " | " + n + " anotações | " + nl + " linhas de recuo em " + vistasRecuo.Count + " vista(s)" + (linhas.Count > 0 ? " (" + string.Join(", ", linhas.Select(l => l.Item1)) + " m)" : ""));
+        + " | " + n + " anotações | " + nl + " linhas de recuo (" + nCotaR + " cotas, " + nTxtR + " textos) em " + vistasRecuo.Count + " vista(s)" + (linhas.Count > 0 ? " (" + string.Join(", ", linhas.Select(l => l.Item1)) + " m)" : ""));
 }
 if (avisos.Count > 0) log.AppendLine("Avisos:\n  " + string.Join("\n  ", avisos));
 return log.ToString();

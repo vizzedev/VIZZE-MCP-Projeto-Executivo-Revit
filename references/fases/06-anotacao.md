@@ -90,8 +90,8 @@ plano ou fora de ambiente é avisada e não cotada. Vista que já tem cota linea
 
 ### Padrão do projeto de referência (análise das pranchas ARQ)
 - Executivo: 3 linhas por face, por fora do lote — **regra atual (checklist executivo): três escalas**:
-  micro (vãos de portas e janelas da fachada + extremos da edificação) a 5 mm do desenho, médio (ambiente por ambiente:
-  paredes e pisos, sem ombreiras) e macro (total do terreno), a cada 6,5 mm. A linha de blocos (divisas, muros) da
+  micro (vãos de portas e janelas da fachada + extremos da edificação) a 4,3 mm do desenho, médio (ambiente por ambiente:
+  paredes e pisos, sem ombreiras) a 10 mm e macro (total do terreno) a 15,6 mm (resposta nº 18 do arquiteto, 09/12/2026). A linha de blocos (divisas, muros) da
   referência foi substituída pela micro. Sem vão externo na face, a micro não é criada.
   Dimensões dos ambientes só em texto no canto ("VZ-Cota Interna"). Regra do escritório: nenhuma
   cadeia atravessando os ambientes (a referência ainda tinha — foi descartado).
@@ -107,12 +107,12 @@ Levantamento das anotações do projeto de referência (14 pranchas ARQ + DET) e
 
 | Prancha | Na referência | Gerado (fonte no modelo) |
 |---------|---------------|---------------------------|
-| Executivo | PROJEÇÃO COBERTURA, LINHA DE RECUO, ACESSO, notas de padrão/esgoto, notas sob as tabelas | PROJEÇÃO COBERTURA (telhado) |
+| Executivo | PROJEÇÃO BEIRAL, CASA DE GÁS, CASCATA (se houver); textos vermelhos da frente com chamada (respostas D5 e D6, 09/12/2026) | rótulos só quando o elemento existe |
 | Cobertura | TELHA METÁLICA + inclinação, PINGADEIRA, CALHA, PROJEÇÃO EDIFICAÇÃO | tipo do telhado + "i = x%", PROJEÇÃO EDIFICAÇÃO |
 | Cortes | chamadas vermelhas (telha, laje, forro, pingadeira, calha); "REVEST. …" e "PISO …" por ambiente | chamadas pelo nome do tipo (coluna à direita, escalonadas 4 mm); REVEST./PISO por ambiente cortado |
 | Fachadas | materiais externos (pintura, pedra, vidro, porta), telha | material da camada externa das paredes + telhado |
-| Forro | "FORRO= 2,70m" por ambiente | altura do forro sobre o piso |
-| Tomadas/iluminação | "Tomada h= 70cm", "Ponto p/ geladeira h= 1,10m", "Ponto de espera para LED" | peças fora das alturas da legenda (0,30/1,10/2,20) ou com Comentários |
+| Forro | texto com fundo: nome do ambiente, "FORRO= 2,70m" e o tipo do forro (resposta nº 13 + C9 do arquiteto, 09/12/2026) | altura do forro sobre o piso |
+| Tomadas/iluminação | "Tomada h= 70cm", "Ponto p/ geladeira h= 1,10m", "Ponto de espera para LED" | peças fora das alturas da legenda (0,30/1,10/2,40 — resposta nº 14 do arquiteto, 09/12/2026) ou com Comentários; texto "VIZZE_TEXTO ARIAL 1,0 VERMELHO" junto do ponto, sem linha de chamada (resposta C19) |
 | DET bancadas | cubas/torneiras com fabricante, pedra, rodabase, "Medidas livres, não considerado 2cm embutimento." | louças (família/tipo/fabricante), material da bancada, a nota de medidas livres |
 
 Regras: o texto vem do modelo (nome do tipo sem "VZ-"/"Acabamento", material, Comentários, parâmetros de acabamento do
@@ -148,7 +148,7 @@ bancadas B02/B03 com cuba e material; tomadas sem rótulo (todas nas alturas pad
 - `06_textos.cs`:
   - executivo: "PROJEÇÃO PERGOLADO" em cada pergolado ("PERGOL" no nome) e X tracejado nos vazios ("VAZIO", "PÉ DIREITO
     DUPLO", "POÇO"). Ao refazer, apague antes os X antigos (linhas de detalhe não são apagadas pelo `refazer`);
-  - tomadas: alturas padrão 0,30 / 0,70 / 1,10 / 1,40 / 2,20 m;
+  - tomadas: alturas padrão 0,30 / 1,10 / 2,40 m (resposta nº 14 do arquiteto, 09/12/2026); as demais recebem a altura em texto;
   - iluminação: luminária de parede ou prateleira sempre com a altura;
   - modos novos `ar` (BTU/h e modelo; distância evaporadora–condensadora em linha reta) e `hidro` (torneiras, água
     quente/fria, gás e nichos com chamada e altura).

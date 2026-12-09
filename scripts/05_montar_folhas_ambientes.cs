@@ -6,11 +6,10 @@
 // parameters[3] = nome da planta geral (6/7: planta de forro, ex. "PAV. TERREO FORRO";
 //                 7/7: planta de paginação geral, ex. "PAVIMENTO TERREO PAGINAÇÃO DE PISO")
 // parameters[4] = nome da legenda (6/7: "LEGENDA FORROS"; 7/7: "LEGENDA PAGINAÇÃO") — legenda pode repetir em várias folhas
-// parameters[5] = prefixo dos modelos de vista (padrão "VZ-")
+// parameters[5] = prefixo dos modelos de vista (padrão "VIZZE_"; acha também "VZ-" e ".VIZZE_")
 //
-// 6/7: linha 1 = vistas de iluminação dos ambientes secos (quartos, suítes...); linha 2 = áreas molhadas
-//      (nome com WC, BANHEIRO, LAVABO, LAVATÓRIO, BANHO); embaixo, planta de forro com a legenda ao lado.
-//      As vistas de iluminação são as elevações com o modelo "ELEVAÇÃO ILUMINAÇÃO" que ainda não estão em folha.
+// 6/7: folha do forro SEM as elevações de iluminação (resposta C4 do arquiteto, 09/12/2026): planta de forro com a legenda
+//      ao lado. (Antes: duas linhas de vistas de iluminação dos ambientes acima da planta; não entram mais.)
 // 7/7: planta geral no topo com a legenda à direita; embaixo, uma linha por conjunto de paginação
 //      (planta ampliada "PAGINAÇÃO DE PISO X" → isométricas "... X 01/02" → paredes "X 01..04").
 // Tudo empilhado pela altura real das vistas, com espaço para os títulos; a linha que passar da largura quebra.
@@ -38,16 +37,60 @@ if ((numero ?? "").StartsWith("auto:")) {   // regra 27/11/2026: folha do grupo 
 var prefixo = parameters.Length > 2 ? (parameters[2] as string ?? "") : "";
 var nomePlanta = parameters.Length > 3 ? (parameters[3] as string ?? "") : "";
 var nomeLegenda = parameters.Length > 4 ? (parameters[4] as string ?? "") : "";
-var pm = parameters.Length > 5 && !string.IsNullOrWhiteSpace(parameters[5] as string) ? (string)parameters[5] : "VZ-";
+var pm = parameters.Length > 5 && !string.IsNullOrWhiteSpace(parameters[5] as string) ? (string)parameters[5] : "VIZZE_";
 Func<double, double> MM = v => v / 304.8; Func<double, double> ToMM = v => v * 304.8;
 var log = new System.Text.StringBuilder();
+/* nomenclatura única do escritório (config\nomenclatura.json): procura o nome VIZZE_ e depois os antigos, nessa ordem;
+   sem o json usa a lista escrita no script. Avisa quando acha só um nome antigo. */
+var __nomesVZ = new Dictionary<string, string[]>();
+try {
+    var __pastasVZ = new List<string>();
+    var __cfgVZ = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SkillExecutivoRevit", "config.json");
+    if (System.IO.File.Exists(__cfgVZ)) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__cfgVZ))) {
+        System.Text.Json.JsonElement __p;
+        if (__j.RootElement.TryGetProperty("pastaBase", out __p) && __p.ValueKind == System.Text.Json.JsonValueKind.String) { __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "config")); __pastasVZ.Add(System.IO.Path.Combine(__p.GetString(), "skill", "config")); }
+    }
+    __pastasVZ.Add(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VZExecutivo", "rotinas"));
+    var __arqVZ = __pastasVZ.Select(p => System.IO.Path.Combine(p, "nomenclatura.json")).FirstOrDefault(System.IO.File.Exists);
+    if (__arqVZ != null) using (var __j = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(__arqVZ))) {
+        foreach (var __k in __j.RootElement.EnumerateObject()) {
+            if (__k.Value.ValueKind != System.Text.Json.JsonValueKind.Object) continue;
+            var __l = new List<string>(); System.Text.Json.JsonElement __v;
+            if (__k.Value.TryGetProperty("nome", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__v.GetString());
+            if (__k.Value.TryGetProperty("antigos", out __v) && __v.ValueKind == System.Text.Json.JsonValueKind.Array)
+                foreach (var __a in __v.EnumerateArray()) if (__a.ValueKind == System.Text.Json.JsonValueKind.String) __l.Add(__a.GetString());
+            if (__l.Count > 0) __nomesVZ[__k.Name] = __l.ToArray();
+        }
+    }
+} catch { }
+Func<string, string[], string[]> NomesVZ = (chave, padrao) => { string[] l; return __nomesVZ.TryGetValue(chave, out l) ? l : padrao; };
+var __avisadosVZ = new HashSet<string>();
+Action<string, string> AvisoNomeVZ = (usado, novo) => { if (!string.Equals(usado, novo, StringComparison.OrdinalIgnoreCase) && __avisadosVZ.Add(usado)) log.AppendLine("⚠ nome antigo em uso: \"" + usado + "\" (o padrão agora é \"" + novo + "\")"); };
+Func<IEnumerable<Element>, string[], Element> AcharNomeVZ = (els, nomes) => {
+    var lista = els.ToList();
+    foreach (var n in nomes) {
+        var e = lista.FirstOrDefault(x => string.Equals((x is FamilySymbol ? ((FamilySymbol)x).FamilyName : x.Name ?? "").Trim(), n.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (e != null) { AvisoNomeVZ(n, nomes[0]); return e; }
+    }
+    return null;
+};
+/* nome sem o prefixo do escritório (VIZZE_, VZ-, .VIZZE_), em maiúsculas: compara "VZ-PLANTA BAIXA EXECUTIVO" com "VIZZE_PLANTA BAIXA EXECUTIVO" */
+Func<string, string> SemPrefixoVZ = n => { var s = System.Text.RegularExpressions.Regex.Replace((n ?? "").Trim().TrimStart('.').ToUpperInvariant(), @"^(VIZZE|VZ)\s*[-_ ]\s*", ""); return System.Text.RegularExpressions.Regex.Replace(s.Replace('_', ' '), @"\s+", " ").Trim(); };
+Func<IEnumerable<View>, string, View> ModeloVZ = (mods, nome) => {
+    var l = mods.Where(m => m.IsTemplate).ToList();
+    var exato = l.FirstOrDefault(m => m.Name == nome); if (exato != null) return exato;
+    var alvo = SemPrefixoVZ(nome);
+    var achado = l.Where(m => SemPrefixoVZ(m.Name) == alvo).OrderByDescending(m => m.Name.StartsWith("VIZZE_")).FirstOrDefault();
+    if (achado != null && !achado.Name.StartsWith("VIZZE_")) AvisoNomeVZ(achado.Name, "VIZZE_" + alvo);
+    return achado;
+};
 if (gab != "6/7" && gab != "7/7") return "Folha não suportada: " + gab;
 
 var vistas = new FilteredElementCollector(document).OfClass(typeof(View)).Cast<View>().Where(v => !v.IsTemplate).ToList();
 var emFolha = new HashSet<ElementId>(new FilteredElementCollector(document).OfClass(typeof(Viewport)).Cast<Viewport>().Select(vp => vp.ViewId));
 var tiposVp = new FilteredElementCollector(document).OfClass(typeof(ElementType)).Cast<ElementType>().Where(t => t.get_Parameter(BuiltInParameter.VIEWPORT_ATTR_SHOW_LABEL) != null).ToList();
 var comTitulo = tiposVp.FirstOrDefault(t => t.Name == "Title w Line"); var semTitulo = tiposVp.FirstOrDefault(t => t.Name == "SEM TITULO");
-var carimbo = new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_TitleBlocks).OfClass(typeof(FamilySymbol)).Cast<FamilySymbol>().FirstOrDefault(f => f.FamilyName.Contains("Executivo Arquitetônico"));
+var carimbo = new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_TitleBlocks).OfClass(typeof(FamilySymbol)).Cast<FamilySymbol>().FirstOrDefault(f => f.FamilyName.ToUpper().Contains("EXECUTIVO ARQUITETÔNICO"));
 if (carimbo == null) return "ERRO: carimbo Executivo Arquitetônico não encontrado";
 var molhados = new[] { "WC", "BANHEIRO", "LAVABO", "LAVATÓRIO", "LAVATORIO", "BANHO" };
 // pavimento da planta geral: faixa de altura [nível, próximo nível com ambientes)
@@ -112,9 +155,10 @@ using (var t = new Transaction(document, "Skill: montar folha " + numero)) {
     if (legenda == null && nomeLegenda != "") log.AppendLine("  FALTA a legenda: '" + nomeLegenda + "'");
 
     if (gab == "6/7") {
-        var ilum = vistas.OfType<ViewSection>().Where(v => v.ViewType == ViewType.Elevation && v.Name.StartsWith(prefixo) && !emFolha.Contains(v.Id)
-            && v.ViewTemplateId != ElementId.InvalidElementId && document.GetElement(v.ViewTemplateId).Name == pm + "ELEVAÇÃO ILUMINAÇÃO" && DoPav(v)).OrderBy(v => v.Name).ToList();
-        if (ilum.Count == 0) log.AppendLine("  nenhuma vista de iluminação livre com prefixo '" + prefixo + "'");
+        /* resposta C4 (09/12/2026): sem elevações de iluminação na folha do forro */
+        var ilum = vistas.OfType<ViewSection>().Where(v => false && v.ViewType == ViewType.Elevation && v.Name.StartsWith(prefixo) && !emFolha.Contains(v.Id)
+            && v.ViewTemplateId != ElementId.InvalidElementId && SemPrefixoVZ(document.GetElement(v.ViewTemplateId).Name) == SemPrefixoVZ(pm + "ELEVAÇÃO ILUMINAÇÃO") && DoPav(v)).OrderBy(v => v.Name).ToList();
+        log.AppendLine("  sem elevações de iluminação (resposta C4): só a planta de forro e a legenda");
         var secos = ilum.Where(v => !molhados.Any(m => v.Name.ToUpper().Contains(m))).Select(v => Colocar(v, comTitulo)).Where(x => x != null).ToList();
         var molh = ilum.Where(v => molhados.Any(m => v.Name.ToUpper().Contains(m))).OrderBy(v => v.Name.ToUpper().Contains("LAVAT") ? 0 : 1).ThenBy(v => v.Name).Select(v => Colocar(v, comTitulo)).Where(x => x != null).ToList();
         double topo = 572;

@@ -15,7 +15,7 @@
 //   cobertura → + PLANTA DE SITUAÇÃO (05_situacao.cs) se não existir e se houver lote, quadra, rua e esquina
 //   cortes    → 05_propor_cortes.cs se não houver nenhum CORTE; 05_perspectivas.cs (pula as existentes); 05_terra_cortes.cs
 //   fachadas  → 05_criar_fachadas.cs se não houver nenhuma FACHADA; 05_perspectivas.cs
-//   forro     → 05_vistas_ambientes.cs "iluminacao" só para os ambientes de amb_ilum sem vista
+//   forro     → nada além da planta (resposta C4 do arquiteto, 09/12/2026: folha do forro sem elevações de iluminação)
 //   paginacao → 05_vistas_ambientes.cs "paginacao" só para os ambientes de amb_pag sem "PAGINAÇÃO DE PISO <nome>"
 // No fim: região de recorte oculta em todas as vistas (o recorte continua valendo).
 // Cada script chamado tem a sua transação (Ctrl+Z desfaz; no menu tudo vira uma ação só). Não salva.
@@ -58,7 +58,7 @@ Func<string, int> Comeca = pre => Vistas().Count(v => Sem(v.Name).StartsWith(Sem
 var pavBase = new FilteredElementCollector(doc).OfClass(typeof(Level)).Cast<Level>().Where(l => Sem(l.Name).StartsWith("PAV.") && Sem(l.Name).EndsWith("N.A")).OrderBy(l => l.Elevation).FirstOrDefault();
 
 var plantas = new[] { "executivo", "iluminacao", "ar", "hidro", "forro", "paginacao", "cobertura" };
-if (plantas.Contains(folha)) Rodar("05_plantas.cs", new[] { "", "VZ-" });
+if (plantas.Contains(folha)) Rodar("05_plantas.cs", new[] { "", "VIZZE_" });
 // plantas sem recorte não cabem na folha: recorta no lote + 1 m (só as que estão sem recorte)
 if (new[] { "iluminacao", "forro", "paginacao", "ar", "hidro" }.Contains(folha)) Rodar("05_recortar_plantas.cs", new[] { "", "" });
 
@@ -71,29 +71,29 @@ if (folha == "cobertura") {
 if (folha == "cortes") {
     var nCortes = Vistas().Count(v => v.ViewType == ViewType.Section && (Sem(v.Name).StartsWith("CORTE ") || System.Text.RegularExpressions.Regex.IsMatch(v.Name.Trim(), "^[A-Z]$")));   // cortes "A".."D" ou "CORTE A"
     if (nCortes > 0) log.AppendLine("cortes: " + nCortes + " já existem (mantidos)");
-    else Rodar("05_propor_cortes.cs", new[] { "", "VZ-CORTE EXECUTIVO", "", "75", "" });
+    else Rodar("05_propor_cortes.cs", new[] { "", "VIZZE_CORTE EXECUTIVO", "", "50", "" });
     if (Comeca("FACHADA") > 0) Rodar("05_perspectivas.cs", new[] { "", "auto", "", "" });
     else log.AppendLine("perspectivas: precisam das fachadas — crie a folha das fachadas e rode de novo");
     Rodar("05_terra_cortes.cs", new[] { "", "", "refazer" });
 }
 if (folha == "fachadas") {
     if (Comeca("FACHADA") > 0) log.AppendLine("fachadas: " + Comeca("FACHADA") + " já existem (mantidas)");
-    else Rodar("05_criar_fachadas.cs", new[] { "", "VZ-ELEVAÇÃO FACHADA", pavBase != null ? pavBase.Name : "", "75", "" });
+    else Rodar("05_criar_fachadas.cs", new[] { "", "VIZZE_ELEVAÇÃO FACHADA", pavBase != null ? pavBase.Name : "", "50", "" });
     Rodar("05_perspectivas.cs", new[] { "", "auto", "", "" });   // laterais (precisam só da FACHADA FRONTAL); as dos cortes, se houver cortes
 }
 Func<string, List<string>> Lista = s => s.Split(',').Select(x => x.Trim()).Where(x => x != "").ToList();
 Func<string, string> Exib = item => item.Contains("=") ? item.Split('=')[1].Trim() : item.Trim();
-if (folha == "forro") {
+if (folha == "forro" && false) {
     var faltam = Lista(D("amb_ilum")).Where(a => !Existe(Exib(a))).ToList();
     if (D("amb_ilum") == "") log.AppendLine("vistas de iluminação: nenhum ambiente informado (campo \"Ambientes com vista de iluminação\")");
     else if (faltam.Count == 0) log.AppendLine("vistas de iluminação: todas já existem");
-    else Rodar("05_vistas_ambientes.cs", new[] { "iluminacao", "", string.Join(";", faltam), "", "", "VZ-" });
+    else Rodar("05_vistas_ambientes.cs", new[] { "iluminacao", "", string.Join(";", faltam), "", "", "VIZZE_" });
 }
 if (folha == "paginacao") {
     var faltam = Lista(D("amb_pag")).Where(a => !Existe("PAGINAÇÃO DE PISO " + Exib(a))).ToList();
     if (D("amb_pag") == "") log.AppendLine("paginação ampliada: nenhum ambiente informado (campo \"Ambientes com paginação ampliada\")");
     else if (faltam.Count == 0) log.AppendLine("paginação ampliada: todas já existem");
-    else Rodar("05_vistas_ambientes.cs", new[] { "paginacao", "", string.Join(";", faltam), "", "", "VZ-" });
+    else Rodar("05_vistas_ambientes.cs", new[] { "paginacao", "", string.Join(";", faltam), "", "", "VIZZE_" });
 }
 if (!plantas.Contains(folha) && folha != "cortes" && folha != "fachadas") return "ERRO: folha desconhecida: " + folha;
 // região de recorte sempre OCULTA em todas as vistas (regra do arquiteto, 30/11/2026) — o recorte continua valendo; o Revit

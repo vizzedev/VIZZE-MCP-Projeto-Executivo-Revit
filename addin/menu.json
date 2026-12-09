@@ -1,5 +1,5 @@
 {
-  "versao": "0.2.0",
+  "versao": "0.3.8",
   "observacao": "Cada item roda um ou mais scripts .cs da skill (pasta skill\\scripts da pasta-base). Tokens: {campo:x} = valor do campo x da janela; {vistas:FILTRO} = nomes das vistas que batem com o filtro, separados por ';'; {vista} = uma vista por vez (use com porVista). FILTRO: termos separados por '|' (qualquer um), '!TERMO' exclui, '^TERMO' = começa com. Sem acento e sem diferença de maiúsculas. Visual (opcional, só muda a janela): menus[].fase agrupa menus na navegação lateral; menus[].icone escolhe o ícone (planta, implantacao, executivo, cobertura, corte, fachada, eletrica, forro, bancada, esquadria, paginacao, folhas, conferencia); menus[].descricao é a frase abaixo do título do grupo; itens[].secao cria subtítulos dentro do grupo; itens[].descricao substitui o detalhe (sem ela, o texto entre parênteses no fim do título vira a linha de detalhe); campos[].grupo separa os dados do projeto em seções.",
   "campos": [
     {
@@ -151,7 +151,7 @@
     },
     {
       "chave": "acessos",
-      "rotulo": "Acessos (veiculos=m;pedestres=m da divisa esquerda)",
+      "rotulo": "Acessos (veiculos=m;pedestres=m do eixo do símbolo ao canto esquerdo da fachada frontal, olhando da rua)",
       "json": "menu.acessos",
       "exemplo": "veiculos=5,84;pedestres=2,10",
       "grupo": "Níveis e acessos"
@@ -293,6 +293,32 @@
               "parametros": [
                 "{vistas:LAYOUT}",
                 "{campo:cardeal}",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1.8",
+          "titulo": "TEXTOS DO LAYOUT (RUA, BEIRAL, GÁS, MUROS, RALOS)",
+          "campos": [
+            "rua",
+            "asfalto"
+          ],
+          "execucoes": [
+            {
+              "script": "06_nome_rua.cs",
+              "parametros": [
+                "{campo:rua}",
+                "{campo:asfalto}",
+                "{vistas:LAYOUT}",
+                "refazer"
+              ]
+            },
+            {
+              "script": "02_textos_layout.cs",
+              "parametros": [
+                "",
                 "refazer"
               ]
             }
@@ -746,6 +772,32 @@
               ]
             }
           ]
+        },
+        {
+          "id": "6.3b",
+          "titulo": "NÚMERO DO COMANDO NA LUMINÁRIA E NO INTERRUPTOR",
+          "execucoes": [
+            {
+              "script": "06_circuitos.cs",
+              "parametros": [
+                "{vistas:ILUMINACAO!EXTERNA}",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "6.6",
+          "titulo": "LEGENDA DA PLANTA DE HIDRO E GÁS",
+          "execucoes": [
+            {
+              "script": "06_legenda_hidro.cs",
+              "parametros": [
+                "refazer",
+                ""
+              ]
+            }
+          ]
         }
       ]
     },
@@ -777,16 +829,79 @@
       "titulo": "DETALHAMENTO DE BANCADAS",
       "fase": "Disciplinas",
       "icone": "bancada",
-      "descricao": "Ainda sem rotinas",
-      "itens": []
+      "descricao": "Montagens, folhas e cotas das bancadas",
+      "itens": [
+        {
+          "id": "9.1",
+          "titulo": "MONTAGENS E FOLHAS DAS BANCADAS (ATÉ 2 A3; REDUZ A ESCALA SE PRECISAR)",
+          "execucoes": [
+            {
+              "script": "09_montagens.cs",
+              "parametros": [
+                "criar",
+                "bancadas",
+                "",
+                ""
+              ]
+            },
+            {
+              "script": "09_montar_folhas_det.cs",
+              "parametros": [
+                "bancadas",
+                "",
+                "",
+                ""
+              ]
+            }
+          ]
+        },
+        {
+          "id": "9.2",
+          "titulo": "COTAS DA PEDRA DAS BANCADAS (ESPESSURA, FRONTÃO, PROFUNDIDADE)",
+          "execucoes": [
+            {
+              "script": "09_cotas_detalhes.cs",
+              "parametros": [
+                "bancadas",
+                "",
+                "refazer"
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "esquadrias",
       "titulo": "DETALHAMENTO DE ESQUADRIAS",
       "fase": "Disciplinas",
       "icone": "esquadria",
-      "descricao": "Ainda sem rotinas",
-      "itens": []
+      "descricao": "Montagens e cotas L × H de portas e janelas",
+      "itens": [
+        {
+          "id": "9.3",
+          "titulo": "MONTAGENS DAS ESQUADRIAS + COTAS L × H",
+          "execucoes": [
+            {
+              "script": "09_montagens.cs",
+              "parametros": [
+                "criar",
+                "portas;janelas",
+                "",
+                ""
+              ]
+            },
+            {
+              "script": "09_cotas_detalhes.cs",
+              "parametros": [
+                "esquadrias",
+                "",
+                "refazer"
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "paginacao",
@@ -804,6 +919,19 @@
               "parametros": [
                 "{vistas:PAGINACAO}",
                 "paginacao",
+                "refazer"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "6.5b",
+          "titulo": "CADERNO DE PINTURA (NÚMEROS 01, 02… E LEGENDA)",
+          "execucoes": [
+            {
+              "script": "06_pintura.cs",
+              "parametros": [
+                "{vistas:PINTURA}",
                 "refazer"
               ]
             }
@@ -859,7 +987,7 @@
         },
         {
           "id": "7.2",
-          "titulo": "FOLHA COBERTURA + SITUAÇÃO",
+          "titulo": "FOLHA COBERTURA + MAQUETES",
           "secao": "Folhas gerais",
           "execucoes": [
             {
@@ -1007,7 +1135,7 @@
         },
         {
           "id": "7.3b",
-          "titulo": "FOLHA FORRO + ILUMINAÇÃO - TÉRREO",
+          "titulo": "FOLHA FORRO - TÉRREO",
           "secao": "Forro e paginação",
           "execucoes": [
             {
@@ -1031,7 +1159,7 @@
         },
         {
           "id": "7.3c",
-          "titulo": "FOLHA FORRO + ILUMINAÇÃO - SUPERIOR",
+          "titulo": "FOLHA FORRO - SUPERIOR",
           "secao": "Forro e paginação",
           "execucoes": [
             {
@@ -1149,6 +1277,40 @@
               "script": "10_conferencia_final.cs",
               "parametros": [
                 ""
+              ]
+            }
+          ]
+        },
+        {
+          "id": "8.2",
+          "titulo": "ESTUDO: LER O PROJETO PADRÃO (SÓ LEITURA, JSON POR VISTA E FOLHA)",
+          "secao": "Estudo do projeto padrão",
+          "descricao": "Grava navegador, vistas e folhas em JSON na pasta padrao_<projeto>, ao lado do .rvt. Não altera o modelo.",
+          "execucoes": [
+            {
+              "script": "00_ler_padrao.cs",
+              "parametros": [
+                "",
+                "tudo",
+                "",
+                ""
+              ]
+            }
+          ]
+        },
+        {
+          "id": "8.3",
+          "titulo": "ESTUDO: IMAGENS DAS VISTAS E FOLHAS (PNG 300 DPI + PDF)",
+          "secao": "Estudo do projeto padrão",
+          "descricao": "PNG em tamanho real de papel e PDF de cada folha, na mesma pasta. Não altera o modelo.",
+          "execucoes": [
+            {
+              "script": "00_exportar_imagens.cs",
+              "parametros": [
+                "",
+                "tudo",
+                "",
+                "300"
               ]
             }
           ]
