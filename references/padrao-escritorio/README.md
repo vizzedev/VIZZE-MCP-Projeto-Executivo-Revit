@@ -54,13 +54,13 @@ diferente. Exemplo: `VIZZE_COTA EXECUTIVO 1-50` (no padrão: `VIZZE_Cota Executi
 | 1.6 Linhas de projeção | [1-layout/1.6-linhas-de-projecao.md](1-layout/1.6-linhas-de-projecao.md) | confirma (tracejado, ARIAL 1,8), corrige (estilo do beiral; tipo), contradiz (texto girado) |
 | 1.7 Norte | [1-layout/1.7-norte-layout.md](1-layout/1.7-norte-layout.md) | confirma (dentro da vista, ~18 mm), contradiz (quina dos fundos, não a da rua), corrige (família) | **CONFIRMADO 09/12** (resp. 27) |
 | 1.8 Textos do layout (proposta) | [1-layout/1.8-textos-layout-PROPOSTA.md](1-layout/1.8-textos-layout-PROPOSTA.md) | acrescenta |
-| 1.9 Acesso no layout (proposta) | [1-layout/1.9-acesso-layout-PROPOSTA.md](1-layout/1.9-acesso-layout-PROPOSTA.md) | acrescenta; contradiz (na rua, não na calçada) |
+| 1.9 Acesso no layout | [1-layout/1.9-acesso-layout.md](1-layout/1.9-acesso-layout.md) | acrescenta — **CONFIRMADO 09/12** (resp. D3: na calçada) |
 
 ### 2. Implantação
 | Ação | Arquivo | Situação frente ao SKILL.md / script |
 |---|---|---|
 | 2.1 Hachuras e legenda | [2-implantacao/2.1-hachuras-e-legenda.md](2-implantacao/2.1-hachuras-e-legenda.md) | confirma (ordem, legenda, fórmulas da caixa de captação, permeável = grama), corrige (nomes dos tipos), acrescenta (bloco da caixa de captação) — **CONFIRMADO 09/12** (resp. 26, 33) |
-| 2.2 Rua, vizinhos, número e recuos | [2-implantacao/2.2-rua-vizinhos-numero-recuos.md](2-implantacao/2.2-rua-vizinhos-numero-recuos.md) | contradiz (rua só no layout; recuos como cotas azuis, não linhas), corrige (2,06 m além da guia; texto dos vizinhos) — **CONFIRMADO 09/12** (resp. 19) |
+| 2.2 Rua, vizinhos, número e recuos | [2-implantacao/2.2-rua-vizinhos-numero-recuos.md](2-implantacao/2.2-rua-vizinhos-numero-recuos.md) | contradiz (rua só no layout; recuos como cotas azuis, não linhas), corrige (2,06 m além da guia; texto dos vizinhos) — **CONFIRMADO 09/12** (resp. 19) — **CONFIRMADO 09/12** (resp. D4) |
 | 2.3 Norte | [2-implantacao/2.3-norte-implantacao.md](2-implantacao/2.3-norte-implantacao.md) | contradiz (quina dos fundos), corrige (8–12 mm além das cotas) | **CONFIRMADO 09/12** (resp. 27) |
 | 2.4 Cotas das hachuras | [2-implantacao/2.4-cotas-das-hachuras.md](2-implantacao/2.4-cotas-das-hachuras.md) | contradiz (layout: por fora, a 0,43 m; executiva: cadeias de divisa a divisa), corrige (tipos) — **CONFIRMADO 09/12** (resp. 20) |
 | 2.5 Árvores (proposta) | [2-implantacao/2.5-arvores-implantacao-PROPOSTA.md](2-implantacao/2.5-arvores-implantacao-PROPOSTA.md) | acrescenta |
@@ -71,11 +71,11 @@ diferente. Exemplo: `VIZZE_COTA EXECUTIVO 1-50` (no padrão: `VIZZE_Cota Executi
 | 3.1 Anotação da planta | [3-pavimento/3.1-anotacao-da-planta.md](3-pavimento/3.1-anotacao-da-planta.md) | confirma (3 linhas externas), corrige (4,3/10/15,6 mm; tipos), contradiz (cotas internas existem; todos os ambientes com nível) | **CONFIRMADO 09/12** (resp. 18, 25) |
 | 3.2 Identificadores no eixo | [3-pavimento/3.2-identificadores-no-eixo.md](3-pavimento/3.2-identificadores-no-eixo.md) | confirma |
 | 3.3 Projeções | [3-pavimento/3.3-projecoes-tracejadas.md](3-pavimento/3.3-projecoes-tracejadas.md) | corrige (estilos), acrescenta (projeção azul de enterrados) |
-| 3.4 Meio-fio | [3-pavimento/3.4-meio-fio-sarjeta-rebaixo.md](3-pavimento/3.4-meio-fio-sarjeta-rebaixo.md) | contradiz (meio-fio simples, sem rebaixo modelado) — **CONFIRMADO 09/12** (resp. 35) |
-| 3.5 Textos | [3-pavimento/3.5-textos-planta-executiva.md](3-pavimento/3.5-textos-planta-executiva.md) | corrige (rua 2,5 mm a ~1,9 m da guia), acrescenta (pontos de ligação com chamada) |
+| 3.4 Meio-fio | [3-pavimento/3.4-meio-fio-sarjeta-rebaixo.md](3-pavimento/3.4-meio-fio-sarjeta-rebaixo.md) | contradiz (meio-fio simples, sem rebaixo modelado) — **CONFIRMADO 09/12** (resp. 35) — **CONFIRMADO 09/12** (resp. D1: rebaixo modelado) |
+| 3.5 Textos | [3-pavimento/3.5-textos-planta-executiva.md](3-pavimento/3.5-textos-planta-executiva.md) | corrige (rua 2,5 mm a ~1,9 m da guia), acrescenta (pontos de ligação com chamada) — **CONFIRMADO 09/12** (resp. D4–D6) |
 | 3.6 Norte | [3-pavimento/3.6-norte-executivo.md](3-pavimento/3.6-norte-executivo.md) | contradiz (quina dos fundos), corrige (3–5 mm além das cotas) | **CONFIRMADO 09/12** (resp. 27) |
 | 3.7 Tabelas | [3-pavimento/3.7-tabelas-de-esquadrias.md](3-pavimento/3.7-tabelas-de-esquadrias.md) | confirma (campos e posição), corrige (larguras de coluna) — **CONFIRMADO 09/12** (resp. 22, 29) |
-| 3.8 Acessos | [3-pavimento/3.8-simbolos-de-acesso.md](3-pavimento/3.8-simbolos-de-acesso.md) | confirma (na calçada), corrige (ponta na divisa, centrado no portão) |
+| 3.8 Acessos | [3-pavimento/3.8-simbolos-de-acesso.md](3-pavimento/3.8-simbolos-de-acesso.md) | confirma (na calçada), corrige (ponta na divisa, centrado no portão) — **CONFIRMADO 09/12** (resp. D2, D8) |
 | 3.9 Cotas internas do executivo | [3-pavimento/3.9-cotas-internas-executivo.md](3-pavimento/3.9-cotas-internas-executivo.md) | contradiz o script (que as apaga) — **CONFIRMADO 09/12** (resp. 6) |
 | 3.10 Identificador de bancadas (proposta) | [3-pavimento/3.10-identificador-bancadas-PROPOSTA.md](3-pavimento/3.10-identificador-bancadas-PROPOSTA.md) | acrescenta |
 | 3.11 Caimento de piso (proposta) | [3-pavimento/3.11-caimento-de-piso-PROPOSTA.md](3-pavimento/3.11-caimento-de-piso-PROPOSTA.md) | acrescenta |

@@ -66,3 +66,12 @@ de ação (seção "Regra confirmada pelo arquiteto (09/12/2026)") e o roteiro d
 - C19. Pontos especiais: como no padrão (1,0 mm, sem chamada).
 - C20. Caderno de pintura: nota de texto numerada de 01 em diante.
 - C21. Identificador de esquadria na elevação: centralizado na esquadria, a 1,50 m do piso de referência do nível.
+
+## Decidido em 09/12/2026 (seção D — símbolos e textos de anotação)
+- D1. Rebaixo do meio-fio: modelado (família do template; se não houver, família paramétrica).
+- D2. Acessos no executivo: na calçada; posição = distância do eixo do símbolo ao canto esquerdo da fachada frontal, perguntada.
+- D3. Acesso no layout: na calçada.
+- D4. Nome da rua: na planta executiva e na implantação, alinhado com o canto da planta.
+- D5. Os cinco textos vermelhos com chamada da frente: padrão em todo projeto.
+- D6. Rótulos: quando existir no desenho; casa de gás e beiral sempre; cascata não.
+- D8. Outros símbolos de anotação: só os de acesso.
