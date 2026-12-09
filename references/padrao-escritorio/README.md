@@ -75,5 +75,19 @@ avisar.
 | 4.5 Inclinação | [4-cobertura/4.5-inclinacao-e-tipo-de-telhado.md](4-cobertura/4.5-inclinacao-e-tipo-de-telhado.md) | confirma (30 % cerâmica, 8–10 % metálica), corrige (família) |
 | 4.6 Projeções na cobertura (proposta) | [4-cobertura/4.6-projecoes-cobertura-PROPOSTA.md](4-cobertura/4.6-projecoes-cobertura-PROPOSTA.md) | acrescenta |
 
+### 5. Cortes e fachadas
+Escalas do padrão: cortes longos e fachadas a **1:75**, cortes curtos a 1:50. O SKILL.md:340 diz que cortes e
+fachadas são sempre 1:50 (ver [divergencias.md](divergencias.md)).
+
+| Ação | Arquivo | Situação |
+|---|---|---|
+| 5.1 Terra e nível da calçada | [5-cortes-fachadas/5.1-terra-e-nivel-da-calcada.md](5-cortes-fachadas/5.1-terra-e-nivel-da-calcada.md) | contradiz (base 1,75 m abaixo do osso, não na calçada), confirma (topo no N.O) |
+| 5.2 Cotas verticais dos cortes | [5-cortes-fachadas/5.2-cotas-verticais-dos-cortes.md](5-cortes-fachadas/5.2-cotas-verticais-dos-cortes.md) | contradiz (cadeias por ambiente, não integrais), corrige (3,4 mm; tipo) |
+| 5.3 Identificação nos cortes | [5-cortes-fachadas/5.3-identificacao-nos-cortes.md](5-cortes-fachadas/5.3-identificacao-nos-cortes.md) | confirma (Descrição do material), contradiz (calha e caixa d'água em texto vermelho), corrige (família) |
+| 5.4 Materiais nas fachadas | [5-cortes-fachadas/5.4-materiais-nas-fachadas.md](5-cortes-fachadas/5.4-materiais-nas-fachadas.md) | contradiz (coluna à esquerda na frontal), confirma (um por material, sem esquadrias) |
+| 5.5 Ambientes e níveis nos cortes | [5-cortes-fachadas/5.5-ambientes-e-niveis-nos-cortes.md](5-cortes-fachadas/5.5-ambientes-e-niveis-nos-cortes.md) | contradiz (nível com chamada à direita, identificadores numa linha a ~13 mm), corrige (famílias) |
+| 5.6 Níveis e cotas das fachadas | [5-cortes-fachadas/5.6-niveis-e-cotas-das-fachadas.md](5-cortes-fachadas/5.6-niveis-e-cotas-das-fachadas.md) | contradiz (não há cotas dos dois lados; total dentro), confirma (sequência e níveis) |
+| 5.7 Hachura cinza (proposta) | [5-cortes-fachadas/5.7-hachura-cinza-cortes-fachadas-PROPOSTA.md](5-cortes-fachadas/5.7-hachura-cinza-cortes-fachadas-PROPOSTA.md) | acrescenta |
+
 Os próximos grupos ( 3 e 4 Pavimento e cobertura, 5 Cortes e fachadas, 6 Elétrica, forro e paginação,
 7 Folhas) entram aqui conforme ficam prontos. Ver também [folhas.md](folhas.md) e [divergencias.md](divergencias.md).
