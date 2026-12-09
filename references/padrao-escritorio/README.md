@@ -34,5 +34,14 @@ avisar.
 | 1.8 Textos do layout (proposta) | [1-layout/1.8-textos-layout-PROPOSTA.md](1-layout/1.8-textos-layout-PROPOSTA.md) | acrescenta |
 | 1.9 Acesso no layout (proposta) | [1-layout/1.9-acesso-layout-PROPOSTA.md](1-layout/1.9-acesso-layout-PROPOSTA.md) | acrescenta; contradiz (na rua, não na calçada) |
 
-Os próximos grupos (2 Implantação, 3 e 4 Pavimento e cobertura, 5 Cortes e fachadas, 6 Elétrica, forro e paginação,
+### 2. Implantação
+| Ação | Arquivo | Situação frente ao SKILL.md / script |
+|---|---|---|
+| 2.1 Hachuras e legenda | [2-implantacao/2.1-hachuras-e-legenda.md](2-implantacao/2.1-hachuras-e-legenda.md) | confirma (ordem, legenda, fórmulas da caixa de captação, permeável = grama), corrige (nomes dos tipos), acrescenta (bloco da caixa de captação) |
+| 2.2 Rua, vizinhos, número e recuos | [2-implantacao/2.2-rua-vizinhos-numero-recuos.md](2-implantacao/2.2-rua-vizinhos-numero-recuos.md) | contradiz (rua só no layout; recuos como cotas azuis, não linhas), corrige (2,06 m além da guia; texto dos vizinhos) |
+| 2.3 Norte | [2-implantacao/2.3-norte-implantacao.md](2-implantacao/2.3-norte-implantacao.md) | contradiz (quina dos fundos), corrige (8–12 mm além das cotas) |
+| 2.4 Cotas das hachuras | [2-implantacao/2.4-cotas-das-hachuras.md](2-implantacao/2.4-cotas-das-hachuras.md) | contradiz (layout: por fora, a 0,43 m; executiva: cadeias de divisa a divisa), corrige (tipos) |
+| 2.5 Árvores (proposta) | [2-implantacao/2.5-arvores-implantacao-PROPOSTA.md](2-implantacao/2.5-arvores-implantacao-PROPOSTA.md) | acrescenta |
+
+Os próximos grupos ( 3 e 4 Pavimento e cobertura, 5 Cortes e fachadas, 6 Elétrica, forro e paginação,
 7 Folhas) entram aqui conforme ficam prontos. Ver também [folhas.md](folhas.md) e [divergencias.md](divergencias.md).
