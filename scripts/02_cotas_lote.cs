@@ -2,8 +2,11 @@
 // send_code_to_revit · transactionMode "none"
 // Regra do escritório: cota tradicional de cada lado do lote, por fora da divisa e próxima dos muros —
 //   0,40 m da divisa em vistas até 1:50; 0,50 m em 1:100 ou maior. Tipo de cota da escala da vista ("VIZZE_COTA 1-50",
-//   "VIZZE_COTA EXECUTIVO 1-100"…; acha também os antigos "VZ-"). Vale para as plantas de layout e para a implantação (layout e executiva).
-// parameters[0] = vistas separadas por ";" (vazio = todas as plantas com "LAYOUT" ou "IMPLANTA" no nome)
+//   "VIZZE_COTA EXECUTIVO 1-100"…; acha também os antigos "VZ-").
+// O lote é cotado em TODAS as plantas (resposta nº 21 do arquiteto, 09/12/2026): layout, implantações, cobertura,
+//   iluminação, tomadas, forro, paginação, ar, hidro… As plantas EXECUTIVO já levam o total do terreno na 3ª linha do
+//   06_anotar_planta.cs e ficam de fora aqui. Ampliações (recorte que não pega o lote inteiro) também ficam de fora.
+// parameters[0] = vistas separadas por ";" (vazio = todas as plantas, menos as EXECUTIVO e as ampliações)
 // parameters[1] = "refazer" apaga antes as cotas de lote que a skill fez nessas vistas (mesma linha da divisa, por fora)
 // Lote: linha de propriedade cujo comentário não tem "RECUO" (a maior, se houver mais de uma). Lote retangular
 //   (caixa da linha); lote irregular → avise e cote à mão.
@@ -29,8 +32,16 @@ try {
     double aLote = (lote.get_Parameter(BuiltInParameter.PROPERTY_AREA)?.AsDouble() ?? 0), aCaixa = (x1 - x0) * (y1 - y0);
     if (aLote > 0 && Math.Abs(aLote - aCaixa) / aCaixa > 0.01) log.AppendLine("⚠ lote não retangular (área " + (aLote * 0.092903).ToString("0.00") + " × caixa " + (aCaixa * 0.092903).ToString("0.00") + " m²) — confira e cote os lados inclinados à mão");
     var nomes = P(0) == "" ? new List<string>() : P(0).Split(';').Select(s => s.Trim()).Where(s => s != "").ToList();
+    /* plantas que mostram o lote inteiro: sem recorte, ou com recorte cobrindo ao menos 90% da caixa do lote */
+    Func<ViewPlan, bool> PegaLote = v => {
+        if (!v.CropBoxActive) return true;
+        var cb = v.CropBox; var tr = cb.Transform; var pts = new[] { tr.OfPoint(cb.Min), tr.OfPoint(cb.Max), tr.OfPoint(new XYZ(cb.Min.X, cb.Max.Y, cb.Min.Z)), tr.OfPoint(new XYZ(cb.Max.X, cb.Min.Y, cb.Min.Z)) };
+        double cx0 = pts.Min(q => q.X), cx1 = pts.Max(q => q.X), cy0 = pts.Min(q => q.Y), cy1 = pts.Max(q => q.Y);
+        double ix = Math.Max(0, Math.Min(cx1, x1) - Math.Max(cx0, x0)), iy = Math.Max(0, Math.Min(cy1, y1) - Math.Max(cy0, y0));
+        return ix * iy >= 0.9 * aCaixa; };
     var vistas = new FilteredElementCollector(document).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().Where(v => !v.IsTemplate &&
-        (nomes.Count > 0 ? nomes.Contains(v.Name) : (v.Name.ToUpper().Contains("LAYOUT") || v.Name.ToUpper().Contains("IMPLANTA")))).ToList();
+        (nomes.Count > 0 ? nomes.Contains(v.Name) : (v.ViewType == ViewType.FloorPlan || v.ViewType == ViewType.CeilingPlan || v.ViewType == ViewType.EngineeringPlan) && v.GenLevel != null
+            && !v.Name.ToUpper().Contains("EXECUTIVO") && PegaLote(v))).ToList();
     if (vistas.Count == 0) return "ERRO: nenhuma vista encontrada.";
     var tiposL = new FilteredElementCollector(document).OfClass(typeof(DimensionType)).Cast<DimensionType>().Where(d => d.StyleType == DimensionStyleType.Linear && (d.Name.StartsWith("VIZZE") || d.Name.StartsWith("VZ")) && !d.Name.ToUpper().Contains("INTERNA") && !d.Name.ToUpper().Contains("AZUL")).ToList();
     Func<DimensionType, int> Esc = d => { var m = System.Text.RegularExpressions.Regex.Match(d.Name.Replace("/", "-"), @"1-(\d+)\s*$"); return m.Success ? int.Parse(m.Groups[1].Value) : 0; };

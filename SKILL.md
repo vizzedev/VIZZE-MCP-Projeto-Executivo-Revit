@@ -143,9 +143,10 @@ Valem por cima do que `02_proposta.cs` e `06_cotar_pranchas.cs` (modo `layout`) 
   "Deslocamento do texto" do tipo deve ficar em 0 (valores maiores empurram o número para dentro da parede). Para afastar o
   número da parede lateral é preciso mudar o tipo de cota — decisão do escritório, não da skill.
 - **Cota do lote por fora, próxima dos muros, em TODOS os lados** (frente, laterais e fundos) — rotina
-  `scripts/02_cotas_lote.cs` (`[vistas]`, `"refazer"`; padrão: todas as plantas com LAYOUT ou IMPLANTA no nome). Uma cota
+  `scripts/02_cotas_lote.cs` (`[vistas]`, `"refazer"`; padrão: TODAS as plantas — resposta nº 21 do arquiteto, 09/12/2026 —, menos as EXECUTIVO, que já têm o total do
+  terreno na 3ª linha do `06_anotar_planta.cs`, e as ampliações). Uma cota
   por lado, por fora da linha de divisa e **próxima dos muros**: **0,40 m** da divisa nas plantas 1:50 e **0,50 m** na implantação 1:100 (≈ 8 e 5 mm no
-  papel), nas plantas de layout e na implantação, com o tipo de cota da escala da vista (ex.: "VIZZE_COTA 1-50"). Recorte das
+  papel), com o tipo de cota da escala da vista (ex.: "VIZZE_COTA 1-50"). Recorte das
   plantas só o necessário para caber a cota (~0,9 m além da divisa) e o mesmo recorte em todos os pavimentos, para
   continuarem alinhados na folha.
 - **Símbolo de norte DENTRO DAS VISTAS, nunca na folha** (regra do arquiteto, 23/11/2026; substitui a de 19/11): a família
