@@ -315,12 +315,13 @@ Rotina: `07_tabelas_esquadrias.cs` ["refazer" sobrescreve o que já estiver pree
   escritório os níveis vêm presos à caixa de escopo "Limite do Terreno"): a rotina solta o nível da caixa (só os níveis a
   usam), trava as pontas nos cortes onde já aparecia e estende a extensão 3D até as fachadas; nível que não aparece em corte
   nenhum (ex.: RESPALDO) fica fora. Linha do nível de ponta a ponta; símbolo e nome TODOS à esquerda; N.O sem símbolo;
-  coincidentes só um (N.A > pavimento > demais). Cotas verticais externas dos dois lados, 4 mm depois do desenho: piso do
-  térreo → topo do muro (se houver) → piso de cada pavimento (N.A) → alvenaria mais alta; linha total à esquerda 8 mm
-  depois; depois dela o símbolo do nível. Materiais: um "VIZZE_IDENTIFICADOR DE MATERIAL CORTE" por material VISÍVEL (raio a
+  coincidentes só um (N.A > pavimento > demais). **Duas cadeias integrais e contínuas**, uma de cada lado
+  (resposta nº 12 do arquiteto, 09/12/2026), 4 mm depois do desenho, do piso do térreo até o ponto mais alto, cotando as
+  trocas de material daquele lado (muro, pavimentos N.A, topos de parede, faces de laje/beiral, topo do telhado); a cadeia
+  integral faz o papel da linha total; depois dela, à esquerda, o símbolo do nível. Materiais: um "VIZZE_IDENTIFICADOR DE MATERIAL CORTE" por material VISÍVEL (raio a
   partir do plano da fachada: face escondida não conta) em paredes, muros, platibanda, telhado, borda de laje/beiral,
-  pingadeira, rufo, guarda-corpo, caixa d'água/boiler; calha com o identificador de calha; coluna à direita, 15 mm depois
-  da cadeia da direita, na ordem da altura. Na ELEVAÇÃO o identificador lê o material no ponto onde nasce SÓ se nascer sem
+  pingadeira, rufo, guarda-corpo, caixa d'água/boiler; calha com o identificador de calha; **duas colunas**: cada material do lado mais
+  próximo, 15 mm por fora da cadeia daquele lado (à esquerda, por fora também do símbolo do nível), na ordem da altura. Na ELEVAÇÃO o identificador lê o material no ponto onde nasce SÓ se nascer sem
   linha de chamada (com ela, o Revit lê em outro ponto e sai vazio ou o material errado): a rotina cria sem linha, confere
   o texto (ponto visível, depois grade 5 × 5 sobre o elemento) e só então põe a linha presa nesse ponto. Portas e janelas
   não (quadro de esquadrias). Contrapiso, grama e calçada não entram. Substitui as chamadas em texto do `06_textos.cs`
