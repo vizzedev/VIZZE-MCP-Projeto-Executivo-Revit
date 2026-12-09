@@ -105,8 +105,8 @@ using (var t = new Transaction(document, "Skill: anotar planta")) {
             if (jaTag.Contains(fi.Id)) { pulados++; continue; }
             try {
                 var lp = fi.Location as LocationPoint; if (lp == null) continue;
-                // do lado de dentro, a 45 cm do eixo da parede
-                var f = new XYZ(fi.FacingOrientation.X, fi.FacingOrientation.Y, 0); var ponto = lp.Point - (f.GetLength() > 0 ? f.Normalize().Multiply(F(0.45)) : XYZ.Zero);
+                /* sobre a linha da parede, no ponto do vão (resposta nº 29 do arquiteto, 09/12/2026; antes 45 cm para dentro) */
+                var ponto = lp.Point; if (fi.Host is Wall wh && wh.Location is LocationCurve lcw) { var prw = lcw.Curve.Project(lp.Point); if (prw != null) ponto = prw.XYZPoint; }
                 var tag = IndependentTag.Create(document, tipo, vista.Id, new Reference(fi), false, TagOrientation.Horizontal, new XYZ(ponto.X, ponto.Y, 0));
                 n++;
             } catch { erros++; }

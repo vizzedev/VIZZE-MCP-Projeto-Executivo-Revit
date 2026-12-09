@@ -88,6 +88,8 @@ fachadas ou perspectivas antes da planta executiva estar anotada e aprovada.
   `06_norte_vistas.cs` — ver a regra do norte na seção "Planta de layout".
 - **Identificadores de portas e janelas sobre a linha da parede** (regra do arquiteto, 23/11/2026): cabeça no **eixo da
   parede**, no ponto de inserção do vão, sem linha de chamada — `06_identificadores_eixo.cs` [vistas]. Nunca só "perto".
+  Na **elevação** (resposta C21, 09/12/2026): centralizado na esquadria, a 1,50 m do piso de referência do nível — a mesma
+  rotina; o `06_anotar_planta.cs` já cria o identificador sobre a linha da parede (resposta nº 29).
 - Recorte das plantas executivas justo ao que está cotado (cotas + 0,35 m). Depois de mudar recortes, **teste de novo** se os
   pavimentos cabem na mesma folha (`05_montar_folhas_gerais.cs` "testar" com as folhas esvaziadas — vista que já está em
   folha é pulada e o teste não vale): no piloto, com o lote certo, térreo e superior passaram a caber na 1/N.
