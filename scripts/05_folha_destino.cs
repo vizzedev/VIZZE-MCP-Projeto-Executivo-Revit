@@ -69,7 +69,7 @@ using (var t = new Transaction(doc, "Skill: folha de destino " + numero)) {
         Liberar(numero);
         var modelo = grupo.OrderBy(Pos).FirstOrDefault();
         var tb = modelo != null ? new FilteredElementCollector(doc, modelo.Id).OfCategory(BuiltInCategory.OST_TitleBlocks).WhereElementIsNotElementType().Cast<FamilyInstance>().FirstOrDefault() : null;
-        var tipoCarimbo = tb != null ? tb.Symbol.Id : new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_TitleBlocks).OfClass(typeof(FamilySymbol)).Cast<FamilySymbol>().FirstOrDefault(f => f.FamilyName.Contains("Executivo"))?.Id;
+        var tipoCarimbo = tb != null ? tb.Symbol.Id : new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_TitleBlocks).OfClass(typeof(FamilySymbol)).Cast<FamilySymbol>().FirstOrDefault(f => f.FamilyName.ToUpper().Contains("EXECUTIVO"))?.Id;
         if (tipoCarimbo == null) { t.RollBack(); return "|ERRO: carimbo não encontrado"; }
         folha = ViewSheet.Create(doc, tipoCarimbo);
         folha.SheetNumber = numero; folha.Name = "PRANCHA " + I.ToString().PadLeft(2, '0');

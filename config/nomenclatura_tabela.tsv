@@ -959,3 +959,224 @@ ViewFamilyType		VIZZE_ELEVAÇÃO-FACHADA	VIZZE_ELEVAÇÃO FACHADA	template
 ViewFamilyType		VIZZE_ELEVAÇÃO-Fachada	VIZZE_ELEVAÇÃO FACHADA	projeto padrão	
 ViewFamilyType		VIZZE_ELEVAÇÃO- PAGINAÇÃO	VIZZE_ELEVAÇÃO PAGINAÇÃO	template + projeto padrão	
 ViewFamilyType		VIZZE_Forro	VIZZE_FORRO	template + projeto padrão	
+Material		VZ-Acabamento Alumínio	VIZZE_ACABAMENTO ALUMÍNIO	template	
+Material		VZ-Acabamento Aço inox	VIZZE_ACABAMENTO AÇO INOX	template	
+Material		.ACABAMENTO_Blocos de Concreto	VIZZE_ACABAMENTO BLOCOS DE CONCRETO	template	
+Material		.ACABAMENTO_Borda Atérmica	VIZZE_ACABAMENTO BORDA ATÉRMICA	projeto padrão	
+Material		VZ-Acabamento Borracha Preta	VIZZE_ACABAMENTO BORRACHA PRETA	template	
+Material		VZ-Acabamento Branco	VIZZE_ACABAMENTO BRANCO	template + projeto padrão	
+Material		.ACABAMENTO_Dourado_M2013 Leclerc	VIZZE_ACABAMENTO DOURADO M2013 LECLERC	projeto padrão	
+Material		VZ-Acabamento Estofado	VIZZE_ACABAMENTO ESTOFADO	template	
+Material		.ACABAMENTO_Externo Amadeirado	VIZZE_ACABAMENTO EXTERNO AMADEIRADO	projeto padrão	
+Material		.ACABAMENTO_Fullget	VIZZE_ACABAMENTO FULLGET	projeto padrão	
+Material		.ACABAMENTO_Granito Bianco Artico	VIZZE_ACABAMENTO GRANITO BIANCO ARTICO	projeto padrão	
+Material		VZ-Acabamento Granito Bianco Artico	VIZZE_ACABAMENTO GRANITO BIANCO ARTICO	template	
+Material		VZ-Acabamento Granito Branco	VIZZE_ACABAMENTO GRANITO BRANCO	template	
+Material		VZ-Acabamento Granito Branco Pitaya	VIZZE_ACABAMENTO GRANITO BRANCO PITAYA	template	
+Material		.ACABAMENTO_Granito Cinza Andorinha	VIZZE_ACABAMENTO GRANITO CINZA ANDORINHA	projeto padrão	
+Material		VZ-Acabamento Granito Cinza Andorinha	VIZZE_ACABAMENTO GRANITO CINZA ANDORINHA	template	
+Material		VZ-Acabamento Granito Itaúnas	VIZZE_ACABAMENTO GRANITO ITAÚNAS	template	
+Material		.ACABAMENTO_Granito São Gabriel	VIZZE_ACABAMENTO GRANITO SÃO GABRIEL	projeto padrão	
+Material		VZ-Acabamento Granito São Gabriel	VIZZE_ACABAMENTO GRANITO SÃO GABRIEL	template	
+Material		.ACABAMENTO_Laminado Legno Crema	VIZZE_ACABAMENTO LAMINADO LEGNO CREMA	projeto padrão	
+Material		VZ-Acabamento Laminado Legno Crema	VIZZE_ACABAMENTO LAMINADO LEGNO CREMA	template	
+Material		.ACABAMENTO_Massa Corrida	VIZZE_ACABAMENTO MASSA CORRIDA	projeto padrão	
+Material		VZ-Acabamento Massa Corrida	VIZZE_ACABAMENTO MASSA CORRIDA	template	
+Material		.ACABAMENTO_Massa de Assentamento	VIZZE_ACABAMENTO MASSA DE ASSENTAMENTO	template + projeto padrão	CONFLITO no template com: VZ-Acabamento Massa de Assentamento; CONFLITO no projeto padrão com: VZ-Acabamento Massa de Assentamento
+Material		VZ-Acabamento Massa de Assentamento	VIZZE_ACABAMENTO MASSA DE ASSENTAMENTO	template + projeto padrão	CONFLITO no template com: .ACABAMENTO_Massa de Assentamento; CONFLITO no projeto padrão com: .ACABAMENTO_Massa de Assentamento
+Material		.ACABAMENTO_Massa de Regularização	VIZZE_ACABAMENTO MASSA DE REGULARIZAÇÃO	template + projeto padrão	CONFLITO no template com: VZ-Acabamento Massa de Regularização; CONFLITO no projeto padrão com: VZ-Acabamento Massa de Regularização
+Material		VZ-Acabamento Massa de Regularização	VIZZE_ACABAMENTO MASSA DE REGULARIZAÇÃO	template + projeto padrão	CONFLITO no template com: .ACABAMENTO_Massa de Regularização; CONFLITO no projeto padrão com: .ACABAMENTO_Massa de Regularização
+Material		VZ-Acabamento Metal Preto	VIZZE_ACABAMENTO METAL PRETO	template	
+Material		.ACABAMENTO PEDRA GOIANA	VIZZE_ACABAMENTO PEDRA GOIANA	projeto padrão	
+Material		VZ-Acabamento Pedra Quartzo Cinza	VIZZE_ACABAMENTO PEDRA QUARTZO CINZA	template	
+Material		VZ-Acabamento Pedra São Tomé	VIZZE_ACABAMENTO PEDRA SÃO TOMÉ	template	
+Material		VZ-Acabamento Pedra Taj Mahal	VIZZE_ACABAMENTO PEDRA TAJ MAHAL	template	
+Material		.ACABAMENTO_Pintura Amarelo	VIZZE_ACABAMENTO PINTURA AMARELO	template	
+Material		.ACABAMENTO_Pintura Vermelho	VIZZE_ACABAMENTO PINTURA VERMELHO	template	
+Material		.ACABAMENTO_Placa de gesso comum (RU)	VIZZE_ACABAMENTO PLACA DE GESSO COMUM (RU)	projeto padrão	
+Material		VZ-Acabamento Placa de gesso comum (RU)	VIZZE_ACABAMENTO PLACA DE GESSO COMUM (RU)	template	
+Material		VZ-Acabamento Placa de gesso comum (ST)	VIZZE_ACABAMENTO PLACA DE GESSO COMUM (ST)	template	
+Material		.ACABAMENTO_Plastico Branco	VIZZE_ACABAMENTO PLASTICO BRANCO	projeto padrão	
+Material		VZ-Acabamento Plastico Branco	VIZZE_ACABAMENTO PLASTICO BRANCO	template	
+Material		VZ-Acabamento Porcelanato 100x100cm	VIZZE_ACABAMENTO PORCELANATO 100X100CM	template	
+Material		.ACABAMENTO_Porcelanato 120x120cm	VIZZE_ACABAMENTO PORCELANATO 120X120CM	template	
+Material		.ACABAMENTO_Porcelanato 300x100 cm	VIZZE_ACABAMENTO PORCELANATO 300X100 CM	projeto padrão	
+Material		.ACABAMENTO_Porcelanato 60x60 cm	VIZZE_ACABAMENTO PORCELANATO 60X60 CM	projeto padrão	
+Material		.ACABAMENTO_Porcelanato 90x90 cm	VIZZE_ACABAMENTO PORCELANATO 90X90 CM	template + projeto padrão	CONFLITO no template com: VZ-Acabamento Porcelanato 90x90 cm; CONFLITO no projeto padrão com: VZ-Acabamento Porcelanato 90x90 cm
+Material		VZ-Acabamento Porcelanato 90x90 cm	VIZZE_ACABAMENTO PORCELANATO 90X90 CM	template + projeto padrão	CONFLITO no template com: .ACABAMENTO_Porcelanato 90x90 cm; CONFLITO no projeto padrão com: .ACABAMENTO_Porcelanato 90x90 cm
+Material		VZ-Acabamento Preto	VIZZE_ACABAMENTO PRETO	template	
+Material		.ACABAMENTO_PVC Amarelo	VIZZE_ACABAMENTO PVC AMARELO	projeto padrão	
+Material		VZ-Acabamento Quartzo Cinza	VIZZE_ACABAMENTO QUARTZO CINZA	template	
+Material		.ACABAMENTO_Reboco	VIZZE_ACABAMENTO REBOCO	template + projeto padrão	CONFLITO no template com: VZ-Acabamento Reboco; CONFLITO no projeto padrão com: VZ-Acabamento Reboco
+Material		VZ-Acabamento Reboco	VIZZE_ACABAMENTO REBOCO	template + projeto padrão	CONFLITO no template com: .ACABAMENTO_Reboco; CONFLITO no projeto padrão com: .ACABAMENTO_Reboco
+Material		.ACABAMENTO_Seixo Rolado Cinza	VIZZE_ACABAMENTO SEIXO ROLADO CINZA	projeto padrão	
+Material		VZ-Acabamento Seixo Rolado Cinza	VIZZE_ACABAMENTO SEIXO ROLADO CINZA	template	
+Material		.ACABAMENTO_Tijolo Refratario 5 cm	VIZZE_ACABAMENTO TIJOLO REFRATARIO 5 CM	projeto padrão	
+Material		VZ-Acabamento Tijolo Refratario 5 cm	VIZZE_ACABAMENTO TIJOLO REFRATARIO 5 CM	template	
+Material		.ACABAMENTO_Tijolo Refratário 2,5 cm	VIZZE_ACABAMENTO TIJOLO REFRATÁRIO 2,5 CM	projeto padrão	
+Material		VZ-Acabamento Tijolo Refratário 2,5 cm	VIZZE_ACABAMENTO TIJOLO REFRATÁRIO 2,5 CM	template	
+Material		.ACABAMENTO_WEG_Amarelo	VIZZE_ACABAMENTO WEG AMARELO	projeto padrão	
+Material		.ACABAMENTO_WEG_Azul	VIZZE_ACABAMENTO WEG AZUL	projeto padrão	
+Material		.ACABAMENTO_WEG_Branco	VIZZE_ACABAMENTO WEG BRANCO	template + projeto padrão	
+Material		.ACABAMENTO_WEG_Cinza	VIZZE_ACABAMENTO WEG CINZA	projeto padrão	
+Material		.ACABAMENTO_WEG_Marfim	VIZZE_ACABAMENTO WEG MARFIM	projeto padrão	
+Material		.ACABAMENTO_WEG_Marrom	VIZZE_ACABAMENTO WEG MARROM	projeto padrão	
+Material		.ACABAMENTO_WEG_Preto	VIZZE_ACABAMENTO WEG PRETO	template + projeto padrão	
+Material		.ACABAMENTO_WEG_Rosa	VIZZE_ACABAMENTO WEG ROSA	projeto padrão	
+Material		.ACABAMENTO_WEG_Verde	VIZZE_ACABAMENTO WEG VERDE	projeto padrão	
+Material		.ACABAMENTO_WEG_Vermelho	VIZZE_ACABAMENTO WEG VERMELHO	template + projeto padrão	
+Material		VIZZE_Alumínio	VIZZE_ALUMÍNIO	projeto padrão	
+Material		VZ-Alumínio com Pintura Eletrostática Branca	VIZZE_ALUMÍNIO COM PINTURA ELETROSTÁTICA BRANCA	template	
+Material		VZ-Alumínio com Pintura Eletrostática Preta	VIZZE_ALUMÍNIO COM PINTURA ELETROSTÁTICA PRETA	template	
+Material		VZ-Amarelo Estacionamento	VIZZE_AMARELO ESTACIONAMENTO	template	
+Material		VZ-Arbusto Verde Claro	VIZZE_ARBUSTO VERDE CLARO	template	
+Material		VZ-Asfalto	VIZZE_ASFALTO	template	
+Material		VZ-Aço Cromado	VIZZE_AÇO CROMADO	template	
+Material		VZ-Aço Escovado	VIZZE_AÇO ESCOVADO	template	
+Material		.Aço inox	VIZZE_AÇO INOX	projeto padrão	
+Material		VZ-Branco	VIZZE_BRANCO	template + projeto padrão	
+Material		VZ-Buxinho Verde	VIZZE_BUXINHO VERDE	template	
+Material		VZ-Chapisco	VIZZE_CHAPISCO	template + projeto padrão	
+Material		VZ-Concregrama	VIZZE_CONCREGRAMA	template	
+Material		VZ-Concreto Laje	VIZZE_CONCRETO LAJE	template	
+Material		VZ-Emboço	VIZZE_EMBOÇO	template + projeto padrão	
+Material		VZ-Emissivo 3000K	VIZZE_EMISSIVO 3000K	template + projeto padrão	
+Material		VZ-Espelho	VIZZE_ESPELHO	template	
+Material		.estofado	VIZZE_ESTOFADO	projeto padrão	
+Material		.ESTRUTURA_Aço Galvanizado + Lã de Vidro	VIZZE_ESTRUTURA AÇO GALVANIZADO + LÃ DE VIDRO	projeto padrão	
+Material		VZ-Estrutura Aço Galvanizado + Lã de Vidro	VIZZE_ESTRUTURA AÇO GALVANIZADO + LÃ DE VIDRO	template	
+Material		VZ-Estrutura Concreto Moldado no Local	VIZZE_ESTRUTURA CONCRETO MOLDADO NO LOCAL	template	
+Material		.ESTRUTURA_Concreto, Moldado no Local	VIZZE_ESTRUTURA CONCRETO, MOLDADO NO LOCAL	template + projeto padrão	
+Material		VZ-Estrutura Tijolo Comum	VIZZE_ESTRUTURA TIJOLO COMUM	template + projeto padrão	
+Material		.ESTRUTURA_Tijolo, Comum	VIZZE_ESTRUTURA TIJOLO, COMUM	template + projeto padrão	
+Material		VZ-Fase Demolir	VIZZE_FASE DEMOLIR	template + projeto padrão	
+Material		VZ-Grama	VIZZE_GRAMA	template + projeto padrão	
+Material		VIZZE_Grama2	VIZZE_GRAMA2	projeto padrão	
+Material		VIZZE_Impermeabilização	VIZZE_IMPERMEABILIZAÇÃO	projeto padrão	
+Material		VZ-Impermeabilização	VIZZE_IMPERMEABILIZAÇÃO	template	
+Material		VZ-INT-MDF-Nogueira Pecan	VIZZE_INT-MDF-NOGUEIRA PECAN	template	
+Material		VZ-INT-METAL-Preto fosco	VIZZE_INT-METAL-PRETO FOSCO	template	
+Material		VZ-INT-Piso Tribeca Grey Satin	VIZZE_INT-PISO TRIBECA GREY SATIN	template	
+Material		VZ-Intertravado de concreto	VIZZE_INTERTRAVADO DE CONCRETO	template	
+Material		VZ-Jardim	VIZZE_JARDIM	template + projeto padrão	
+Material		VZ-Layout Branco	VIZZE_LAYOUT BRANCO	template + projeto padrão	
+Material		VZ-Layout Nude	VIZZE_LAYOUT NUDE	template + projeto padrão	
+Material		.madeira	VIZZE_MADEIRA	projeto padrão	
+Material		VZ-Madeira	VIZZE_MADEIRA	template	
+Material		VZ-MDF Nogueira	VIZZE_MDF NOGUEIRA	template	
+Material		.MEMBRANA_Manta de Polietileno Expandido	VIZZE_MEMBRANA MANTA DE POLIETILENO EXPANDIDO	projeto padrão	
+Material		VZ-Metal Cromado	VIZZE_METAL CROMADO	template	
+Material		VZ-Metal Dourado	VIZZE_METAL DOURADO	template + projeto padrão	
+Material		VZ-Metal Preto	VIZZE_METAL PRETO	template + projeto padrão	
+Material		VZ-Metal Preto Fosco	VIZZE_METAL PRETO FOSCO	template + projeto padrão	
+Material		VZ-Pedra Madeira Amarela	VIZZE_PEDRA MADEIRA AMARELA	template	
+Material		VIZZE_Pedras	VIZZE_PEDRAS	projeto padrão	
+Material		VZ-Pedras	VIZZE_PEDRAS	template	
+Material		VZ- Pintura na Cor Ouro Branco - Suvinil	VIZZE_PINTURA NA COR OURO BRANCO - SUVINIL	template	
+Material		VIZZE_Piscina	VIZZE_PISCINA	projeto padrão	
+Material		VZ-Piscina	VIZZE_PISCINA	template	
+Material		VZ-Piso Vinilico	VIZZE_PISO VINILICO	template + projeto padrão	
+Material		VZ-Piso Vinílico Madeleine 18,4x122,0cm	VIZZE_PISO VINÍLICO MADELEINE 18,4X122,0CM	template	
+Material		VZ-Podotátil Amarelo	VIZZE_PODOTÁTIL AMARELO	template	
+Material		VZ-Podotátil Vermelho	VIZZE_PODOTÁTIL VERMELHO	template	
+Material		VIZZE_Prainha	VIZZE_PRAINHA	projeto padrão	
+Material		VZ-Prainha	VIZZE_PRAINHA	template	
+Material		VZ-Preto	VIZZE_PRETO	template + projeto padrão	
+Material		VZ-Reboco	VIZZE_REBOCO	template + projeto padrão	
+Material		VZ-Spot Branco	VIZZE_SPOT BRANCO	template + projeto padrão	
+Material		VZ-Spot Preto	VIZZE_SPOT PRETO	template + projeto padrão	
+Material		.SUBSTRATO_Chapisco	VIZZE_SUBSTRATO CHAPISCO	template + projeto padrão	CONFLITO no template com: VZ-Substrato Chapisco; CONFLITO no projeto padrão com: VZ-Substrato Chapisco
+Material		VZ-Substrato Chapisco	VIZZE_SUBSTRATO CHAPISCO	template + projeto padrão	CONFLITO no template com: .SUBSTRATO_Chapisco; CONFLITO no projeto padrão com: .SUBSTRATO_Chapisco
+Material		.SUBSTRATO_Emboço	VIZZE_SUBSTRATO EMBOÇO	template + projeto padrão	CONFLITO no template com: VZ-Substrato Emboço; CONFLITO no projeto padrão com: VZ-Substrato Emboço
+Material		VZ-Substrato Emboço	VIZZE_SUBSTRATO EMBOÇO	template + projeto padrão	CONFLITO no template com: .SUBSTRATO_Emboço; CONFLITO no projeto padrão com: .SUBSTRATO_Emboço
+Material		VZ-Tecido cinza	VIZZE_TECIDO CINZA	template	
+Material		VZ-Tecido cortina rolo	VIZZE_TECIDO CORTINA ROLO	template	
+Material		VZ-Tecido marrom	VIZZE_TECIDO MARROM	template	
+Material		VZ-Tecido verde	VIZZE_TECIDO VERDE	template	
+Material		VZ-Telha Cerâmica	VIZZE_TELHA CERÂMICA	template	
+Material		VIZZE_Terra	VIZZE_TERRA	projeto padrão	
+Material		VZ-Terra	VIZZE_TERRA	template	
+Material		VZ-Textura Madeira	VIZZE_TEXTURA MADEIRA	template	
+Material		VZ-Tijolo	VIZZE_TIJOLO	template + projeto padrão	
+Material		VZ-Tijolo Refratário	VIZZE_TIJOLO REFRATÁRIO	template + projeto padrão	
+Material		VZ-Tramontina Cromado	VIZZE_TRAMONTINA CROMADO	template	
+Material		VZ-Tramontina Inox	VIZZE_TRAMONTINA INOX	template	
+Material		VIZZE_Veneziana	VIZZE_VENEZIANA	projeto padrão	
+Material		VZ-Veneziana	VIZZE_VENEZIANA	template	
+Material		VZ-Verde	VIZZE_VERDE	template	
+Material		.Vidro	VIZZE_VIDRO	projeto padrão	CONFLITO no projeto padrão com: VZ-Vidro, VIZZE_Vidro
+Material		VIZZE_Vidro	VIZZE_VIDRO	template + projeto padrão	CONFLITO no template com: VZ-Vidro; CONFLITO no projeto padrão com: VZ-Vidro, .Vidro
+Material		VZ-Vidro	VIZZE_VIDRO	template + projeto padrão	CONFLITO no template com: VIZZE_Vidro; CONFLITO no projeto padrão com: VIZZE_Vidro, .Vidro
+Material		VZ-Vidro Canelado	VIZZE_VIDRO CANELADO	template	
+Material		VZ-Árvore Verde Escuro	VIZZE_ÁRVORE VERDE ESCURO	template	
+WallType		VZ-Alvenaria (10cm)	VIZZE_ALVENARIA (10CM)	template	
+WallType		VZ-Alvenaria (15cm)	VIZZE_ALVENARIA (15CM)	template + projeto padrão	
+WallType		VZ-Alvenaria (20cm)	VIZZE_ALVENARIA (20CM)	template	
+WallType		VZ-Alvenaria (25cm)	VIZZE_ALVENARIA (25CM)	template	
+WallType		.ALVENARIA_10cm	VIZZE_ALVENARIA 10CM	projeto padrão	
+WallType		.ALVENARIA_15cm	VIZZE_ALVENARIA 15CM	projeto padrão	
+WallType		.ALVENARIA_20CM	VIZZE_ALVENARIA 20CM	projeto padrão	
+WallType		.ALVENARIA_25CM	VIZZE_ALVENARIA 25CM	projeto padrão	
+WallType		.ALVENARIA_EMPILHADA	VIZZE_ALVENARIA EMPILHADA	projeto padrão	
+WallType		VZ-Alvenaria Empilhada	VIZZE_ALVENARIA EMPILHADA	template	
+WallType		.ALVENARIA PISCINA (25CM)	VIZZE_ALVENARIA PISCINA (25CM)	projeto padrão	
+WallType		VZ-Alvenaria Piscina (25cm)	VIZZE_ALVENARIA PISCINA (25CM)	template	
+WallType		VZ-Alvenaria-15cm	VIZZE_ALVENARIA-15CM	projeto padrão	
+WallType		.GESSO_1.2cm	VIZZE_GESSO 1.2CM	projeto padrão	
+WallType		.GESSO_10cm	VIZZE_GESSO 10CM	projeto padrão	
+WallType		.GESSO ACARTONADO 10CM	VIZZE_GESSO ACARTONADO 10CM	projeto padrão	
+WallType		VZ-Gesso(1.2cm)	VIZZE_GESSO(1.2CM)	template	
+WallType		VZ-Gesso(10cm)	VIZZE_GESSO(10CM)	template	
+WallType		.REVESTIMENTO_30 mm	VIZZE_REVESTIMENTO 30 MM	projeto padrão	
+FloorType		VZ-Acabamento Asfalto	VIZZE_ACABAMENTO ASFALTO	template	
+FloorType		.ACABAMENTO_Borda de Piscina Atérmica	VIZZE_ACABAMENTO BORDA DE PISCINA ATÉRMICA	projeto padrão	
+FloorType		.ACABAMENTO_Cedrinho	VIZZE_ACABAMENTO CEDRINHO	projeto padrão	
+FloorType		VZ-Acabamento Cedrinho	VIZZE_ACABAMENTO CEDRINHO	template	
+FloorType		VZ-Acabamento Concregrama	VIZZE_ACABAMENTO CONCREGRAMA	template	
+FloorType		.ACABAMENTO_Floreira	VIZZE_ACABAMENTO FLOREIRA	projeto padrão	
+FloorType		VZ-Acabamento Floreira	VIZZE_ACABAMENTO FLOREIRA	template	
+FloorType		.ACABAMENTO_Fullget	VIZZE_ACABAMENTO FULLGET	projeto padrão	
+FloorType		VZ-Acabamento Grama	VIZZE_ACABAMENTO GRAMA	template	
+FloorType		.ACABAMENTO_Granito Bianco Artico	VIZZE_ACABAMENTO GRANITO BIANCO ARTICO	projeto padrão	
+FloorType		VZ-Acabamento Granito Bianco Artico	VIZZE_ACABAMENTO GRANITO BIANCO ARTICO	template	
+FloorType		.ACABAMENTO_Granito São Gabriel	VIZZE_ACABAMENTO GRANITO SÃO GABRIEL	projeto padrão	
+FloorType		VZ-Acabamento Granito São Gabriel	VIZZE_ACABAMENTO GRANITO SÃO GABRIEL	template	
+FloorType		.ACABAMENTO_Intertravado de concreto	VIZZE_ACABAMENTO INTERTRAVADO DE CONCRETO	projeto padrão	
+FloorType		VZ-Acabamento Intertravado de Concreto	VIZZE_ACABAMENTO INTERTRAVADO DE CONCRETO	template	
+FloorType		VZ-Acabamento Laje Pav Superior-14cm	VIZZE_ACABAMENTO LAJE PAV SUPERIOR-14CM	template	
+FloorType		VZ-Acabamento Laje Pav Superior-20cm	VIZZE_ACABAMENTO LAJE PAV SUPERIOR-20CM	template	
+FloorType		VZ-Acabamento Laje Pav Térreo-10cm	VIZZE_ACABAMENTO LAJE PAV TÉRREO-10CM	template	
+FloorType		.ACABAMENTO_Laminado-29,2x135,7 cm	VIZZE_ACABAMENTO LAMINADO-29,2X135,7 CM	projeto padrão	
+FloorType		VZ-Acabamento Laminado-29,2x135,7cm	VIZZE_ACABAMENTO LAMINADO-29,2X135,7CM	template	
+FloorType		.ACABAMENTO_Pedra Cinza Andorinha	VIZZE_ACABAMENTO PEDRA CINZA ANDORINHA	projeto padrão	
+FloorType		VZ-Acabamento Pedra Cinza Andorinha	VIZZE_ACABAMENTO PEDRA CINZA ANDORINHA	template	
+FloorType		.ACABAMENTO_Pedra Goiana	VIZZE_ACABAMENTO PEDRA GOIANA	projeto padrão	
+FloorType		VZ-Acabamento Pedra Goiana	VIZZE_ACABAMENTO PEDRA GOIANA	template	
+FloorType		.ACABAMENTO_Pingadeira	VIZZE_ACABAMENTO PINGADEIRA	projeto padrão	
+FloorType		VZ-Acabamento Pingadeira	VIZZE_ACABAMENTO PINGADEIRA	template	
+FloorType		.ACABAMENTO_Piscina-12cm	VIZZE_ACABAMENTO PISCINA-12CM	projeto padrão	
+FloorType		VZ-Acabamento Piscina-12cm	VIZZE_ACABAMENTO PISCINA-12CM	template	
+FloorType		VZ-Acabamento Porcelanato 100x100cm	VIZZE_ACABAMENTO PORCELANATO 100X100CM	template	
+FloorType		.ACABAMENTO_Porcelanato 300x100 cm	VIZZE_ACABAMENTO PORCELANATO 300X100 CM	projeto padrão	
+FloorType		.ACABAMENTO_Porcelanato 90x90 cm	VIZZE_ACABAMENTO PORCELANATO 90X90 CM	projeto padrão	
+FloorType		VZ-Acabamento Porcelanato 90x90cm	VIZZE_ACABAMENTO PORCELANATO 90X90CM	template + projeto padrão	
+FloorType		VZ-Acabamento Prainha 12cm	VIZZE_ACABAMENTO PRAINHA 12CM	template	
+FloorType		.ACABAMENTO_Prainha-12 cm	VIZZE_ACABAMENTO PRAINHA-12 CM	projeto padrão	
+FloorType		.ACABAMENTO_Seixo Rolado Cinza	VIZZE_ACABAMENTO SEIXO ROLADO CINZA	projeto padrão	
+FloorType		VZ-Acabamento Seixo Rolado Cinza	VIZZE_ACABAMENTO SEIXO ROLADO CINZA	template	
+FloorType		.ACABAMENTO_Soleira	VIZZE_ACABAMENTO SOLEIRA	projeto padrão	
+FloorType		VZ-Acabamento Soleira	VIZZE_ACABAMENTO SOLEIRA	template	
+FloorType		VZ-Acabamento Vinílico 18,4x122,00cm (Intertravado)	VIZZE_ACABAMENTO VINÍLICO 18,4X122,00CM (INTERTRAVADO)	template	
+FloorType		VZ-Acabamento Vinílico 18,4x122,00cm (Intertravado) 2	VIZZE_ACABAMENTO VINÍLICO 18,4X122,00CM (INTERTRAVADO) 2	projeto padrão	
+FloorType		.ACABAMENTO_VINÍLICO MADELEINE 18,4 X 122,00 CM (INTERTRAVADO)	VIZZE_ACABAMENTO VINÍLICO MADELEINE 18,4 X 122,00 CM (INTERTRAVADO)	projeto padrão	
+FloorType		.ESTRUTURA_Laje base móveis -15CM	VIZZE_ESTRUTURA LAJE BASE MÓVEIS -15CM	projeto padrão	
+FloorType		.ESTRUTURA_Laje base móveis -7cm	VIZZE_ESTRUTURA LAJE BASE MÓVEIS -7CM	projeto padrão	
+FloorType		.ESTRUTURA_Laje Pav Superior-14cm	VIZZE_ESTRUTURA LAJE PAV SUPERIOR-14CM	projeto padrão	
+FloorType		.ESTRUTURA_Laje Pav Térreo-10cm	VIZZE_ESTRUTURA LAJE PAV TÉRREO-10CM	projeto padrão	
+FloorType		.EXTERNO_Asfalto	VIZZE_EXTERNO ASFALTO	projeto padrão	
+FloorType		.EXTERNO_Grama	VIZZE_EXTERNO GRAMA	projeto padrão	
+FloorType		.EXTERNO_Grama Preenchida	VIZZE_EXTERNO GRAMA PREENCHIDA	projeto padrão	
+FloorType		.EXTERNO_Pisograma-10cm	VIZZE_EXTERNO PISOGRAMA-10CM	projeto padrão	
+CeilingType		VZ-Forro de Gesso com Junta Paulista	VIZZE_FORRO DE GESSO COM JUNTA PAULISTA	template	
+CeilingType		VZ-Forro Genérico	VIZZE_FORRO GENÉRICO	template	
+CeilingType		VZ-Lambril de Madeira	VIZZE_LAMBRIL DE MADEIRA	template	

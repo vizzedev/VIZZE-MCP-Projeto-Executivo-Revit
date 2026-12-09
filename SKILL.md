@@ -67,17 +67,17 @@ fachadas ou perspectivas antes da planta executiva estar anotada e aprovada.
   - Família gerada pela skill: cote pelos **planos de referência nomeados** (`GetReferenceByName`/`GetReferences`), nunca pelas
     faces da geometria — o Revit descarta ou mede errado.
 - Projeções no executivo (`06_projecoes.cs` [planta; "refazer"]): paredes do pavimento de cima e borda da laje de cima
-  ("VZ-Projeção Pav. Superior/Inferior", texto PROJEÇÃO PAV. SUPERIOR) e contorno externo da cobertura (estilo de cobertura,
-  senão "VZ-Projeção Preta"; PROJEÇÃO COBERTURA / (MARQUISE) quando passa da laje), tudo tracejado e sem os trechos sobre
+  ("VIZZE_PROJEÇÃO PAV. SUPERIOR/INFERIOR", texto PROJEÇÃO PAV. SUPERIOR) e contorno externo da cobertura (estilo de cobertura,
+  senão "VIZZE_PROJEÇÃO PRETA"; PROJEÇÃO COBERTURA / (MARQUISE) quando passa da laje), tudo tracejado e sem os trechos sobre
   paredes. Paredes de cima desalinhadas poucos cm das de baixo geram linha solta: pergunte se alinha.
 - **Nível CALÇADA = topo da laje da calçada modelada.** Confira antes do meio-fio: no piloto de 19/11/2026 o nível estava em
   −1,45 m e a laje em 0,00 — o meio-fio saiu enterrado e a laje não foi achada. `06_meio_fio.cs` agora para com erro nesse caso.
 - Meio-fio e rebaixo (`06_meio_fio.cs` ["<início>:<pleno>"; opções]): pergunte o comprimento do rebaixo de veículos (mínimo
-  3,00 m de trecho pleno) e a distância da divisa esquerda (olhando da rua). A skill gera a família "VZ-Meio-Fio com Rebaixo"
+  3,00 m de trecho pleno) e a distância da divisa esquerda (olhando da rua). A skill gera a família "VIZZE_MEIO-FIO COM REBAIXO"
   (guia 10 cm, espelho 15 cm, sarjeta 30 cm, rampa 1,00 m na calçada em TRAPÉZIO com abas triangulares de 0,456 m na guia,
   material da calçada sem hachura e branco 255,255,254), refaz a laje da calçada com o recorte em trapézio, recria a cota de
   nível da calçada e põe o asfalto 15 cm abaixo. A família do template "Calçada, Meio-Fio, Rua" não acompanha os parâmetros: não use.
-- Acesso: símbolo "VZ-Acesso Veículos"/"VZ-Acesso Pedestres" na calçada apontando para o lote — `06_acessos.cs`
+- Acesso: símbolo "VIZZE_ACESSO VEÍCULOS"/"VIZZE_ACESSO PEDESTRES" na calçada apontando para o lote — `06_acessos.cs`
   [vista; "veiculos=<m>;pedestres=<m>" a partir da divisa esquerda olhando da rua]. A seta da família aponta para +Y: o script
   gira para dentro do lote, centra a 0,45 m da divisa (fora da rampa) e tira o identificador da CALÇADA de cima da rampa.
   Sem "veiculos", usa o centro do rebaixo do meio-fio da skill.
@@ -93,7 +93,7 @@ fachadas ou perspectivas antes da planta executiva estar anotada e aprovada.
   folha é pulada e o teste não vale): no piloto, com o lote certo, térreo e superior passaram a caber na 1/N.
 - Cota de nível em **todas** as plantas (layout e executivo) entre o nome do ambiente e a área: 1,4 mm no papel abaixo do
   ponto do identificador, alinhada a ele.
-- Grama colorida também no executivo: o filtro "VZ-GRAMA PREENCHIDA" pega todo tipo de piso com "Grama" no nome (menos
+- Grama colorida também no executivo: o filtro "VIZZE_GRAMA PREENCHIDA" pega todo tipo de piso com "Grama" no nome (menos
   pisograma/concregrama). Se a grama sair branca, confira a regra do filtro.
 - Ambientes abertos (varanda, sacada, garagem): crie o ambiente (pergunte o nome) — as portas para eles contam como vão externo.
 - Conferência do modelo (fase 3): face externa dos muros na divisa e paredes da casa sem sobrepor os muros. Se a casa não
@@ -105,7 +105,7 @@ Toda rotina vale para casas de um ou mais pavimentos ("PAV. X N.A" com ambientes
 - Cotas externas em todos os pavimentos, pela regra do escritório: 3 linhas por fora dos muros do lote, de divisa a divisa.
   O lote vem do térreo; no superior, as divisas precisam aparecer na vista (linhas de propriedade ou subposição do térreo).
 - Cortes: cadeia vertical por ambiente, até a laje acima dele; à esquerda, piso acabado de cada pavimento + topo.
-- **Terra nos cortes:** entre o nível do térreo e o nível CALÇADA, todo corte leva região "VZ-Terra" na largura do lote
+- **Terra nos cortes:** entre o nível do térreo e o nível CALÇADA, todo corte leva região "VIZZE_TERRA" na largura do lote
   (de divisa a divisa; topo no TERREO N.O se existir). Pergunte a cota da calçada em relação ao térreo (ex.: −0,30 m) e rode
   `05_terra_cortes.cs` [vistas; cota; "refazer"]: move o nível CALÇADA, passa calçada e asfalto para ele e baixa o recorte
   dos cortes. Rode de novo ("refazer") sempre que criar ou mover um corte.
@@ -135,26 +135,26 @@ Valem por cima do que `02_proposta.cs` e `06_cotar_pranchas.cs` (modo `layout`) 
   inclusive as do lote. Corrigido (19/11/2026): "refazer" só apaga as cotas do tipo da rotina. Mesmo assim, rode
   `02_cotas_lote.cs` por último e confira as quatro cotas do lote na imagem.
 - **Identificador com nível** também no layout: `06_anotar_planta.cs` [planta; "ambientes;niveis"].
-- **Cotas internas justas às paredes:** largura e comprimento de cada ambiente (tipo "VZ-Cota Interna") com a linha de cota
+- **Cotas internas justas às paredes:** largura e comprimento de cada ambiente (tipo "VIZZE_COTA INTERNA") com a linha de cota
   a **0,20 m** da face de uma das paredes (horizontal junto à parede de cima, vertical junto à da esquerda), correndo ao
-  longo dela — nunca no meio do ambiente nem do lote. Assim o topo do número fica justo à parede. "VZ-Cota Interna" é
+  longo dela — nunca no meio do ambiente nem do lote. Assim o topo do número fica justo à parede. "VIZZE_COTA INTERNA" é
   cota **ordenada**: o Revit não deixa mover o texto (`TextPosition` falha) e ele fica na ponta, junto à parede lateral;
   "Deslocamento do texto" do tipo deve ficar em 0 (valores maiores empurram o número para dentro da parede). Para afastar o
   número da parede lateral é preciso mudar o tipo de cota — decisão do escritório, não da skill.
 - **Cota do lote por fora, próxima dos muros, em TODOS os lados** (frente, laterais e fundos) — rotina
   `scripts/02_cotas_lote.cs` (`[vistas]`, `"refazer"`; padrão: todas as plantas com LAYOUT ou IMPLANTA no nome). Uma cota
   por lado, por fora da linha de divisa e **próxima dos muros**: **0,40 m** da divisa nas plantas 1:50 e **0,50 m** na implantação 1:100 (≈ 8 e 5 mm no
-  papel), nas plantas de layout e na implantação, com o tipo de cota da escala da vista (ex.: "VZ-Cota 1-50"). Recorte das
+  papel), nas plantas de layout e na implantação, com o tipo de cota da escala da vista (ex.: "VIZZE_COTA 1-50"). Recorte das
   plantas só o necessário para caber a cota (~0,9 m além da divisa) e o mesmo recorte em todos os pavimentos, para
   continuarem alinhados na folha.
 - **Símbolo de norte DENTRO DAS VISTAS, nunca na folha** (regra do arquiteto, 23/11/2026; substitui a de 19/11): a família
-  de anotação "VZ-Norte" vai **em cada planta** — implantação (layout e executiva), plantas baixas executivas de todos os
+  de anotação "VIZZE_NORTE" vai **em cada planta** — implantação (layout e executiva), plantas baixas executivas de todos os
   pavimentos, plantas de layout e cobertura — sempre e obrigatoriamente. Rotina: `06_norte_vistas.cs` [vistas; cardeal da
   frente; "refazer"]: gira pelo cardeal e pela posição da frente na vista (frente ao Norte e à direita da vista = −90°),
   põe junto à quina do lote do lado da rua **por fora das cotas** (~22 mm de papel além da cota mais externa, ~20 mm além
   da divisa), amplia o recorte para conter o norte, repõe as vistas na folha pelo canto superior esquerdo e apaga nortes
   soltos nas folhas. `06_norte.cs` (norte nas folhas) está **obsoleto**.
-- **Nível do piso em cada ambiente:** cota de nível (tipo "VZ-Nível Planta") na face superior do piso do ambiente,
+- **Nível do piso em cada ambiente:** cota de nível (tipo "VIZZE_NÍVEL PLANTA") na face superior do piso do ambiente,
   posicionada **entre o nome do ambiente e os valores de área** do identificador.
 - **Nome da rua na implantação** (padrão Família Agra, `PROJETO_REFERENCIA/FAMILIA AGRA - ARQ.pdf`, folha 1/7): o nome da
   rua da frente em texto grande (~4,5–5 mm no papel), **paralelo à testada**, **justo à calçada** (logo depois do
@@ -198,7 +198,7 @@ Valem para a implantação de layout (fase 2), para as regiões de área (fase 8
 - **Área ocupada** = projeção da edificação = união das áreas construídas dos pavimentos (com a mesma regra dos 1,5 m);
   TO = ocupada ÷ área do lote.
 - **Implantação de layout:** mostra as áreas construídas de **cada pavimento**, cada uma com a sua hachura
-  ("VZ-Área Construída Pavimento Térreo", "VZ-Área Construída Pavimento Superior"), sobrepostas; sem contorno grosso de
+  ("VIZZE_ÁREA CONSTRUÍDA PAVIMENTO TÉRREO", "VIZZE_ÁREA CONSTRUÍDA PAVIMENTO SUPERIOR"), sobrepostas; sem contorno grosso de
   projeção. A legenda "IMPLANTAÇÃO LAYOUT" vem do template com valores de outro projeto: atualize área de cada pavimento,
   área do terreno, área ocupada (m² e %) e área total construída; confira se a amostra de cada pavimento usa a hachura
   certa (no template a do superior vem com a do térreo) e corrija "PÁVIMENTO" → "PAVIMENTO".
@@ -207,7 +207,7 @@ Valem para a implantação de layout (fase 2), para as regiões de área (fase 8
   já determinados (textos achados pelo conteúdo, não por Id); grava PAV. TÉRREO/SUPERIOR, ÁREA CONSTRUÍDA/OCUPADA/
   PERMEÁVEL/PISCINA e as taxas nas Informações do projeto. Parâmetros: `[vista]`, `[legenda]`, `"simular"`. Não edite a
   legenda à mão.
-  - **Área permeável = piso de grama** (pisos com "GRAMA" no nome) dentro do lote, hachura "VZ-Área Permeável"; na
+  - **Área permeável = piso de grama** (pisos com "GRAMA" no nome) dentro do lote, hachura "VIZZE_ÁREA PERMEÁVEL"; na
     legenda: "ÁREA PERMEÁVEL" / "A = x M²" / "y%" (o mínimo exigido só entra se o questionário trouxer a TP da zona).
   - **Sem piscina no projeto** (nenhum piso "PISCINA" no lote): a amostra e os textos da piscina **não aparecem** na
     legenda (ocultos na vista; voltam sozinhos se a piscina for modelada).
@@ -243,7 +243,7 @@ Rotina: `07_tabelas_esquadrias.cs` ["refazer" sobrescreve o que já estiver pree
 - **Nada vazio:** ABERTURA e MATERIAL são parâmetros de instância que o template não preenche. Preencha a partir do modelo,
   nunca inventando: abertura pelo nome da família (PIVOTANTE, DE GIRO, DE CORRER; janela com "NJ Abertura Central" =
   "DE CORRER - n FOLHAS MÓVEIS"); material pelos parâmetros de material do tipo (Material Porta/Janela/Vidro, maçaneta,
-  fechadura), sem o prefixo "VZ-". O que não estiver no modelo vira pendência no relatório.
+  fechadura), sem o prefixo do escritório ("VIZZE_" ou o antigo "VZ-"). O que não estiver no modelo vira pendência no relatório.
 - **Sem quebra errada:** nenhum cabeçalho pode quebrar no meio da palavra ("LARG URA", "P0 2"). Larguras (mm): janelas
   ID 14 | LARGURA 29 | ALTURA 24 | PEITORIL 27 | QTD. 17 | ABERTURA 52 | MATERIAL 50 | AMBIENTE 60; portas ID 14 |
   LARGURA 29 | ALTURA 24 | QTD. 17 | ABERTURA 30 | MATERIAL 96 | AMBIENTE 85. Confira na imagem exportada.
@@ -256,11 +256,11 @@ Rotina: `07_tabelas_esquadrias.cs` ["refazer" sobrescreve o que já estiver pree
   e o total, a 10 e 18 mm de papel da face externa. Do lado da rua, as linhas ficam **depois da guia/sarjeta**, nunca entre
   a platibanda e a divisa. Tipo de cota da escala da vista.
 - **Inclinação e tipo em cada água** (regra do arquiteto, 27/11/2026): `06_inclinacao_telhado.cs` [vistas; "refazer"]
-  (menu 4.5; roda também na folha da cobertura). Em cada água (face de cima inclinada): símbolo **"VZ-Inclinação Telhado
-  ESC 1/50"** (1/100 em vista 1:100) no ponto mais afastado das bordas, com a **ponta do triângulo no sentido do caimento**;
+  (menu 4.5; roda também na folha da cobertura). Em cada água (face de cima inclinada): símbolo **"VIZZE_INCLINAÇÃO DE TELHADO
+  1-50"** (1-100 em vista 1:100) no ponto mais afastado das bordas, com a **ponta do triângulo no sentido do caimento**;
   o texto nunca fica de cabeça para baixo (gira até 90° e troca o lado da ponta com Acima/Abaixo). O valor é o tipo do símbolo
   ("5%", parâmetro de tipo Inclinação) — cria o tipo se faltar. **Sempre junto, logo abaixo e centralizado:** identificador
-  de telhado "VZ-Anotação Telhado : Descrição" (sem chamada), que mostra a **Descrição do tipo** do telhado (ex. "TELHA
+  de telhado "VIZZE_ANOTAÇÃO TELHADO : Descrição" (sem chamada), que mostra a **Descrição do tipo** do telhado (ex. "TELHA
   METÁLICA SANDUÍCHE") — tipo sem Descrição sai vazio: preencha. "CUMEEIRA" sobre a cumeeira.
   Anotações genéricas e identificadores não têm Comentários: "refazer" apaga todos os símbolos de inclinação e esses
   identificadores da vista (inclusive os colocados à mão).
@@ -271,8 +271,8 @@ Rotina: `07_tabelas_esquadrias.cs` ["refazer" sobrescreve o que já estiver pree
   tipo do template ("Calha Metálica") por borda baixa do esboço (bordas que definem inclinação), na aresta **de cima** do
   beiral (a de baixo duplica); referências coletadas depois de qualquer troca de tipo do telhado. Calhas = categoria
   `OST_Gutter` (não use `OfClass(Gutter)`). Se a calha cair dentro da platibanda, `HorizontalFlip()` — fica encostada na
-  face interna, sob a borda do telhado (confira num corte). Na planta: identificador "VZ-Anotação Calha" e faixa
-  "VZ-Calha Metálica" (ciano), porque a calha fica sob o telhado. Condutores (descidas): pergunte ao arquiteto.
+  face interna, sob a borda do telhado (confira num corte). Na planta: identificador "VIZZE_ANOTAÇÃO CALHA" e faixa
+  "VIZZE_CALHA METÁLICA" (ciano), porque a calha fica sob o telhado. Condutores (descidas): pergunte ao arquiteto.
 
 ## Lições do projeto teste de 2 pavimentos (23 e 27/11/2026)
 - **Ao criar uma folha, as vistas dela vão junto** (regra do arquiteto, 27/11/2026): `05_montar_folhas_gerais.cs`,
@@ -292,15 +292,15 @@ Rotina: `07_tabelas_esquadrias.cs` ["refazer" sobrescreve o que já estiver pree
 - **Região de recorte sempre oculta** em todas as vistas (regra do arquiteto, 30/11/2026); o recorte continua valendo. O Revit
   cria cortes e elevações com ela visível: `05_criar_vistas_folha.cs` oculta em todas antes de montar as folhas.
 - **Caixa de corte invisível nas perspectivas** (30/11/2026): categoria "Caixas de corte" oculta no modelo de vista
-  VZ-MODELAGEM FACHADA (ele controla V/G; a vista sozinha não aceita).
+  VIZZE_MODELAGEM FACHADA (ele controla V/G; a vista sozinha não aceita).
 - **Cortes** (30/11/2026, `06_anotar_cortes.cs` — menu 5.2 cotas, 5.3 identificação, 5.5 ambientes e níveis):
   cotas internas INTEGRAIS (uma cadeia por alinhamento, do piso do térreo até a cobertura, sem quebrar por pavimento; sob
   telhado inclinado termina no nível COBERTURA); cotas externas piso → topo do muro → alvenaria mais alta (platibanda),
   4 mm depois do muro/divisa e ANTES dos símbolos dos níveis (as pontas das linhas de nível da vista vão para fora o bastante
   para o texto do nível não cruzar as cotas); todos os níveis com símbolo do MESMO lado (nível desenhado ao contrário, como a
   CALÇADA, ficava do lado oposto); níveis a menos de 4 mm um do outro: só um mostra o nome (N.A > pavimento > demais);
-  ambientes: "VZ-Identificador de Ambiente Corte" e nível "VZ-Nível Corte" CENTRALIZADOS, um embaixo do outro; "PISO …"
-  junto da parede esquerda; materiais com IDENTIFICADOR DE MATERIAL ("VZ-Identificador de Material Corte", mostra a
+  ambientes: "VIZZE_IDENTIFICADOR DE AMBIENTE CORTE" e nível "VIZZE_NÍVEL CORTE" CENTRALIZADOS, um embaixo do outro; "PISO …"
+  junto da parede esquerda; materiais com IDENTIFICADOR DE MATERIAL ("VIZZE_IDENTIFICADOR DE MATERIAL CORTE", mostra a
   Descrição do material — preencha a Descrição) — o Revit só resolve o texto na vista ABERTA e conforme onde o
   identificador nasce: a rotina abre cada corte e testa posições até o texto ser a Descrição esperada; calha usa o
   identificador de calha (ela é presa ao telhado); laje da calçada não entra. Muro = parede cortada que não delimita
@@ -312,7 +312,7 @@ Rotina: `07_tabelas_esquadrias.cs` ["refazer" sobrescreve o que já estiver pree
   nenhum (ex.: RESPALDO) fica fora. Linha do nível de ponta a ponta; símbolo e nome TODOS à esquerda; N.O sem símbolo;
   coincidentes só um (N.A > pavimento > demais). Cotas verticais externas dos dois lados, 4 mm depois do desenho: piso do
   térreo → topo do muro (se houver) → piso de cada pavimento (N.A) → alvenaria mais alta; linha total à esquerda 8 mm
-  depois; depois dela o símbolo do nível. Materiais: um "VZ-Identificador de Material Corte" por material VISÍVEL (raio a
+  depois; depois dela o símbolo do nível. Materiais: um "VIZZE_IDENTIFICADOR DE MATERIAL CORTE" por material VISÍVEL (raio a
   partir do plano da fachada: face escondida não conta) em paredes, muros, platibanda, telhado, borda de laje/beiral,
   pingadeira, rufo, guarda-corpo, caixa d'água/boiler; calha com o identificador de calha; coluna à direita, 15 mm depois
   da cadeia da direita, na ordem da altura. Na ELEVAÇÃO o identificador lê o material no ponto onde nasce SÓ se nascer sem
@@ -337,7 +337,7 @@ Rotina: `07_tabelas_esquadrias.cs` ["refazer" sobrescreve o que já estiver pree
   situação (`05_situacao.cs`, se houver lote, rua e esquina), cortes A–D se não houver nenhum, 4 fachadas se não houver
   nenhuma, perspectivas (as laterais precisam só da FACHADA FRONTAL), terra nos cortes, elevações de iluminação e
   ampliações de paginação dos ambientes listados nos campos do menu. Depois a montagem posiciona tudo.
-- **Escala de cortes e fachadas = 1:50**, imposta pelos modelos de vista do escritório (VZ-CORTE EXECUTIVO e VZ-ELEVAÇÃO
+- **Escala de cortes e fachadas = 1:50**, imposta pelos modelos de vista do escritório (VIZZE_CORTE EXECUTIVO e VIZZE_ELEVAÇÃO
   FACHADA controlam a escala; o parâmetro 75 dos scripts não vale). Não altere o modelo de vista. Na folha 4/7, se as
   fachadas não cabem empilhadas, `05_montar_folhas.cs` usa **grade 2 × 2** (laterais em cima, frontal e posterior embaixo)
   e as perspectivas na coluna acima do carimbo; se nem assim couber, avisa para dividir em duas folhas.

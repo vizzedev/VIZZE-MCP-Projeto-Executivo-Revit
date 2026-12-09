@@ -11,7 +11,7 @@
 // parameters[3] = (opcional, só "aplicar") caminho para "Salvar como" depois de renomear (não sobrescreve arquivo existente)
 // parameters[4] = (opcional) classes a tratar, separadas por ";" (padrão: todas). Ex.: "DimensionType;TextNoteType"
 // Classes: DimensionType, SpotDimensionType, TextNoteType, Family, FamilySymbol, FilledRegionType, LineStyle, FillPattern,
-//          LinePattern, ViewTemplate, ViewFilter, ViewFamilyType.
+//          LinePattern, ViewTemplate, ViewFilter, ViewFamilyType, Material, WallType, FloorType, CeilingType, RoofType.
 // Estilo de linha não tem renomear na API: cria o estilo novo com a mesma cor, espessura e padrão, passa para ele as linhas e
 // apaga o antigo. Se a borda de alguma região preenchida usa o antigo, ele fica (a API não troca o estilo dessas bordas).
 // Conflito (já existe outro item com o nome novo, ou dois antigos indo para o mesmo novo): não renomeia, só avisa.
@@ -61,6 +61,11 @@ var porClasse = new Dictionary<string, List<Element>> {
     { "ViewTemplate", Todos(typeof(View)).Where(v => ((View)v).IsTemplate).ToList() },
     { "ViewFilter", Todos(typeof(ParameterFilterElement)) },
     { "ViewFamilyType", Todos(typeof(ViewFamilyType)) },
+    { "Material", Todos(typeof(Material)) },
+    { "WallType", Todos(typeof(WallType)) },
+    { "FloorType", Todos(typeof(FloorType)) },
+    { "CeilingType", Todos(typeof(CeilingType)) },
+    { "RoofType", Todos(typeof(RoofType)) },
 };
 // grupo de unicidade: para cotas e tipos de vista o Revit exige nome único só dentro da mesma família de sistema
 Func<string, Element, string> Grupo = (cl, e) => {

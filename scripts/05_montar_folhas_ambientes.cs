@@ -91,7 +91,7 @@ var vistas = new FilteredElementCollector(document).OfClass(typeof(View)).Cast<V
 var emFolha = new HashSet<ElementId>(new FilteredElementCollector(document).OfClass(typeof(Viewport)).Cast<Viewport>().Select(vp => vp.ViewId));
 var tiposVp = new FilteredElementCollector(document).OfClass(typeof(ElementType)).Cast<ElementType>().Where(t => t.get_Parameter(BuiltInParameter.VIEWPORT_ATTR_SHOW_LABEL) != null).ToList();
 var comTitulo = tiposVp.FirstOrDefault(t => t.Name == "Title w Line"); var semTitulo = tiposVp.FirstOrDefault(t => t.Name == "SEM TITULO");
-var carimbo = new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_TitleBlocks).OfClass(typeof(FamilySymbol)).Cast<FamilySymbol>().FirstOrDefault(f => f.FamilyName.Contains("Executivo Arquitetônico"));
+var carimbo = new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_TitleBlocks).OfClass(typeof(FamilySymbol)).Cast<FamilySymbol>().FirstOrDefault(f => f.FamilyName.ToUpper().Contains("EXECUTIVO ARQUITETÔNICO"));
 if (carimbo == null) return "ERRO: carimbo Executivo Arquitetônico não encontrado";
 var molhados = new[] { "WC", "BANHEIRO", "LAVABO", "LAVATÓRIO", "LAVATORIO", "BANHO" };
 // pavimento da planta geral: faixa de altura [nível, próximo nível com ambientes)

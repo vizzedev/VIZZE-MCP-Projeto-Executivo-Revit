@@ -12,7 +12,7 @@ as chaves por função para os scripts estão em `config/nomenclatura.json`.
 "Horizontal"), estilos de linha entre `< >`, famílias `M_…`, padrões de preenchimento e de linha do Revit, filtros por
 disciplina `ACB__`, `ARQ__`, `ELE__`… (já seguem um código próprio), organizações do navegador (os scripts
 05_folha_destino, 05_limpar_folhas e 09_montar_folhas_det procuram "GRUPO VIZZE" e "VISTAS"), família "TITULO VIEWPORT :
-CASTRO_…" (de terceiro). **Fora desta rodada:** materiais (95 `VZ-` e 15 com ponto) e tipos de parede, piso, forro e telhado.
+CASTRO_…" (de terceiro). Materiais e tipos de parede, piso, forro e telhado do escritório também entram (pedido do Vizze, 09/12).
 
 ## Resultado no template (09/12/2026)
 
@@ -21,8 +21,22 @@ simulação com 673 nomes a mudar e 0 conflitos; aplicado e salvo como `TEMPLATE
 (8 tipos de cota, 3 cotas de ponto, 13 tipos de texto, 298 famílias, 233 tipos de família, 21 regiões, 16 estilos de
 linha, 9 padrões de preenchimento, 1 padrão de linha, 49 modelos de vista, 19 filtros, 3 tipos de vista).
 Conferido depois de salvar: nenhuma família, tipo de anotação, região, estilo ou modelo de vista com `VZ-` ou ponto na
-frente; ficam com `VZ-` só os 37 tipos de parede, piso e forro (fora desta rodada). Nenhuma borda de região preenchida
-usava os estilos de linha recriados. **Os scripts já leem a nomenclatura nova** (09/12/2026): cada rotina procura primeiro o nome `VIZZE_` e depois os antigos, na ordem de `config/nomenclatura.json`; quando só acha um nome antigo, usa e avisa no relatório ("nome antigo em uso"). Sem o json por perto (usuários que recebem as rotinas pelo suplemento), vale a mesma lista escrita dentro do script. Modelos de vista são comparados sem o prefixo (`VZ-PLANTA BAIXA EXECUTIVO`, `.VIZZE_PLANTA BAIXA_Executivo` e `VIZZE_PLANTA BAIXA EXECUTIVO` são o mesmo modelo). O que as rotinas criam (região do lote, hachura, estilo de recuo, família do meio-fio) já nasce com o nome novo. A troca do master pelo v2 continua sendo decisão do escritório.
+frente. Na segunda passada (resto do modelo) entraram materiais e tipos de parede, piso, forro e telhado. Nenhuma borda de região preenchida
+usava os estilos de linha recriados. Os scripts já aceitam os nomes novos (ver Scripts).
+
+**Segunda passada (resto do modelo):** +130 no v2 — 97 materiais, 8 tipos de parede, 22 de piso, 3 de forro. Ficaram com o
+nome antigo 7 pares de materiais duplicados (mesmo material com `.ACABAMENTO_…`/`.SUBSTRATO_…` e `VZ-Acabamento …`/
+`VZ-Substrato …`, e `VIZZE_Vidro`/`VZ-Vidro`): é preciso escolher qual fica antes de unificar (ver Conflitos).
+
+## Scripts
+
+Os scripts já leem a nomenclatura nova (09/12/2026): cada rotina procura primeiro o nome `VIZZE_` e depois os antigos,
+na ordem de `config/nomenclatura.json`; quando só acha um nome antigo, usa e avisa no relatório ("nome antigo em uso").
+Sem o json por perto (usuários que recebem as rotinas pelo suplemento), vale a mesma lista escrita dentro do script.
+Modelos de vista são comparados sem o prefixo (`VZ-PLANTA BAIXA EXECUTIVO`, `.VIZZE_PLANTA BAIXA_Executivo` e
+`VIZZE_PLANTA BAIXA EXECUTIVO` são o mesmo modelo). Carimbos são procurados sem diferenciar maiúsculas. O que as rotinas
+criam (região do lote, hachura, estilo de recuo, família do meio-fio) já nasce com o nome novo. A troca do master pelo
+v2 continua sendo decisão do escritório.
 
 ## Resumo da tabela
 
@@ -40,7 +54,11 @@ usava os estilos de linha recriados. **Os scripts já leem a nomenclatura nova**
 | Modelo de vista | 86 |
 | Filtro | 20 |
 | Tipo de vista | 4 |
-| **Total** | **960** |
+| Material | 150 |
+| Tipo de parede | 19 |
+| Tipo de piso | 49 |
+| Tipo de forro | 3 |
+| **Total** | **1181** |
 
 ## Conflitos (decidir antes de renomear no projeto)
 
@@ -74,6 +92,21 @@ usava os estilos de linha recriados. **Os scripts já leem a nomenclatura nova**
 | Modelo de vista | .VIZZE_PLANTA BAIXA_Layout | VIZZE_PLANTA BAIXA LAYOUT | CONFLITO no projeto padrão: "VIZZE_PLANTA BAIXA LAYOUT" já existe |
 | Modelo de vista | .VIZZE_PLANTA DE FORRO | VIZZE_PLANTA DE FORRO | CONFLITO no projeto padrão: "VIZZE_PLANTA DE FORRO" já existe |
 | Filtro | VZ-FORRO LAMBRIL | VIZZE_FORRO LAMBRIL | CONFLITO no projeto padrão: "VIZZE_FORRO LAMBRIL" já existe |
+| Material | .ACABAMENTO_Massa de Assentamento | VIZZE_ACABAMENTO MASSA DE ASSENTAMENTO | CONFLITO no template com: VZ-Acabamento Massa de Assentamento; CONFLITO no projeto padrão com: VZ-Acabamento Massa de Assentamento |
+| Material | VZ-Acabamento Massa de Assentamento | VIZZE_ACABAMENTO MASSA DE ASSENTAMENTO | CONFLITO no template com: .ACABAMENTO_Massa de Assentamento; CONFLITO no projeto padrão com: .ACABAMENTO_Massa de Assentamento |
+| Material | .ACABAMENTO_Massa de Regularização | VIZZE_ACABAMENTO MASSA DE REGULARIZAÇÃO | CONFLITO no template com: VZ-Acabamento Massa de Regularização; CONFLITO no projeto padrão com: VZ-Acabamento Massa de Regularização |
+| Material | VZ-Acabamento Massa de Regularização | VIZZE_ACABAMENTO MASSA DE REGULARIZAÇÃO | CONFLITO no template com: .ACABAMENTO_Massa de Regularização; CONFLITO no projeto padrão com: .ACABAMENTO_Massa de Regularização |
+| Material | .ACABAMENTO_Porcelanato 90x90 cm | VIZZE_ACABAMENTO PORCELANATO 90X90 CM | CONFLITO no template com: VZ-Acabamento Porcelanato 90x90 cm; CONFLITO no projeto padrão com: VZ-Acabamento Porcelanato 90x90 cm |
+| Material | VZ-Acabamento Porcelanato 90x90 cm | VIZZE_ACABAMENTO PORCELANATO 90X90 CM | CONFLITO no template com: .ACABAMENTO_Porcelanato 90x90 cm; CONFLITO no projeto padrão com: .ACABAMENTO_Porcelanato 90x90 cm |
+| Material | .ACABAMENTO_Reboco | VIZZE_ACABAMENTO REBOCO | CONFLITO no template com: VZ-Acabamento Reboco; CONFLITO no projeto padrão com: VZ-Acabamento Reboco |
+| Material | VZ-Acabamento Reboco | VIZZE_ACABAMENTO REBOCO | CONFLITO no template com: .ACABAMENTO_Reboco; CONFLITO no projeto padrão com: .ACABAMENTO_Reboco |
+| Material | .SUBSTRATO_Chapisco | VIZZE_SUBSTRATO CHAPISCO | CONFLITO no template com: VZ-Substrato Chapisco; CONFLITO no projeto padrão com: VZ-Substrato Chapisco |
+| Material | VZ-Substrato Chapisco | VIZZE_SUBSTRATO CHAPISCO | CONFLITO no template com: .SUBSTRATO_Chapisco; CONFLITO no projeto padrão com: .SUBSTRATO_Chapisco |
+| Material | .SUBSTRATO_Emboço | VIZZE_SUBSTRATO EMBOÇO | CONFLITO no template com: VZ-Substrato Emboço; CONFLITO no projeto padrão com: VZ-Substrato Emboço |
+| Material | VZ-Substrato Emboço | VIZZE_SUBSTRATO EMBOÇO | CONFLITO no template com: .SUBSTRATO_Emboço; CONFLITO no projeto padrão com: .SUBSTRATO_Emboço |
+| Material | .Vidro | VIZZE_VIDRO | CONFLITO no projeto padrão com: VZ-Vidro, VIZZE_Vidro |
+| Material | VIZZE_Vidro | VIZZE_VIDRO | CONFLITO no template com: VZ-Vidro; CONFLITO no projeto padrão com: VZ-Vidro, .Vidro |
+| Material | VZ-Vidro | VIZZE_VIDRO | CONFLITO no template com: VIZZE_Vidro; CONFLITO no projeto padrão com: VIZZE_Vidro, .Vidro |
 
 ## Chaves usadas pelos scripts (`config/nomenclatura.json`)
 
@@ -1152,3 +1185,244 @@ usava os estilos de linha recriados. **Os scripts já leem a nomenclatura nova**
 | VIZZE_ELEVAÇÃO-Fachada | VIZZE_ELEVAÇÃO FACHADA | projeto padrão |  |
 | VIZZE_ELEVAÇÃO- PAGINAÇÃO | VIZZE_ELEVAÇÃO PAGINAÇÃO | template + projeto padrão |  |
 | VIZZE_Forro | VIZZE_FORRO | template + projeto padrão |  |
+
+## Material
+
+| Antigo | Novo | Onde | Nota |
+|---|---|---|---|
+| VZ-Acabamento Alumínio | VIZZE_ACABAMENTO ALUMÍNIO | template |  |
+| VZ-Acabamento Aço inox | VIZZE_ACABAMENTO AÇO INOX | template |  |
+| .ACABAMENTO_Blocos de Concreto | VIZZE_ACABAMENTO BLOCOS DE CONCRETO | template |  |
+| .ACABAMENTO_Borda Atérmica | VIZZE_ACABAMENTO BORDA ATÉRMICA | projeto padrão |  |
+| VZ-Acabamento Borracha Preta | VIZZE_ACABAMENTO BORRACHA PRETA | template |  |
+| VZ-Acabamento Branco | VIZZE_ACABAMENTO BRANCO | template + projeto padrão |  |
+| .ACABAMENTO_Dourado_M2013 Leclerc | VIZZE_ACABAMENTO DOURADO M2013 LECLERC | projeto padrão |  |
+| VZ-Acabamento Estofado | VIZZE_ACABAMENTO ESTOFADO | template |  |
+| .ACABAMENTO_Externo Amadeirado | VIZZE_ACABAMENTO EXTERNO AMADEIRADO | projeto padrão |  |
+| .ACABAMENTO_Fullget | VIZZE_ACABAMENTO FULLGET | projeto padrão |  |
+| .ACABAMENTO_Granito Bianco Artico | VIZZE_ACABAMENTO GRANITO BIANCO ARTICO | projeto padrão |  |
+| VZ-Acabamento Granito Bianco Artico | VIZZE_ACABAMENTO GRANITO BIANCO ARTICO | template |  |
+| VZ-Acabamento Granito Branco | VIZZE_ACABAMENTO GRANITO BRANCO | template |  |
+| VZ-Acabamento Granito Branco Pitaya | VIZZE_ACABAMENTO GRANITO BRANCO PITAYA | template |  |
+| .ACABAMENTO_Granito Cinza Andorinha | VIZZE_ACABAMENTO GRANITO CINZA ANDORINHA | projeto padrão |  |
+| VZ-Acabamento Granito Cinza Andorinha | VIZZE_ACABAMENTO GRANITO CINZA ANDORINHA | template |  |
+| VZ-Acabamento Granito Itaúnas | VIZZE_ACABAMENTO GRANITO ITAÚNAS | template |  |
+| .ACABAMENTO_Granito São Gabriel | VIZZE_ACABAMENTO GRANITO SÃO GABRIEL | projeto padrão |  |
+| VZ-Acabamento Granito São Gabriel | VIZZE_ACABAMENTO GRANITO SÃO GABRIEL | template |  |
+| .ACABAMENTO_Laminado Legno Crema | VIZZE_ACABAMENTO LAMINADO LEGNO CREMA | projeto padrão |  |
+| VZ-Acabamento Laminado Legno Crema | VIZZE_ACABAMENTO LAMINADO LEGNO CREMA | template |  |
+| .ACABAMENTO_Massa Corrida | VIZZE_ACABAMENTO MASSA CORRIDA | projeto padrão |  |
+| VZ-Acabamento Massa Corrida | VIZZE_ACABAMENTO MASSA CORRIDA | template |  |
+| .ACABAMENTO_Massa de Assentamento | VIZZE_ACABAMENTO MASSA DE ASSENTAMENTO | template + projeto padrão | CONFLITO no template com: VZ-Acabamento Massa de Assentamento; CONFLITO no projeto padrão com: VZ-Acabamento Massa de Assentamento |
+| VZ-Acabamento Massa de Assentamento | VIZZE_ACABAMENTO MASSA DE ASSENTAMENTO | template + projeto padrão | CONFLITO no template com: .ACABAMENTO_Massa de Assentamento; CONFLITO no projeto padrão com: .ACABAMENTO_Massa de Assentamento |
+| .ACABAMENTO_Massa de Regularização | VIZZE_ACABAMENTO MASSA DE REGULARIZAÇÃO | template + projeto padrão | CONFLITO no template com: VZ-Acabamento Massa de Regularização; CONFLITO no projeto padrão com: VZ-Acabamento Massa de Regularização |
+| VZ-Acabamento Massa de Regularização | VIZZE_ACABAMENTO MASSA DE REGULARIZAÇÃO | template + projeto padrão | CONFLITO no template com: .ACABAMENTO_Massa de Regularização; CONFLITO no projeto padrão com: .ACABAMENTO_Massa de Regularização |
+| VZ-Acabamento Metal Preto | VIZZE_ACABAMENTO METAL PRETO | template |  |
+| .ACABAMENTO PEDRA GOIANA | VIZZE_ACABAMENTO PEDRA GOIANA | projeto padrão |  |
+| VZ-Acabamento Pedra Quartzo Cinza | VIZZE_ACABAMENTO PEDRA QUARTZO CINZA | template |  |
+| VZ-Acabamento Pedra São Tomé | VIZZE_ACABAMENTO PEDRA SÃO TOMÉ | template |  |
+| VZ-Acabamento Pedra Taj Mahal | VIZZE_ACABAMENTO PEDRA TAJ MAHAL | template |  |
+| .ACABAMENTO_Pintura Amarelo | VIZZE_ACABAMENTO PINTURA AMARELO | template |  |
+| .ACABAMENTO_Pintura Vermelho | VIZZE_ACABAMENTO PINTURA VERMELHO | template |  |
+| .ACABAMENTO_Placa de gesso comum (RU) | VIZZE_ACABAMENTO PLACA DE GESSO COMUM (RU) | projeto padrão |  |
+| VZ-Acabamento Placa de gesso comum (RU) | VIZZE_ACABAMENTO PLACA DE GESSO COMUM (RU) | template |  |
+| VZ-Acabamento Placa de gesso comum (ST) | VIZZE_ACABAMENTO PLACA DE GESSO COMUM (ST) | template |  |
+| .ACABAMENTO_Plastico Branco | VIZZE_ACABAMENTO PLASTICO BRANCO | projeto padrão |  |
+| VZ-Acabamento Plastico Branco | VIZZE_ACABAMENTO PLASTICO BRANCO | template |  |
+| VZ-Acabamento Porcelanato 100x100cm | VIZZE_ACABAMENTO PORCELANATO 100X100CM | template |  |
+| .ACABAMENTO_Porcelanato 120x120cm | VIZZE_ACABAMENTO PORCELANATO 120X120CM | template |  |
+| .ACABAMENTO_Porcelanato 300x100 cm | VIZZE_ACABAMENTO PORCELANATO 300X100 CM | projeto padrão |  |
+| .ACABAMENTO_Porcelanato 60x60 cm | VIZZE_ACABAMENTO PORCELANATO 60X60 CM | projeto padrão |  |
+| .ACABAMENTO_Porcelanato 90x90 cm | VIZZE_ACABAMENTO PORCELANATO 90X90 CM | template + projeto padrão | CONFLITO no template com: VZ-Acabamento Porcelanato 90x90 cm; CONFLITO no projeto padrão com: VZ-Acabamento Porcelanato 90x90 cm |
+| VZ-Acabamento Porcelanato 90x90 cm | VIZZE_ACABAMENTO PORCELANATO 90X90 CM | template + projeto padrão | CONFLITO no template com: .ACABAMENTO_Porcelanato 90x90 cm; CONFLITO no projeto padrão com: .ACABAMENTO_Porcelanato 90x90 cm |
+| VZ-Acabamento Preto | VIZZE_ACABAMENTO PRETO | template |  |
+| .ACABAMENTO_PVC Amarelo | VIZZE_ACABAMENTO PVC AMARELO | projeto padrão |  |
+| VZ-Acabamento Quartzo Cinza | VIZZE_ACABAMENTO QUARTZO CINZA | template |  |
+| .ACABAMENTO_Reboco | VIZZE_ACABAMENTO REBOCO | template + projeto padrão | CONFLITO no template com: VZ-Acabamento Reboco; CONFLITO no projeto padrão com: VZ-Acabamento Reboco |
+| VZ-Acabamento Reboco | VIZZE_ACABAMENTO REBOCO | template + projeto padrão | CONFLITO no template com: .ACABAMENTO_Reboco; CONFLITO no projeto padrão com: .ACABAMENTO_Reboco |
+| .ACABAMENTO_Seixo Rolado Cinza | VIZZE_ACABAMENTO SEIXO ROLADO CINZA | projeto padrão |  |
+| VZ-Acabamento Seixo Rolado Cinza | VIZZE_ACABAMENTO SEIXO ROLADO CINZA | template |  |
+| .ACABAMENTO_Tijolo Refratario 5 cm | VIZZE_ACABAMENTO TIJOLO REFRATARIO 5 CM | projeto padrão |  |
+| VZ-Acabamento Tijolo Refratario 5 cm | VIZZE_ACABAMENTO TIJOLO REFRATARIO 5 CM | template |  |
+| .ACABAMENTO_Tijolo Refratário 2,5 cm | VIZZE_ACABAMENTO TIJOLO REFRATÁRIO 2,5 CM | projeto padrão |  |
+| VZ-Acabamento Tijolo Refratário 2,5 cm | VIZZE_ACABAMENTO TIJOLO REFRATÁRIO 2,5 CM | template |  |
+| .ACABAMENTO_WEG_Amarelo | VIZZE_ACABAMENTO WEG AMARELO | projeto padrão |  |
+| .ACABAMENTO_WEG_Azul | VIZZE_ACABAMENTO WEG AZUL | projeto padrão |  |
+| .ACABAMENTO_WEG_Branco | VIZZE_ACABAMENTO WEG BRANCO | template + projeto padrão |  |
+| .ACABAMENTO_WEG_Cinza | VIZZE_ACABAMENTO WEG CINZA | projeto padrão |  |
+| .ACABAMENTO_WEG_Marfim | VIZZE_ACABAMENTO WEG MARFIM | projeto padrão |  |
+| .ACABAMENTO_WEG_Marrom | VIZZE_ACABAMENTO WEG MARROM | projeto padrão |  |
+| .ACABAMENTO_WEG_Preto | VIZZE_ACABAMENTO WEG PRETO | template + projeto padrão |  |
+| .ACABAMENTO_WEG_Rosa | VIZZE_ACABAMENTO WEG ROSA | projeto padrão |  |
+| .ACABAMENTO_WEG_Verde | VIZZE_ACABAMENTO WEG VERDE | projeto padrão |  |
+| .ACABAMENTO_WEG_Vermelho | VIZZE_ACABAMENTO WEG VERMELHO | template + projeto padrão |  |
+| VIZZE_Alumínio | VIZZE_ALUMÍNIO | projeto padrão |  |
+| VZ-Alumínio com Pintura Eletrostática Branca | VIZZE_ALUMÍNIO COM PINTURA ELETROSTÁTICA BRANCA | template |  |
+| VZ-Alumínio com Pintura Eletrostática Preta | VIZZE_ALUMÍNIO COM PINTURA ELETROSTÁTICA PRETA | template |  |
+| VZ-Amarelo Estacionamento | VIZZE_AMARELO ESTACIONAMENTO | template |  |
+| VZ-Arbusto Verde Claro | VIZZE_ARBUSTO VERDE CLARO | template |  |
+| VZ-Asfalto | VIZZE_ASFALTO | template |  |
+| VZ-Aço Cromado | VIZZE_AÇO CROMADO | template |  |
+| VZ-Aço Escovado | VIZZE_AÇO ESCOVADO | template |  |
+| .Aço inox | VIZZE_AÇO INOX | projeto padrão |  |
+| VZ-Branco | VIZZE_BRANCO | template + projeto padrão |  |
+| VZ-Buxinho Verde | VIZZE_BUXINHO VERDE | template |  |
+| VZ-Chapisco | VIZZE_CHAPISCO | template + projeto padrão |  |
+| VZ-Concregrama | VIZZE_CONCREGRAMA | template |  |
+| VZ-Concreto Laje | VIZZE_CONCRETO LAJE | template |  |
+| VZ-Emboço | VIZZE_EMBOÇO | template + projeto padrão |  |
+| VZ-Emissivo 3000K | VIZZE_EMISSIVO 3000K | template + projeto padrão |  |
+| VZ-Espelho | VIZZE_ESPELHO | template |  |
+| .estofado | VIZZE_ESTOFADO | projeto padrão |  |
+| .ESTRUTURA_Aço Galvanizado + Lã de Vidro | VIZZE_ESTRUTURA AÇO GALVANIZADO + LÃ DE VIDRO | projeto padrão |  |
+| VZ-Estrutura Aço Galvanizado + Lã de Vidro | VIZZE_ESTRUTURA AÇO GALVANIZADO + LÃ DE VIDRO | template |  |
+| VZ-Estrutura Concreto Moldado no Local | VIZZE_ESTRUTURA CONCRETO MOLDADO NO LOCAL | template |  |
+| .ESTRUTURA_Concreto, Moldado no Local | VIZZE_ESTRUTURA CONCRETO, MOLDADO NO LOCAL | template + projeto padrão |  |
+| VZ-Estrutura Tijolo Comum | VIZZE_ESTRUTURA TIJOLO COMUM | template + projeto padrão |  |
+| .ESTRUTURA_Tijolo, Comum | VIZZE_ESTRUTURA TIJOLO, COMUM | template + projeto padrão |  |
+| VZ-Fase Demolir | VIZZE_FASE DEMOLIR | template + projeto padrão |  |
+| VZ-Grama | VIZZE_GRAMA | template + projeto padrão |  |
+| VIZZE_Grama2 | VIZZE_GRAMA2 | projeto padrão |  |
+| VIZZE_Impermeabilização | VIZZE_IMPERMEABILIZAÇÃO | projeto padrão |  |
+| VZ-Impermeabilização | VIZZE_IMPERMEABILIZAÇÃO | template |  |
+| VZ-INT-MDF-Nogueira Pecan | VIZZE_INT-MDF-NOGUEIRA PECAN | template |  |
+| VZ-INT-METAL-Preto fosco | VIZZE_INT-METAL-PRETO FOSCO | template |  |
+| VZ-INT-Piso Tribeca Grey Satin | VIZZE_INT-PISO TRIBECA GREY SATIN | template |  |
+| VZ-Intertravado de concreto | VIZZE_INTERTRAVADO DE CONCRETO | template |  |
+| VZ-Jardim | VIZZE_JARDIM | template + projeto padrão |  |
+| VZ-Layout Branco | VIZZE_LAYOUT BRANCO | template + projeto padrão |  |
+| VZ-Layout Nude | VIZZE_LAYOUT NUDE | template + projeto padrão |  |
+| .madeira | VIZZE_MADEIRA | projeto padrão |  |
+| VZ-Madeira | VIZZE_MADEIRA | template |  |
+| VZ-MDF Nogueira | VIZZE_MDF NOGUEIRA | template |  |
+| .MEMBRANA_Manta de Polietileno Expandido | VIZZE_MEMBRANA MANTA DE POLIETILENO EXPANDIDO | projeto padrão |  |
+| VZ-Metal Cromado | VIZZE_METAL CROMADO | template |  |
+| VZ-Metal Dourado | VIZZE_METAL DOURADO | template + projeto padrão |  |
+| VZ-Metal Preto | VIZZE_METAL PRETO | template + projeto padrão |  |
+| VZ-Metal Preto Fosco | VIZZE_METAL PRETO FOSCO | template + projeto padrão |  |
+| VZ-Pedra Madeira Amarela | VIZZE_PEDRA MADEIRA AMARELA | template |  |
+| VIZZE_Pedras | VIZZE_PEDRAS | projeto padrão |  |
+| VZ-Pedras | VIZZE_PEDRAS | template |  |
+| VZ- Pintura na Cor Ouro Branco - Suvinil | VIZZE_PINTURA NA COR OURO BRANCO - SUVINIL | template |  |
+| VIZZE_Piscina | VIZZE_PISCINA | projeto padrão |  |
+| VZ-Piscina | VIZZE_PISCINA | template |  |
+| VZ-Piso Vinilico | VIZZE_PISO VINILICO | template + projeto padrão |  |
+| VZ-Piso Vinílico Madeleine 18,4x122,0cm | VIZZE_PISO VINÍLICO MADELEINE 18,4X122,0CM | template |  |
+| VZ-Podotátil Amarelo | VIZZE_PODOTÁTIL AMARELO | template |  |
+| VZ-Podotátil Vermelho | VIZZE_PODOTÁTIL VERMELHO | template |  |
+| VIZZE_Prainha | VIZZE_PRAINHA | projeto padrão |  |
+| VZ-Prainha | VIZZE_PRAINHA | template |  |
+| VZ-Preto | VIZZE_PRETO | template + projeto padrão |  |
+| VZ-Reboco | VIZZE_REBOCO | template + projeto padrão |  |
+| VZ-Spot Branco | VIZZE_SPOT BRANCO | template + projeto padrão |  |
+| VZ-Spot Preto | VIZZE_SPOT PRETO | template + projeto padrão |  |
+| .SUBSTRATO_Chapisco | VIZZE_SUBSTRATO CHAPISCO | template + projeto padrão | CONFLITO no template com: VZ-Substrato Chapisco; CONFLITO no projeto padrão com: VZ-Substrato Chapisco |
+| VZ-Substrato Chapisco | VIZZE_SUBSTRATO CHAPISCO | template + projeto padrão | CONFLITO no template com: .SUBSTRATO_Chapisco; CONFLITO no projeto padrão com: .SUBSTRATO_Chapisco |
+| .SUBSTRATO_Emboço | VIZZE_SUBSTRATO EMBOÇO | template + projeto padrão | CONFLITO no template com: VZ-Substrato Emboço; CONFLITO no projeto padrão com: VZ-Substrato Emboço |
+| VZ-Substrato Emboço | VIZZE_SUBSTRATO EMBOÇO | template + projeto padrão | CONFLITO no template com: .SUBSTRATO_Emboço; CONFLITO no projeto padrão com: .SUBSTRATO_Emboço |
+| VZ-Tecido cinza | VIZZE_TECIDO CINZA | template |  |
+| VZ-Tecido cortina rolo | VIZZE_TECIDO CORTINA ROLO | template |  |
+| VZ-Tecido marrom | VIZZE_TECIDO MARROM | template |  |
+| VZ-Tecido verde | VIZZE_TECIDO VERDE | template |  |
+| VZ-Telha Cerâmica | VIZZE_TELHA CERÂMICA | template |  |
+| VIZZE_Terra | VIZZE_TERRA | projeto padrão |  |
+| VZ-Terra | VIZZE_TERRA | template |  |
+| VZ-Textura Madeira | VIZZE_TEXTURA MADEIRA | template |  |
+| VZ-Tijolo | VIZZE_TIJOLO | template + projeto padrão |  |
+| VZ-Tijolo Refratário | VIZZE_TIJOLO REFRATÁRIO | template + projeto padrão |  |
+| VZ-Tramontina Cromado | VIZZE_TRAMONTINA CROMADO | template |  |
+| VZ-Tramontina Inox | VIZZE_TRAMONTINA INOX | template |  |
+| VIZZE_Veneziana | VIZZE_VENEZIANA | projeto padrão |  |
+| VZ-Veneziana | VIZZE_VENEZIANA | template |  |
+| VZ-Verde | VIZZE_VERDE | template |  |
+| .Vidro | VIZZE_VIDRO | projeto padrão | CONFLITO no projeto padrão com: VZ-Vidro, VIZZE_Vidro |
+| VIZZE_Vidro | VIZZE_VIDRO | template + projeto padrão | CONFLITO no template com: VZ-Vidro; CONFLITO no projeto padrão com: VZ-Vidro, .Vidro |
+| VZ-Vidro | VIZZE_VIDRO | template + projeto padrão | CONFLITO no template com: VIZZE_Vidro; CONFLITO no projeto padrão com: VIZZE_Vidro, .Vidro |
+| VZ-Vidro Canelado | VIZZE_VIDRO CANELADO | template |  |
+| VZ-Árvore Verde Escuro | VIZZE_ÁRVORE VERDE ESCURO | template |  |
+
+## Tipo de parede
+
+| Antigo | Novo | Onde | Nota |
+|---|---|---|---|
+| VZ-Alvenaria (10cm) | VIZZE_ALVENARIA (10CM) | template |  |
+| VZ-Alvenaria (15cm) | VIZZE_ALVENARIA (15CM) | template + projeto padrão |  |
+| VZ-Alvenaria (20cm) | VIZZE_ALVENARIA (20CM) | template |  |
+| VZ-Alvenaria (25cm) | VIZZE_ALVENARIA (25CM) | template |  |
+| .ALVENARIA_10cm | VIZZE_ALVENARIA 10CM | projeto padrão |  |
+| .ALVENARIA_15cm | VIZZE_ALVENARIA 15CM | projeto padrão |  |
+| .ALVENARIA_20CM | VIZZE_ALVENARIA 20CM | projeto padrão |  |
+| .ALVENARIA_25CM | VIZZE_ALVENARIA 25CM | projeto padrão |  |
+| .ALVENARIA_EMPILHADA | VIZZE_ALVENARIA EMPILHADA | projeto padrão |  |
+| VZ-Alvenaria Empilhada | VIZZE_ALVENARIA EMPILHADA | template |  |
+| .ALVENARIA PISCINA (25CM) | VIZZE_ALVENARIA PISCINA (25CM) | projeto padrão |  |
+| VZ-Alvenaria Piscina (25cm) | VIZZE_ALVENARIA PISCINA (25CM) | template |  |
+| VZ-Alvenaria-15cm | VIZZE_ALVENARIA-15CM | projeto padrão |  |
+| .GESSO_1.2cm | VIZZE_GESSO 1.2CM | projeto padrão |  |
+| .GESSO_10cm | VIZZE_GESSO 10CM | projeto padrão |  |
+| .GESSO ACARTONADO 10CM | VIZZE_GESSO ACARTONADO 10CM | projeto padrão |  |
+| VZ-Gesso(1.2cm) | VIZZE_GESSO(1.2CM) | template |  |
+| VZ-Gesso(10cm) | VIZZE_GESSO(10CM) | template |  |
+| .REVESTIMENTO_30 mm | VIZZE_REVESTIMENTO 30 MM | projeto padrão |  |
+
+## Tipo de piso
+
+| Antigo | Novo | Onde | Nota |
+|---|---|---|---|
+| VZ-Acabamento Asfalto | VIZZE_ACABAMENTO ASFALTO | template |  |
+| .ACABAMENTO_Borda de Piscina Atérmica | VIZZE_ACABAMENTO BORDA DE PISCINA ATÉRMICA | projeto padrão |  |
+| .ACABAMENTO_Cedrinho | VIZZE_ACABAMENTO CEDRINHO | projeto padrão |  |
+| VZ-Acabamento Cedrinho | VIZZE_ACABAMENTO CEDRINHO | template |  |
+| VZ-Acabamento Concregrama | VIZZE_ACABAMENTO CONCREGRAMA | template |  |
+| .ACABAMENTO_Floreira | VIZZE_ACABAMENTO FLOREIRA | projeto padrão |  |
+| VZ-Acabamento Floreira | VIZZE_ACABAMENTO FLOREIRA | template |  |
+| .ACABAMENTO_Fullget | VIZZE_ACABAMENTO FULLGET | projeto padrão |  |
+| VZ-Acabamento Grama | VIZZE_ACABAMENTO GRAMA | template |  |
+| .ACABAMENTO_Granito Bianco Artico | VIZZE_ACABAMENTO GRANITO BIANCO ARTICO | projeto padrão |  |
+| VZ-Acabamento Granito Bianco Artico | VIZZE_ACABAMENTO GRANITO BIANCO ARTICO | template |  |
+| .ACABAMENTO_Granito São Gabriel | VIZZE_ACABAMENTO GRANITO SÃO GABRIEL | projeto padrão |  |
+| VZ-Acabamento Granito São Gabriel | VIZZE_ACABAMENTO GRANITO SÃO GABRIEL | template |  |
+| .ACABAMENTO_Intertravado de concreto | VIZZE_ACABAMENTO INTERTRAVADO DE CONCRETO | projeto padrão |  |
+| VZ-Acabamento Intertravado de Concreto | VIZZE_ACABAMENTO INTERTRAVADO DE CONCRETO | template |  |
+| VZ-Acabamento Laje Pav Superior-14cm | VIZZE_ACABAMENTO LAJE PAV SUPERIOR-14CM | template |  |
+| VZ-Acabamento Laje Pav Superior-20cm | VIZZE_ACABAMENTO LAJE PAV SUPERIOR-20CM | template |  |
+| VZ-Acabamento Laje Pav Térreo-10cm | VIZZE_ACABAMENTO LAJE PAV TÉRREO-10CM | template |  |
+| .ACABAMENTO_Laminado-29,2x135,7 cm | VIZZE_ACABAMENTO LAMINADO-29,2X135,7 CM | projeto padrão |  |
+| VZ-Acabamento Laminado-29,2x135,7cm | VIZZE_ACABAMENTO LAMINADO-29,2X135,7CM | template |  |
+| .ACABAMENTO_Pedra Cinza Andorinha | VIZZE_ACABAMENTO PEDRA CINZA ANDORINHA | projeto padrão |  |
+| VZ-Acabamento Pedra Cinza Andorinha | VIZZE_ACABAMENTO PEDRA CINZA ANDORINHA | template |  |
+| .ACABAMENTO_Pedra Goiana | VIZZE_ACABAMENTO PEDRA GOIANA | projeto padrão |  |
+| VZ-Acabamento Pedra Goiana | VIZZE_ACABAMENTO PEDRA GOIANA | template |  |
+| .ACABAMENTO_Pingadeira | VIZZE_ACABAMENTO PINGADEIRA | projeto padrão |  |
+| VZ-Acabamento Pingadeira | VIZZE_ACABAMENTO PINGADEIRA | template |  |
+| .ACABAMENTO_Piscina-12cm | VIZZE_ACABAMENTO PISCINA-12CM | projeto padrão |  |
+| VZ-Acabamento Piscina-12cm | VIZZE_ACABAMENTO PISCINA-12CM | template |  |
+| VZ-Acabamento Porcelanato 100x100cm | VIZZE_ACABAMENTO PORCELANATO 100X100CM | template |  |
+| .ACABAMENTO_Porcelanato 300x100 cm | VIZZE_ACABAMENTO PORCELANATO 300X100 CM | projeto padrão |  |
+| .ACABAMENTO_Porcelanato 90x90 cm | VIZZE_ACABAMENTO PORCELANATO 90X90 CM | projeto padrão |  |
+| VZ-Acabamento Porcelanato 90x90cm | VIZZE_ACABAMENTO PORCELANATO 90X90CM | template + projeto padrão |  |
+| VZ-Acabamento Prainha 12cm | VIZZE_ACABAMENTO PRAINHA 12CM | template |  |
+| .ACABAMENTO_Prainha-12 cm | VIZZE_ACABAMENTO PRAINHA-12 CM | projeto padrão |  |
+| .ACABAMENTO_Seixo Rolado Cinza | VIZZE_ACABAMENTO SEIXO ROLADO CINZA | projeto padrão |  |
+| VZ-Acabamento Seixo Rolado Cinza | VIZZE_ACABAMENTO SEIXO ROLADO CINZA | template |  |
+| .ACABAMENTO_Soleira | VIZZE_ACABAMENTO SOLEIRA | projeto padrão |  |
+| VZ-Acabamento Soleira | VIZZE_ACABAMENTO SOLEIRA | template |  |
+| VZ-Acabamento Vinílico 18,4x122,00cm (Intertravado) | VIZZE_ACABAMENTO VINÍLICO 18,4X122,00CM (INTERTRAVADO) | template |  |
+| VZ-Acabamento Vinílico 18,4x122,00cm (Intertravado) 2 | VIZZE_ACABAMENTO VINÍLICO 18,4X122,00CM (INTERTRAVADO) 2 | projeto padrão |  |
+| .ACABAMENTO_VINÍLICO MADELEINE 18,4 X 122,00 CM (INTERTRAVADO) | VIZZE_ACABAMENTO VINÍLICO MADELEINE 18,4 X 122,00 CM (INTERTRAVADO) | projeto padrão |  |
+| .ESTRUTURA_Laje base móveis -15CM | VIZZE_ESTRUTURA LAJE BASE MÓVEIS -15CM | projeto padrão |  |
+| .ESTRUTURA_Laje base móveis -7cm | VIZZE_ESTRUTURA LAJE BASE MÓVEIS -7CM | projeto padrão |  |
+| .ESTRUTURA_Laje Pav Superior-14cm | VIZZE_ESTRUTURA LAJE PAV SUPERIOR-14CM | projeto padrão |  |
+| .ESTRUTURA_Laje Pav Térreo-10cm | VIZZE_ESTRUTURA LAJE PAV TÉRREO-10CM | projeto padrão |  |
+| .EXTERNO_Asfalto | VIZZE_EXTERNO ASFALTO | projeto padrão |  |
+| .EXTERNO_Grama | VIZZE_EXTERNO GRAMA | projeto padrão |  |
+| .EXTERNO_Grama Preenchida | VIZZE_EXTERNO GRAMA PREENCHIDA | projeto padrão |  |
+| .EXTERNO_Pisograma-10cm | VIZZE_EXTERNO PISOGRAMA-10CM | projeto padrão |  |
+
+## Tipo de forro
+
+| Antigo | Novo | Onde | Nota |
+|---|---|---|---|
+| VZ-Forro de Gesso com Junta Paulista | VIZZE_FORRO DE GESSO COM JUNTA PAULISTA | template |  |
+| VZ-Forro Genérico | VIZZE_FORRO GENÉRICO | template |  |
+| VZ-Lambril de Madeira | VIZZE_LAMBRIL DE MADEIRA | template |  |

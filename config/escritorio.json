@@ -1,7 +1,7 @@
 {
   "nome": "<<NOME DO ESCRITÓRIO>>",
   "endereco_contato": "<<Endereço - telefone - rede social>>",
-  "prefixo": "VZ-",
+  "prefixo": "VIZZE_",
   "responsavel_padrao": { "autor": "<<ARQ. NOME>>", "cau": "<<CAU: 000000-0>>" },
   "executor_padrao": { "nome": "<<ENG. NOME>>", "crea": "<<CREA: 0000 D/UF>>" },
   "observacoes_gerais": "<<1. ... 2. ...>>",
@@ -11,9 +11,9 @@
     "pasta_projetos": "<<pasta padrão dos projetos>>"
   },
   "carimbos": {
-    "proposta": "VZ-Prancha A1 Proposta Layout",
-    "arq": "VZ-Prancha A1 Executivo Arquitetônico",
-    "det": "VZ-Prancha A3 Executivo Interiores/Detalhamento"
+    "proposta": "VIZZE_PRANCHA A1 PROPOSTA ARQUITETÔNICO",
+    "arq": "VIZZE_PRANCHA A1 EXECUTIVO ARQUITETÔNICO",
+    "det": "VIZZE_PRANCHA A3 EXECUTIVO INTERIORES"
   },
   "numeracao": { "arq": "n/N", "det": "0n/0N" },
   "vista_implantacao": "IMPLANTAÇÃO",
