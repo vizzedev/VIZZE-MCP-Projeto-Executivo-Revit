@@ -30,7 +30,8 @@ if (tipo == "cortes") {
     var fach = todas.OfType<ViewSection>().Where(v => v.ViewType == ViewType.Elevation && Sem(v.Name).StartsWith("FACHADA")).ToList();
     var frente = fach.Where(v => Sem(v.Name).Contains("FRONTAL") || Sem(v.Name).Contains("POSTERIOR")).OrderBy(v => Sem(v.Name).Contains("FRONTAL") ? 0 : 1).Cast<View>().ToList();
     var lados = fach.Where(v => !frente.Contains(v)).OrderBy(v => v.Name).Cast<View>().ToList();
-    var ordem = frente.Concat(lados).ToList();
+    /* "SEM MURO" vai por último, numa folha própria, até o arquiteto decidir se ela fica (dúvida C7) */
+    var ordem = frente.Concat(lados).OrderBy(v => Sem(v.Name).Contains("SEM MURO") ? 1 : 0).ToList();
     var pFach = persp.Where(p => !Sem(p.Name).Contains("CORTE")).OrderBy(p => Sem(p.Name).Contains("LATERAL") ? 1 : 0).ThenBy(p => p.Name).Cast<View>().ToList();
     for (int i = 0; i < ordem.Count; i += 2) pares.Add(Tuple.Create(ordem.Skip(i).Take(2).ToList(), pFach.Skip(i).Take(2).ToList()));
     foreach (var p in pFach.Skip(pares.Count * 2)) log.AppendLine("⚠ " + p.Name + " fica fora: 2 perspectivas por folha (resposta nº 2)");
