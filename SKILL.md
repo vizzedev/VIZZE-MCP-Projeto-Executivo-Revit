@@ -168,10 +168,11 @@ Valem por cima do que `02_proposta.cs` e `06_cotar_pranchas.cs` (modo `layout`) 
   executiva (`06_implantacao.cs`, fase 6). Depois de abrir o recorte, reposicione a implantação, o norte e a legenda
   e confira na imagem que nada se sobrepõe. **Rotina:** `06_implantacao_hachuras.cs` [vistas; rua; "sim" se asfaltada] —
   rua sem nome no questionário: **pergunte**; só use "RUA XXX" se o projetista não puder informar, e avise.
-- **Cotas das hachuras da implantação (layout e executiva): todos os lados de cada polígono**, cotados por dentro da
-  hachura, junto do lado que medem (térreo e permeável a 0,30 m; pavimentos de cima a 0,80 m, porque as hachuras se
-  sobrepõem); lado igual em duas hachuras leva uma cota só. Referências = arestas da própria região preenchida. O terreno
-  é cotado por fora nos 4 lados (`02_cotas_lote.cs`). Rotina: `06_implantacao_hachuras.cs`.
+- **Cotas das hachuras da implantação (layout e executiva): todos os lados de cada polígono, POR FORA** (resposta nº 20 do
+  arquiteto, 09/12/2026), junto da face que medem (térreo, permeável e piscina a 4,3 mm de papel; pavimentos de cima a
+  10 mm, porque as hachuras se sobrepõem); lado sobre a divisa é cotado por dentro, porque por fora ficam as cotas externas
+  do terreno (`02_cotas_lote.cs`, nos 4 lados). Lado igual em duas hachuras leva uma cota só. Referências = arestas da
+  própria região preenchida. Rotina: `06_implantacao_hachuras.cs`.
 - **Bloco "caixa de captação" das legendas** (PLANTA BAIXA EXECUTIVO e IMPLANTAÇÃO) vem com números de outro projeto:
   recalcule com as fórmulas do próprio bloco (30% permeável; 1 m³ a cada 125 m² de lote; manilha Ø1,20×0,50 = 0,565 m³)
   e avise que a taxa da zona e a regra do condomínio precisam ser confirmadas.

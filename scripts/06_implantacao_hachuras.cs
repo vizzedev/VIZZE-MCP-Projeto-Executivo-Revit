@@ -4,15 +4,17 @@
 // parameters[1] = nome da rua da frente (questionário, bloco 2b; ex.: "RUA NELSON MAIA"). Vazio = não escreve a rua.
 // parameters[2] = "sim" se a rua é asfaltada (escreve "RUA POSSUI PAV. ASFÁLTICA" na linha de baixo)
 // Regras (19/11/2026):
-//   - cada LADO de cada polígono de hachura (área construída de cada pavimento, permeável, piscina) leva sua cota, por dentro da
-//     hachura e junto do lado que mede; lado igual em duas hachuras (térreo × superior) leva uma cota só. Térreo e permeável a
-//     0,30 m do lado; pavimentos de cima a 0,80 m (as hachuras se sobrepõem e as cotas não podem cair umas sobre as outras);
+//   - cada LADO de cada polígono de hachura (área construída de cada pavimento, permeável, piscina) leva sua cota POR FORA do
+//     polígono, junto da face que mede (resposta nº 20 do arquiteto, 09/12/2026; antes ficava por dentro); lado igual em duas
+//     hachuras (térreo × superior) leva uma cota só. Térreo, permeável e piscina a 4,3 mm (papel) da face; pavimentos de cima a
+//     10 mm (as hachuras se sobrepõem e as cotas não podem cair umas sobre as outras). Lado que fica sobre a divisa do lote é
+//     cotado por dentro: por fora dele ficam as cotas externas do terreno (02_cotas_lote.cs, que também cota o lote nesta vista);
 //   - referências: arestas da própria região preenchida (geometria com ComputeReferences); tipo de cota "…Executivo 1-<escala>";
 //   - nome da rua (SKILL.md › Planta de layout): ~4,5–5 mm no papel, paralelo à testada, justo à calçada (0,15 m depois do
 //     meio-fio/asfalto) e alinhado pela esquerda na divisa esquerda (olhando o lote da rua); "RUA POSSUI PAV. ASFÁLTICA" em
 //     2,5 mm logo depois, para fora. Lido da rua: o texto corre da esquerda para a direita de quem olha o lote;
 //   - recorte: lote + 1,0 m nos três lados e, do lado da rua, até depois dos textos.
-// Apaga antes as cotas com origem dentro do lote e os textos da rua que esta rotina pôs. Uma transação (Ctrl+Z desfaz). Não salva.
+// Apaga antes as cotas desta rotina (as que medem arestas de regiões preenchidas) e os textos da rua que ela pôs. Uma transação (Ctrl+Z desfaz). Não salva.
 Func<int, string> P = i => parameters.Length > i ? ((parameters[i] as string) ?? "").Trim() : "";
 Func<double, double> F = m => m / 0.3048;
 var log = new System.Text.StringBuilder();
@@ -97,7 +99,7 @@ using (var t = new Transaction(document, "Skill: implantação — cotas das hac
         var tipo = tiposC.Where(d => Esc(d) > 0).OrderByDescending(d => d.Name.ToUpper().Contains("EXECUTIVO")).ThenBy(d => Math.Abs(Esc(d) - v.Scale)).FirstOrDefault();
         double esc = v.Scale;
         // limpa o que esta rotina fez antes
-        var velhas = new FilteredElementCollector(document, v.Id).OfClass(typeof(Dimension)).Cast<Dimension>().Where(d => { if (d is SpotDimension) return false; var l = d.Curve as Line; if (l == null) return false; var o = l.Origin; return o.X > lx0 + F(0.02) && o.X < lx1 - F(0.02) && o.Y > ly0 + F(0.02) && o.Y < ly1 - F(0.02); }).Select(d => d.Id).ToList();
+        var velhas = new FilteredElementCollector(document, v.Id).OfClass(typeof(Dimension)).Cast<Dimension>().Where(d => { if (d is SpotDimension) return false; try { foreach (Reference r in d.References) if (document.GetElement(r.ElementId) is FilledRegion) return true; } catch { } return false; }).Select(d => d.Id).ToList();
         velhas.AddRange(new FilteredElementCollector(document, v.Id).OfClass(typeof(TextNote)).Cast<TextNote>().Where(x => { var tx = x.Text.Trim().ToUpper(); return tx == NOTA_ASF || (rua != "" && tx == rua); }).Select(x => x.Id));
         if (velhas.Count > 0) document.Delete(velhas);
         // cotas de todos os lados das hachuras
@@ -106,7 +108,7 @@ using (var t = new Transaction(document, "Skill: implantação — cotas das hac
         foreach (var fr in regs.OrderBy(r => { var nm = document.GetElement(r.GetTypeId()).Name.ToUpper(); return nm.Contains("TÉRREO") || nm.Contains("TERREO") || nm.Contains("PERME") || nm.Contains("PISCINA") ? 0 : 1; })) {
             var nm = document.GetElement(fr.GetTypeId()).Name.ToUpper();
             if (!(nm.Contains("ÁREA") || nm.Contains("AREA"))) continue;
-            double off = F(nm.Contains("TÉRREO") || nm.Contains("TERREO") || nm.Contains("PERME") || nm.Contains("PISCINA") ? 0.30 : 0.80);
+            double off = F((nm.Contains("TÉRREO") || nm.Contains("TERREO") || nm.Contains("PERME") || nm.Contains("PISCINA") ? 4.3 : 10.0) / 1000.0 * esc);
             var pol = fr.GetBoundaries()[0].Select(c => c.GetEndPoint(0)).ToList();
             var ar = new List<Tuple<Line, Reference>>();
             foreach (var g in fr.get_Geometry(new Options { View = v, ComputeReferences = true })) { var so = g as Solid; if (so == null) continue;
@@ -117,7 +119,9 @@ using (var t = new Transaction(document, "Skill: implantação — cotas das hac
                 if (!feitos.Add(chave)) continue;
                 Func<XYZ, Reference> Ponta = pt => ar.Where(q => q.Item2 != a.Item2 && (hz ? Math.Abs(q.Item1.Direction.Y) > 0.99 : Math.Abs(q.Item1.Direction.X) > 0.99) && (q.Item1.GetEndPoint(0).DistanceTo(pt) < 1e-3 || q.Item1.GetEndPoint(1).DistanceTo(pt) < 1e-3)).Select(q => q.Item2).FirstOrDefault();
                 var r0 = Ponta(p0); var r1 = Ponta(p1); if (r0 == null || r1 == null) { falhas++; continue; }
-                var nr = hz ? XYZ.BasisY : XYZ.BasisX; var dn = Dentro(pol, (p0 + p1) / 2 + nr * off) ? nr : -nr;
+                var nr = hz ? XYZ.BasisY : XYZ.BasisX; var dnDentro = Dentro(pol, (p0 + p1) / 2 + nr * F(0.05)) ? nr : -nr;
+                double cLado = hz ? p0.Y : p0.X; bool naDivisa = hz ? (Math.Abs(cLado - ly0) < F(0.02) || Math.Abs(cLado - ly1) < F(0.02)) : (Math.Abs(cLado - lx0) < F(0.02) || Math.Abs(cLado - lx1) < F(0.02));
+                var dn = naDivisa ? dnDentro : -dnDentro;
                 var ra = new ReferenceArray(); ra.Append(r0); ra.Append(r1);
                 try { var q0 = p0 + dn * off; var q1 = p1 + dn * off; if (tipo != null) document.Create.NewDimension(v, Line.CreateBound(new XYZ(q0.X, q0.Y, 0), new XYZ(q1.X, q1.Y, 0)), ra, tipo); else document.Create.NewDimension(v, Line.CreateBound(new XYZ(q0.X, q0.Y, 0), new XYZ(q1.X, q1.Y, 0)), ra); nd++; } catch { falhas++; }
             }
