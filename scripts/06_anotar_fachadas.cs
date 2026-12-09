@@ -192,7 +192,8 @@ if (modo == "cotas" || modo == "tudo") {
             if (cotasV.Count > 0 && !refazer) { log.AppendLine("  " + v.Name + ": já tem " + cotasV.Count + " cota(s) — use \"refazer\""); continue; }
             if (cotasV.Count > 0) doc.Delete(cotasV);
             var tipo = new FilteredElementCollector(doc).OfClass(typeof(DimensionType)).Cast<DimensionType>()
-                .Where(d => d.StyleType == DimensionStyleType.Linear && NomesVZ("cota_escala_prefixo", new[] { "VIZZE_COTA 1-", "VZ-Cota 1-" }).Any(px => d.Name.StartsWith(px, StringComparison.OrdinalIgnoreCase))).OrderBy(d => { var m = System.Text.RegularExpressions.Regex.Match(d.Name, @"1-(\d+)"); return m.Success ? Math.Abs(int.Parse(m.Groups[1].Value) - esc) : 999; }).FirstOrDefault();
+                .Where(d => d.StyleType == DimensionStyleType.Linear && (Sem(d.Name).Contains("EXECUTIVO") && !Sem(d.Name).Contains("AZUL") || NomesVZ("cota_escala_prefixo", new[] { "VIZZE_COTA 1-", "VZ-Cota 1-" }).Any(px => d.Name.StartsWith(px, StringComparison.OrdinalIgnoreCase))))
+                .OrderBy(d => Sem(d.Name).Contains("EXECUTIVO") ? 0 : 1).ThenBy(d => { var m = System.Text.RegularExpressions.Regex.Match(d.Name, @"1-(\d+)"); return m.Success ? Math.Abs(int.Parse(m.Groups[1].Value) - esc) : 999; }).FirstOrDefault();   /* executiva vermelha (resposta nº 25, 09/12/2026) */
             var des = Desenho(v); double hD0 = des.Item1, hD1 = des.Item2; var paredes = des.Item3;
             if (paredes.Count == 0) { log.AppendLine("  " + v.Name + ": nenhuma parede na vista"); continue; }
             // prédio = paredes que delimitam ambiente interno; muro = as outras com até 3 m acima do térreo

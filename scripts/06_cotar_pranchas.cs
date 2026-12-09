@@ -18,7 +18,8 @@
 // parameters[1] = modo: auto (padrão) | layout | tomadas | hidro | iluminacao | cobertura | corte
 //                 auto = pelo nome do modelo de vista e da vista (LAYOUT, TOMADA/PONTOS ELÉTRICOS, ILUMINAÇÃO/LUMINOTÉCNICO, COBERTURA, corte)
 // parameters[2] = "refazer" apaga antes as cotas lineares DO TIPO desta rotina (as do lote e as executivas ficam); sem isso, vista que já tem é pulada
-// parameters[3] = nome do tipo de cota (opcional; padrão: layout "VIZZE_COTA INTERNA", demais "VIZZE_COTA 1-<escala mais próxima>"; acha também os antigos "VZ-")
+// parameters[3] = nome do tipo de cota (opcional; padrão: layout "VIZZE_COTA INTERNA", demais "VIZZE_COTA EXECUTIVO 1-<escala mais próxima>"
+//                 — resposta nº 25 do arquiteto, 09/12/2026: layout = cota interna; executivo = vermelha; VIZZE_COTA AZUL 1-50 só em bancadas)
 // parameters[4] = só layout: folga em mm de papel entre a parede e a linha de cota (o texto fica do lado de dentro); padrão 1,5
 // Uma transação "Skill: cotar pranchas" (Ctrl+Z desfaz). Não salva.
 Func<int, string> P = i => parameters.Length > i ? ((parameters[i] as string) ?? "").Trim() : "";
@@ -89,7 +90,9 @@ Func<View, string> Modo = v => {
 Func<View, string, DimensionType> Tipo = (v, modo) => {
     if (P(3) != "") return tiposL.FirstOrDefault(d => d.Name == P(3));
     if (modo == "layout") return tiposL.FirstOrDefault(d => d.Name.ToUpper().Contains("LAYOUT")) ?? (AcharNomeVZ(tiposL, NomesVZ("cota_interna", new[] { "VIZZE_COTA INTERNA", "VZ-Cota Interna" })) as DimensionType);
-    var comuns = tiposL.Where(d => EscTipo(d) > 0 && !d.Name.ToUpper().Contains("EXECUTIVO") && !d.Name.ToUpper().Contains("AZUL")).ToList();
+    /* fora do layout: executiva vermelha para elementos e paredes (resposta nº 25, 09/12/2026); azul só em bancadas */
+    var comuns = tiposL.Where(d => EscTipo(d) > 0 && d.Name.ToUpper().Contains("EXECUTIVO") && !d.Name.ToUpper().Contains("AZUL")).ToList();
+    if (comuns.Count == 0) comuns = tiposL.Where(d => EscTipo(d) > 0 && !d.Name.ToUpper().Contains("AZUL")).ToList();
     if (comuns.Count == 0) comuns = tiposL.Where(d => EscTipo(d) > 0).ToList();
     return comuns.OrderBy(d => Math.Abs(EscTipo(d) - v.Scale)).ThenBy(d => EscTipo(d)).FirstOrDefault() ?? tiposL.FirstOrDefault(d => d.Name.StartsWith("VIZZE") || d.Name.StartsWith("VZ"));
 };

@@ -1,7 +1,7 @@
 // SKILL EXECUTIVO REVIT — Fases 2 e 6: cotas gerais do lote em TODOS os lados (frente, laterais e fundos)
 // send_code_to_revit · transactionMode "none"
 // Regra do escritório: cota tradicional de cada lado do lote, por fora da divisa e próxima dos muros —
-//   0,40 m da divisa em vistas até 1:50; 0,50 m em 1:100 ou maior. Tipo de cota da escala da vista ("VIZZE_COTA 1-50",
+//   0,40 m da divisa em vistas até 1:50; 0,50 m em 1:100 ou maior. Tipo (resposta nº 25, 09/12/2026): layout = "VIZZE_COTA INTERNA"; demais = executiva da escala ("VIZZE_COTA EXECUTIVO 1-50",
 //   "VIZZE_COTA EXECUTIVO 1-100"…; acha também os antigos "VZ-").
 // O lote é cotado em TODAS as plantas (resposta nº 21 do arquiteto, 09/12/2026): layout, implantações, cobertura,
 //   iluminação, tomadas, forro, paginação, ar, hidro… As plantas EXECUTIVO já levam o total do terreno na 3ª linha do
@@ -61,7 +61,9 @@ try {
                 if (P(1).ToLower() != "refazer") { log.AppendLine(v.Name + ": já tem " + minhas.Count + " cota(s) de lote — use \"refazer\""); continue; }
                 document.Delete(minhas.Select(d => d.Id).ToList());
             }
-            var tipo = tiposL.Where(d => Esc(d) > 0).OrderBy(d => Math.Abs(Esc(d) - v.Scale)).ThenByDescending(d => d.Name.ToUpper().Contains("EXECUTIVO") ? 0 : 1).FirstOrDefault();
+            /* resposta nº 25 (09/12/2026): no layout, VIZZE_COTA INTERNA; nas demais, a executiva da escala */
+            var tipo = v.Name.ToUpper().Contains("LAYOUT") ? new FilteredElementCollector(document).OfClass(typeof(DimensionType)).Cast<DimensionType>().FirstOrDefault(d => d.StyleType == DimensionStyleType.Linear && d.Name.ToUpper().Contains("INTERNA") && (d.Name.StartsWith("VIZZE") || d.Name.StartsWith("VZ"))) : null;
+            if (tipo == null) tipo = tiposL.Where(d => Esc(d) > 0).OrderBy(d => d.Name.ToUpper().Contains("EXECUTIVO") ? 0 : 1).ThenBy(d => Math.Abs(Esc(d) - v.Scale)).FirstOrDefault();
             // linhas invisíveis sobre os quatro lados (referências)
             Func<double, double, double, double, DetailCurve> L = (ax, ay, bx, by) => { var dc = document.Create.NewDetailCurve(v, Line.CreateBound(new XYZ(ax, ay, z), new XYZ(bx, by, z))); if (invis != null) dc.LineStyle = invis; return dc; };
             var ladoFrenteY0 = L(x0, y0, x1, y0); var ladoY1 = L(x0, y1, x1, y1); var ladoX0 = L(x0, y0, x0, y1); var ladoX1 = L(x1, y0, x1, y1);

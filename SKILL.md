@@ -142,6 +142,10 @@ Valem por cima do que `02_proposta.cs` e `06_cotar_pranchas.cs` (modo `layout`) 
   cota **ordenada**: o Revit não deixa mover o texto (`TextPosition` falha) e ele fica na ponta, junto à parede lateral;
   "Deslocamento do texto" do tipo deve ficar em 0 (valores maiores empurram o número para dentro da parede). Para afastar o
   número da parede lateral é preciso mudar o tipo de cota — decisão do escritório, não da skill.
+- **Tipo de cota por uso** (resposta nº 25 do arquiteto, 09/12/2026): no **layout**, "VIZZE_COTA INTERNA" (também as cotas
+  do lote no layout); no **executivo** (plantas, cortes, fachadas, implantação, instalações), a vermelha "VIZZE_COTA
+  EXECUTIVO 1-<escala>" para elementos e paredes; a azul "VIZZE_COTA AZUL 1-50" **só em bancadas**. Rotinas:
+  `06_cotar_pranchas.cs`, `06_anotar_cortes.cs`, `06_anotar_fachadas.cs`, `02_cotas_lote.cs`, `06_implantacao.cs`.
 - **Cota do lote por fora, próxima dos muros, em TODOS os lados** (frente, laterais e fundos) — rotina
   `scripts/02_cotas_lote.cs` (`[vistas]`, `"refazer"`; padrão: TODAS as plantas — resposta nº 21 do arquiteto, 09/12/2026 —, menos as EXECUTIVO, que já têm o total do
   terreno na 3ª linha do `06_anotar_planta.cs`, e as ampliações). Uma cota
