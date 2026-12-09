@@ -372,6 +372,10 @@ namespace VZExecutivo
             bRecolherJanela = bRecolher; soComMenuAberto.Add(bRecolher);
             var linhaMarca = new DockPanel();
             DockPanel.SetDock(bRecolher, Dock.Right); linhaMarca.Children.Add(bRecolher); linhaMarca.Children.Add(marca);
+            // clicar na estrela ou em "VZ Executivo" retrai/expande o menu lateral
+            marca.Background = Brushes.Transparent; marca.Cursor = Cursors.Hand;
+            marca.ToolTip = "Retrair ou expandir o menu lateral";
+            marca.MouseLeftButtonUp += (s, e) => { mini = !mini; AplicarMini(); };
             var topo = new StackPanel();
             topo.Children.Add(linhaMarca);
             var nomeDoc = new TextBlock { Text = uidoc.Document.Title, Foreground = Texto2, FontSize = 12, Margin = new Thickness(8, 6, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = uidoc.Document.PathName };
