@@ -228,8 +228,10 @@ Valem para a implantação de layout (fase 2), para as regiões de área (fase 8
   certa (no template a do superior vem com a do térreo) e corrija "PÁVIMENTO" → "PAVIMENTO".
 - **Rotina automática `scripts/02_areas_legenda.cs`** (fase 2, de novo na fase 8 e sempre que o modelo mudar): calcula as
   áreas pelas regras acima, redesenha as hachuras da implantação de layout e **atualiza a legenda sozinha** com os valores
-  já determinados (textos achados pelo conteúdo, não por Id); grava PAV. TÉRREO/SUPERIOR, ÁREA CONSTRUÍDA/OCUPADA/
-  PERMEÁVEL/PISCINA e as taxas nas Informações do projeto. Parâmetros: `[vista]`, `[legenda]`, `"simular"`. Não edite a
+  já determinados (textos achados pelo conteúdo, não por Id); grava **todos os parâmetros de área e de cálculo urbanístico do carimbo** (resposta nº 26 + C6,
+  09/12/2026): área do lote (se vazia), de cada pavimento, construída, ocupada, permeável, piscina, taxas de ocupação e de
+  permeabilidade e coeficiente de aproveitamento, nas Informações do projeto e no carimbo das folhas; o que não reconhece
+  vai para o relatório. Parâmetros: `[vista]`, `[legenda]`, `"simular"`. Não edite a
   legenda à mão.
   - **Área permeável = piso de grama** (pisos com "GRAMA" no nome) dentro do lote, hachura "VIZZE_ÁREA PERMEÁVEL"; na
     legenda: "ÁREA PERMEÁVEL" / "A = x M²" / "y%" (o mínimo exigido só entra se o questionário trouxer a TP da zona).
