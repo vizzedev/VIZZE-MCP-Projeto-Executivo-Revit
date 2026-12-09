@@ -37,9 +37,10 @@ namespace VZExecutivo
 
         public EsquadroVivo(double lado)
         {
-            px = lado / 32.0;
+            px = lado / 36.0;   // o bitmap cobre 32 + 2 × 2 pixels do sprite (folga do contorno)
             figura = new Image { Width = lado, Height = lado, Source = Quadros["ocioso"][0], Stretch = Stretch.Uniform, RenderTransformOrigin = new Point(0.5, 0.5) };
-            RenderOptions.SetBitmapScalingMode(figura, BitmapScalingMode.NearestNeighbor);   // pixel nítido, sem borrar
+            RenderOptions.SetBitmapScalingMode(figura, BitmapScalingMode.HighQuality);   // estilo adesivo: contorno branco arredondado
+            figura.Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Black, BlurRadius = Math.Max(4, lado / 9), ShadowDepth = Math.Max(1.5, lado / 30), Direction = 270, Opacity = 0.28 };
             var tg = new TransformGroup(); tg.Children.Add(espelho); tg.Children.Add(passo);
             figura.RenderTransform = tg;
             Child = figura;
@@ -128,15 +129,41 @@ namespace VZExecutivo
             passo.Y = Math.Round(y * px);
         }
 
-        /// <summary>Um quadro do sprite (32 × 32, uma letra da paleta por pixel) em bitmap.</summary>
+        const int Escala = 6, Folga = 2;   // pixels do bitmap por pixel do sprite; folga (em pixels do sprite) para o contorno
+
+        /// <summary>Um quadro do sprite (32 × 32, uma letra da paleta por pixel) no estilo adesivo: contorno branco grosso e
+        /// arredondado em volta do desenho (a sombra vem do efeito da imagem).</summary>
         static BitmapSource Desenhar(string[] linhas)
         {
-            int h = linhas.Length, w = linhas[0].Length;
-            var cor = new uint[w * h];
-            for (int y = 0; y < h; y++)
-                for (int x = 0; x < w && x < linhas[y].Length; x++)
-                    cor[y * w + x] = EsquadroSprites.Paleta.TryGetValue(linhas[y][x], out var c) ? c : 0u;
-            var bmp = BitmapSource.Create(w, h, 96, 96, PixelFormats.Bgra32, null, cor, w * 4);
+            int n = 32 + 2 * Folga, lado = n * Escala;
+            var pinceis = new Dictionary<char, Brush>();
+            Brush Pincel(char ch)
+            {
+                if (!pinceis.TryGetValue(ch, out var b))
+                {
+                    var c = EsquadroSprites.Paleta[ch];
+                    b = new SolidColorBrush(Color.FromArgb((byte)(c >> 24), (byte)(c >> 16), (byte)(c >> 8), (byte)c)); b.Freeze();
+                    pinceis[ch] = b;
+                }
+                return b;
+            }
+            var dv = new DrawingVisual();
+            using (var dc = dv.RenderOpen())
+            {
+                double r = 1.6 * Escala;
+                for (int y = 0; y < linhas.Length; y++)
+                    for (int x = 0; x < linhas[y].Length; x++)
+                        if (linhas[y][x] != '.') dc.DrawEllipse(Brushes.White, null, new Point((x + Folga + 0.5) * Escala, (y + Folga + 0.5) * Escala), r, r);
+                for (int y = 0; y < linhas.Length; y++)
+                    for (int x = 0; x < linhas[y].Length; x++)
+                    {
+                        var ch = linhas[y][x];
+                        if (ch == '.' || !EsquadroSprites.Paleta.ContainsKey(ch)) continue;
+                        dc.DrawRectangle(Pincel(ch), null, new Rect((x + Folga) * Escala, (y + Folga) * Escala, Escala, Escala));
+                    }
+            }
+            var bmp = new RenderTargetBitmap(lado, lado, 96, 96, PixelFormats.Pbgra32);
+            bmp.Render(dv);
             bmp.Freeze();
             return bmp;
         }

@@ -375,7 +375,7 @@ namespace VZExecutivo
             // clicar na estrela ou em "VZ Executivo" retrai/expande o menu lateral
             marca.Background = Brushes.Transparent; marca.Cursor = Cursors.Hand;
             marca.ToolTip = "Retrair ou expandir o menu lateral";
-            marca.MouseLeftButtonUp += (s, e) => { mini = !mini; AplicarMini(); };
+            marca.MouseLeftButtonUp += (s, e) => { mini = !mini; AplicarMini(); Comentar(mini ? "Menu retraído. Passe o mouse nos ícones para ver os nomes." : "Menu aberto de novo.", 6, 1); };
             var topo = new StackPanel();
             topo.Children.Add(linhaMarca);
             var nomeDoc = new TextBlock { Text = uidoc.Document.Title, Foreground = Texto2, FontSize = 12, Margin = new Thickness(8, 6, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = uidoc.Document.PathName };
@@ -397,7 +397,7 @@ namespace VZExecutivo
             conteudoRet.Children.Add(Icone("retrair", 16, Texto2, 1.5, out iconeRetrair));
             var tRet = new TextBlock { Text = "Retrair menu", Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             conteudoRet.Children.Add(tRet); soComMenuAberto.Add(tRet);
-            bRetrair.Content = conteudoRet; bRetrair.Click += (s, e) => { mini = !mini; AplicarMini(); };
+            bRetrair.Content = conteudoRet; bRetrair.Click += (s, e) => { mini = !mini; AplicarMini(); Comentar(mini ? "Menu retraído. Passe o mouse nos ícones para ver os nomes." : "Menu aberto de novo.", 6, 1); };
             base_.Children.Add(bRetrair);
             base_.Children.Add(bRec);
             versoes = new TextBlock { Foreground = Texto3, FontSize = 11, Margin = new Thickness(10, 4, 0, 2) };
@@ -419,7 +419,7 @@ namespace VZExecutivo
             busca = new TextBox { Style = (Style)Recursos()["TxBusca"], ToolTip = "Procura em todas as etapas pelo nome, número ou script da rotina (Ctrl+F)" };
             var dica = new TextBlock { Text = "Buscar rotina em todas as etapas…", Foreground = Texto3, IsHitTestVisible = false, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(40, 0, 0, 0) };
             var lupa = Icone("busca", 16, Texto2); lupa.HorizontalAlignment = HorizontalAlignment.Left; lupa.Margin = new Thickness(14, 0, 0, 0); lupa.IsHitTestVisible = false;
-            busca.TextChanged += (s, e) => { dica.Visibility = busca.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed; Filtrar(); };
+            busca.TextChanged += (s, e) => { dica.Visibility = busca.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed; Filtrar(); ComentarBusca(); };
             var caixaBusca = new Grid(); caixaBusca.Children.Add(busca); caixaBusca.Children.Add(lupa); caixaBusca.Children.Add(dica);
             barra.Children.Add(caixaBusca);
             DockPanel.SetDock(barra, Dock.Top); dp.Children.Add(barra); barraBusca = barra;
@@ -475,7 +475,7 @@ namespace VZExecutivo
         FrameworkElement MontarEsquadro()
         {
             esquadro = new EsquadroVivo(44) { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(20, 0, 0, 2), Cursor = Cursors.Hand, ToolTip = "Esquadro, seu ajudante nas rotinas" };
-            esquadro.MouseLeftButtonUp += (s, e) => { esquadro.Pular(); Comentar(Dica()); };
+            esquadro.MouseLeftButtonUp += (s, e) => { esquadro.Pular(); Comentar(Dica(), 7, -1); };
             fala = new TextBlock { Foreground = Texto, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 58 };
             contador = new TextBlock { Foreground = Texto2, FontSize = 12, Margin = new Thickness(0, 2, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
             var textos = new StackPanel(); textos.Children.Add(fala); textos.Children.Add(contador); textos.Children.Add(MontarChat());
@@ -494,6 +494,7 @@ namespace VZExecutivo
             falaTempo.Tick += (s, e) => { falaTempo.Stop(); fala.Text = FalaPadrao(); };
             fala.Text = "Tudo no esquadro! Escolha uma disciplina que eu ajudo.";
             falaTempo.Start();
+            PrepararFala();
             return g;
         }
 
@@ -521,9 +522,12 @@ namespace VZExecutivo
         }
 
         /// <summary>Comentário do Esquadro: no balão do rodapé com a janela aberta, ou no balão do ícone flutuante com ela recolhida.</summary>
-        void Comentar(string texto, int segundos = 7)
+        /// <param name="nivel">0 = importante (cala no modo silencioso), 1 = só no modo "comentar tudo", -1 = sempre (respostas do chat).</param>
+        void Comentar(string texto, int segundos = 7, int nivel = 0)
         {
             if (string.IsNullOrWhiteSpace(texto)) return;
+            if (nivel == 1 && ModoFala != "tudo") return;
+            if (nivel == 0 && ModoFala == "silencioso") return;
             if (IsVisible && fala != null)
             {
                 fala.Text = texto;
@@ -744,8 +748,8 @@ namespace VZExecutivo
             Grid.SetColumn(dir, 1); grade.Children.Add(dir);
 
             var cb = new CheckBox { Content = grade, IsEnabled = !it.emBreve, Tag = it, Padding = new Thickness(16, 11, 14, 11), Margin = new Thickness(0, 1, 0, 1) };
-            cb.Checked += (s, e) => { if (!sincronizando) { Sincronizar(g); Atualizar(); } };
-            cb.Unchecked += (s, e) => { if (!sincronizando) { Sincronizar(g); Atualizar(); } };
+            cb.Checked += (s, e) => { if (!sincronizando) { Sincronizar(g); Atualizar(); ComentarMarcacao(it, true); } };
+            cb.Unchecked += (s, e) => { if (!sincronizando) { Sincronizar(g); Atualizar(); ComentarMarcacao(it, false); } };
             caixasItens[it.id] = cb;
             var scripts = string.Join(" ", (it.execucoes ?? new List<Execucao>()).Select(x => x.script));
             return new LinhaRotina { item = it, cb = cb, busca = Normalizar(it.id + " " + it.titulo + " " + it.descricao + " " + it.secao + " " + g.menu.titulo + " " + scripts) };
@@ -783,6 +787,7 @@ namespace VZExecutivo
             foreach (var l in alvo) l.cb.IsChecked = marcar;
             sincronizando = false;
             Sincronizar(g); Atualizar();
+            if (alvo.Count > 0) Comentar((marcar ? "Marquei " + (alvo.Count == 1 ? "a única" : "as " + alvo.Count) + " de " : "Desmarquei ") + Frase(g.menu.titulo) + ". " + Qtd(marcadas, "rotina marcada", "rotinas marcadas") + " no total.", 8, 1);
         }
 
         void MarcarTodos(bool marcar)
@@ -867,6 +872,9 @@ namespace VZExecutivo
                     var r = new TextBlock { Text = c.rotulo, Margin = new Thickness(2, 12, 0, 5), Foreground = Texto2, FontSize = 12, TextWrapping = TextWrapping.Wrap };
                     var tb = new TextBox { Text = valores.TryGetValue(c.chave, out var v) ? v : "", ToolTip = "Exemplo: " + c.exemplo, BorderBrush = Linha };
                     tb.TextChanged += (s, e) => { tb.BorderBrush = Linha; Atualizar(); };
+                    string antes = null; var campo = c;
+                    tb.GotKeyboardFocus += (s, e) => antes = tb.Text;
+                    tb.LostKeyboardFocus += (s, e) => { if (antes != null && tb.Text != antes) ComentarDado(campo, tb.Text); antes = null; };
                     b.Children.Add(r); b.Children.Add(tb);
                     caixasCampos[c.chave] = tb; rotulosCampos[c.chave] = r; blocosCampos[c.chave] = b;
                     sec.chaves.Add(c.chave);
@@ -948,7 +956,7 @@ namespace VZExecutivo
             navDados = new Border { CornerRadius = new CornerRadius(22), Padding = new Thickness(16, 11, 12, 11), Margin = new Thickness(0, 2, 0, 2), Background = Brushes.Transparent, Cursor = Cursors.Hand, Child = grade };
             navDados.MouseEnter += (s, e) => { if (!dadosAbertos) navDados.Background = NavHover; };
             navDados.MouseLeave += (s, e) => { if (!dadosAbertos) navDados.Background = Brushes.Transparent; };
-            navDados.MouseLeftButtonUp += (s, e) => MostrarDados(!dadosAbertos);
+            navDados.MouseLeftButtonUp += (s, e) => { MostrarDados(!dadosAbertos); if (dadosAbertos) Comentar("Aqui ficam os dados do projeto. Os marcados com ● são pedidos pelas rotinas marcadas.", 8, 1); };
             painelNav.Children.Add(navDados);
             MostrarDados(dadosAbertos);
         }
@@ -1048,6 +1056,7 @@ namespace VZExecutivo
         {
             if (s != null && (s.StartsWith("Concluído:") || s.StartsWith("✗"))) resumoExecucao = s;
             Anotar(s);
+            if (s != null) ComentarProgresso(s);
             if (!anotando && caixaLog.Visibility != Visibility.Visible) MostrarLog(true);
             log.AppendText(s + Environment.NewLine); log.ScrollToEnd();
             Dispatcher.Invoke(DispatcherPriority.Background, new Action(() => { }));   // deixa a janela redesenhar durante a execução
@@ -1077,6 +1086,7 @@ namespace VZExecutivo
                     "Tudo fica numa única ação \"Skill: rotinas do menu\" (Ctrl+Z desfaz). O projeto não é salvo.", "Aplicar", "Cancelar")) return;
             log.Clear(); MostrarLog(false);
             IniciarRelatorio(simular);
+            indiceExec = 0; totalExec = esc.Count;
             rodando = true;
             Escrever(simular ? "Simulando… (aguardando o Revit ficar livre)" : "Aplicando… (aguardando o Revit ficar livre)");
             var doc = uidoc.Document;
@@ -1200,7 +1210,7 @@ namespace VZExecutivo
             figura.HumorMudou += e => ToolTip = Dicas.TryGetValue(e, out var d) ? d : Dicas["ocioso"];
             circulo = new Border
             {
-                Width = 66, Height = 66, CornerRadius = new CornerRadius(33), Background = Brushes.White,
+                Width = 66, Height = 66, CornerRadius = new CornerRadius(33), Background = new SolidColorBrush(Color.FromRgb(0xEC, 0xEE, 0xF1)),
                 BorderBrush = new SolidColorBrush(Color.FromRgb(0x16, 0x17, 0x1A)), BorderThickness = new Thickness(2), Cursor = Cursors.Hand,
                 Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Black, BlurRadius = 18, ShadowDepth = 4, Opacity = 0.30 },
                 // o Esquadro fica dentro do círculo, com respiro, e nunca passa da borda quando pula ou balança
