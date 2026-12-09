@@ -1,7 +1,7 @@
 // SKILL EXECUTIVO REVIT — Fase 5.5: montagem das folhas gerais do caderno ARQ (1/7, 2/7, 5/7, ar, hidro, ilumext)
 // send_code_to_revit · transactionMode "none"
 // parameters[0] = folha: "1/7" (planta executiva + implantação + tabelas de esquadrias),
-//                 "2/7" (cobertura + situação), "5/7" (iluminação e tomadas + tabela luminotécnica) ou as complementares do
+//                 "2/7" (cobertura + maquetes eletrônicas — resposta C3 do arquiteto, 09/12/2026; antes cobertura + situação), "5/7" (iluminação e tomadas + tabela luminotécnica) ou as complementares do
 //                 checklist: "ar" (ar-condicionado), "hidro" (pontos de hidráulica e gás), "ilumext" (iluminação externa)
 // parameters[1] = "auto:<chave>" (menu: folha do grupo EXECUTIVO pela ordem do caderno, 05_folha_destino.cs) ou número da folha a criar/usar (ex.: "1/7"; em teste "SKILL 1/7")
 // parameters[2] = prefixo das vistas criadas pela skill ("" no uso real; "SKILL " em teste)
@@ -56,8 +56,10 @@ if (gab == "1/7") {
     conteudo = temMaisBaixo ? "PLANTA BAIXA EXECUTIVO" + sufixoPav + ", IMPLANTAÇÃO E TABELAS DE ESQUADRIAS" : "PLANTA BAIXA EXECUTIVO" + sufixoPav; nomeFolha = "PRANCHA 01";
 } else if (gab == "2/7") {
     blocos.Add(Tuple.Create("COBERTURA EXECUTIVO", new[] { "PLANTA DE COBERTURA EXECUTIVO" }));
-    blocos.Add(Tuple.Create("PLANTA DE SITUAÇÃO", new string[0]));
-    conteudo = "PLANTA DE COBERTURA E PLANTA DE SITUAÇÃO"; nomeFolha = "PRANCHA 02";
+    /* maquetes eletrônicas (resposta C3): vistas 3D com "MAQUETE" no nome; a imagem renderizada (raster) é posta à mão, embaixo à esquerda */
+    foreach (var vm in new FilteredElementCollector(document).OfClass(typeof(View3D)).Cast<View3D>().Where(v => !v.IsTemplate && v.Name.ToUpper().Contains("MAQUETE")).OrderBy(v => v.Name)) blocos.Add(Tuple.Create(vm.Name, new string[0]));
+    if (blocos.Count == 1) log.AppendLine("  ⚠ sem vista 3D \"MAQUETE …\": insira a imagem das maquetes eletrônicas embaixo, à esquerda (Inserir › Imagem)");
+    conteudo = "PLANTA DE COBERTURA E MAQUETES ELETRÔNICAS"; nomeFolha = "PRANCHA 02";
 } else if (gab == "5/7") {
     for (int ip = 0; ip < pavsFolha.Count; ip++) {
         blocos.Add(Tuple.Create("PAVIMENTO " + pavsFolha[ip] + " ILUMINAÇÃO E INTERRUPTORES", ip == 0 ? new[] { "LEGENDA LUMINOTÉCNICO", "LEGENDA DE TOMADAS" } : new string[0]));

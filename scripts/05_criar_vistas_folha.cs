@@ -15,7 +15,7 @@
 //   cobertura → + PLANTA DE SITUAÇÃO (05_situacao.cs) se não existir e se houver lote, quadra, rua e esquina
 //   cortes    → 05_propor_cortes.cs se não houver nenhum CORTE; 05_perspectivas.cs (pula as existentes); 05_terra_cortes.cs
 //   fachadas  → 05_criar_fachadas.cs se não houver nenhuma FACHADA; 05_perspectivas.cs
-//   forro     → 05_vistas_ambientes.cs "iluminacao" só para os ambientes de amb_ilum sem vista
+//   forro     → nada além da planta (resposta C4 do arquiteto, 09/12/2026: folha do forro sem elevações de iluminação)
 //   paginacao → 05_vistas_ambientes.cs "paginacao" só para os ambientes de amb_pag sem "PAGINAÇÃO DE PISO <nome>"
 // No fim: região de recorte oculta em todas as vistas (o recorte continua valendo).
 // Cada script chamado tem a sua transação (Ctrl+Z desfaz; no menu tudo vira uma ação só). Não salva.
@@ -83,7 +83,7 @@ if (folha == "fachadas") {
 }
 Func<string, List<string>> Lista = s => s.Split(',').Select(x => x.Trim()).Where(x => x != "").ToList();
 Func<string, string> Exib = item => item.Contains("=") ? item.Split('=')[1].Trim() : item.Trim();
-if (folha == "forro") {
+if (folha == "forro" && false) {
     var faltam = Lista(D("amb_ilum")).Where(a => !Existe(Exib(a))).ToList();
     if (D("amb_ilum") == "") log.AppendLine("vistas de iluminação: nenhum ambiente informado (campo \"Ambientes com vista de iluminação\")");
     else if (faltam.Count == 0) log.AppendLine("vistas de iluminação: todas já existem");

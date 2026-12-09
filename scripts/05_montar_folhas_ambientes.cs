@@ -8,9 +8,8 @@
 // parameters[4] = nome da legenda (6/7: "LEGENDA FORROS"; 7/7: "LEGENDA PAGINAÇÃO") — legenda pode repetir em várias folhas
 // parameters[5] = prefixo dos modelos de vista (padrão "VIZZE_"; acha também "VZ-" e ".VIZZE_")
 //
-// 6/7: linha 1 = vistas de iluminação dos ambientes secos (quartos, suítes...); linha 2 = áreas molhadas
-//      (nome com WC, BANHEIRO, LAVABO, LAVATÓRIO, BANHO); embaixo, planta de forro com a legenda ao lado.
-//      As vistas de iluminação são as elevações com o modelo "ELEVAÇÃO ILUMINAÇÃO" que ainda não estão em folha.
+// 6/7: folha do forro SEM as elevações de iluminação (resposta C4 do arquiteto, 09/12/2026): planta de forro com a legenda
+//      ao lado. (Antes: duas linhas de vistas de iluminação dos ambientes acima da planta; não entram mais.)
 // 7/7: planta geral no topo com a legenda à direita; embaixo, uma linha por conjunto de paginação
 //      (planta ampliada "PAGINAÇÃO DE PISO X" → isométricas "... X 01/02" → paredes "X 01..04").
 // Tudo empilhado pela altura real das vistas, com espaço para os títulos; a linha que passar da largura quebra.
@@ -156,9 +155,10 @@ using (var t = new Transaction(document, "Skill: montar folha " + numero)) {
     if (legenda == null && nomeLegenda != "") log.AppendLine("  FALTA a legenda: '" + nomeLegenda + "'");
 
     if (gab == "6/7") {
-        var ilum = vistas.OfType<ViewSection>().Where(v => v.ViewType == ViewType.Elevation && v.Name.StartsWith(prefixo) && !emFolha.Contains(v.Id)
+        /* resposta C4 (09/12/2026): sem elevações de iluminação na folha do forro */
+        var ilum = vistas.OfType<ViewSection>().Where(v => false && v.ViewType == ViewType.Elevation && v.Name.StartsWith(prefixo) && !emFolha.Contains(v.Id)
             && v.ViewTemplateId != ElementId.InvalidElementId && SemPrefixoVZ(document.GetElement(v.ViewTemplateId).Name) == SemPrefixoVZ(pm + "ELEVAÇÃO ILUMINAÇÃO") && DoPav(v)).OrderBy(v => v.Name).ToList();
-        if (ilum.Count == 0) log.AppendLine("  nenhuma vista de iluminação livre com prefixo '" + prefixo + "'");
+        log.AppendLine("  sem elevações de iluminação (resposta C4): só a planta de forro e a legenda");
         var secos = ilum.Where(v => !molhados.Any(m => v.Name.ToUpper().Contains(m))).Select(v => Colocar(v, comTitulo)).Where(x => x != null).ToList();
         var molh = ilum.Where(v => molhados.Any(m => v.Name.ToUpper().Contains(m))).OrderBy(v => v.Name.ToUpper().Contains("LAVAT") ? 0 : 1).ThenBy(v => v.Name).Select(v => Colocar(v, comTitulo)).Where(x => x != null).ToList();
         double topo = 572;
