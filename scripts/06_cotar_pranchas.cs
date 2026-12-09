@@ -6,7 +6,8 @@
 //                 são ignoradas). Linha próxima da parede, sem grudar: horizontais junto à parede de baixo, verticais junto à
 //                 da direita, com o texto do lado de dentro do ambiente e uma folga entre a base do texto e a parede
 //                 (regra do arquiteto, 09/12/2026; parameters[4])
-//   tomadas     — ao longo de cada parede com tomada: limite da parede → tomada → tomada → limite da parede
+//   tomadas     — ao longo de cada parede com tomada, cadeia CONTÍNUA: parede → tomada → tomada → parede, só tomadas e
+//                 parede — porta, pilar e interruptor não entram (resposta nº 7 + C15 do arquiteto, 09/12/2026)
 //   hidro       — eixos hidrossanitários amarrados (checklist): ao longo de cada parede com louça/ponto hidráulico,
 //                 limite da parede → eixo da peça → eixo da peça → limite da parede (planta de hidro e gás ou executivo)
 //   iluminacao  — por ambiente, eixo e fileira: parede → luminária → luminária → parede, com a linha passando pela fileira; linear pelas pontas
@@ -154,6 +155,7 @@ using (var t = new Transaction(document, "Skill: cotar pranchas")) {
         Func<Autodesk.Revit.DB.Architecture.Room, XYZ, List<Tuple<double, Line, Wall>>> Perp = (r, eixo) => {
             var res = new List<Tuple<double, Line, Wall>>(); var segs = r.GetBoundarySegments(bOpt); if (segs == null) return res;
             foreach (var lp in segs) foreach (var s in lp) { var l = s.GetCurve() as Line; var w = document.GetElement(s.ElementId) as Wall; if (l == null || w == null) continue;
+                if (((w.WallType.Name ?? "") + " " + (w.Name ?? "")).ToUpper().Contains("PILAR")) continue;   /* pilar modelado como parede não limita a cadeia (C15) */
                 if (Math.Abs(l.Direction.DotProduct(eixo)) < 0.01) res.Add(Tuple.Create(Coord(l.GetEndPoint(0), eixo), l, w)); }
             return res;
         };
@@ -188,7 +190,8 @@ using (var t = new Transaction(document, "Skill: cotar pranchas")) {
         else if (modo == "tomadas" || modo == "iluminacao" || modo == "hidro") {
             var cat = modo == "tomadas" ? BuiltInCategory.OST_ElectricalFixtures : modo == "hidro" ? BuiltInCategory.OST_PlumbingFixtures : BuiltInCategory.OST_LightingFixtures;
             var pecas = new FilteredElementCollector(document, vista.Id).OfCategory(cat).WhereElementIsNotElementType().OfType<FamilyInstance>().ToList();
-            if (modo == "tomadas") pecas.AddRange(new FilteredElementCollector(document, vista.Id).OfCategory(BuiltInCategory.OST_LightingDevices).WhereElementIsNotElementType().OfType<FamilyInstance>());   // interruptores
+            /* resposta C15: na cadeia das tomadas só entram tomadas e parede (interruptor, porta e pilar não) */
+            if (modo == "tomadas" && false) pecas.AddRange(new FilteredElementCollector(document, vista.Id).OfCategory(BuiltInCategory.OST_LightingDevices).WhereElementIsNotElementType().OfType<FamilyInstance>());   // interruptores
             Func<FamilyInstance, XYZ> Pt = fi => (fi.Location as LocationPoint)?.Point;
             Func<FamilyInstance, Autodesk.Revit.DB.Architecture.Room> Amb = fi => { var p = Pt(fi); if (p == null || nivel == null) return null;
                 return rooms.FirstOrDefault(r => r.IsPointInRoom(new XYZ(p.X, p.Y, z + F(1.0)))) ?? rooms.FirstOrDefault(r => r.IsPointInRoom(new XYZ(p.X - fi.FacingOrientation.X * F(0.1), p.Y - fi.FacingOrientation.Y * F(0.1), z + F(1.0))))

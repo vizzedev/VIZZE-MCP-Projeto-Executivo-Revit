@@ -149,6 +149,8 @@ Valem por cima do que `02_proposta.cs` e `06_cotar_pranchas.cs` (modo `layout`) 
   do lote no layout); no **executivo** (plantas, cortes, fachadas, implantação, instalações), a vermelha "VIZZE_COTA
   EXECUTIVO 1-<escala>" para elementos e paredes; a azul "VIZZE_COTA AZUL 1-50" **só em bancadas**. Rotinas:
   `06_cotar_pranchas.cs`, `06_anotar_cortes.cs`, `06_anotar_fachadas.cs`, `02_cotas_lote.cs`, `06_implantacao.cs`.
+- **Cotas das tomadas** (resposta nº 7 + C15, 09/12/2026): uma cadeia contínua por parede com tomada, parede → tomada →
+  tomada → parede; só tomadas e parede (porta, pilar e interruptor não entram) — `06_cotar_pranchas.cs` modo `tomadas`.
 - **Cota do lote por fora, próxima dos muros, em TODOS os lados** (frente, laterais e fundos) — rotina
   `scripts/02_cotas_lote.cs` (`[vistas]`, `"refazer"`; padrão: TODAS as plantas — resposta nº 21 do arquiteto, 09/12/2026 —, menos as EXECUTIVO, que já têm o total do
   terreno na 3ª linha do `06_anotar_planta.cs`, e as ampliações). Uma cota
