@@ -71,14 +71,14 @@ if (folha == "cobertura") {
 if (folha == "cortes") {
     var nCortes = Vistas().Count(v => v.ViewType == ViewType.Section && (Sem(v.Name).StartsWith("CORTE ") || System.Text.RegularExpressions.Regex.IsMatch(v.Name.Trim(), "^[A-Z]$")));   // cortes "A".."D" ou "CORTE A"
     if (nCortes > 0) log.AppendLine("cortes: " + nCortes + " já existem (mantidos)");
-    else Rodar("05_propor_cortes.cs", new[] { "", "VIZZE_CORTE EXECUTIVO", "", "75", "" });
+    else Rodar("05_propor_cortes.cs", new[] { "", "VIZZE_CORTE EXECUTIVO", "", "50", "" });
     if (Comeca("FACHADA") > 0) Rodar("05_perspectivas.cs", new[] { "", "auto", "", "" });
     else log.AppendLine("perspectivas: precisam das fachadas — crie a folha das fachadas e rode de novo");
     Rodar("05_terra_cortes.cs", new[] { "", "", "refazer" });
 }
 if (folha == "fachadas") {
     if (Comeca("FACHADA") > 0) log.AppendLine("fachadas: " + Comeca("FACHADA") + " já existem (mantidas)");
-    else Rodar("05_criar_fachadas.cs", new[] { "", "VIZZE_ELEVAÇÃO FACHADA", pavBase != null ? pavBase.Name : "", "75", "" });
+    else Rodar("05_criar_fachadas.cs", new[] { "", "VIZZE_ELEVAÇÃO FACHADA", pavBase != null ? pavBase.Name : "", "50", "" });
     Rodar("05_perspectivas.cs", new[] { "", "auto", "", "" });   // laterais (precisam só da FACHADA FRONTAL); as dos cortes, se houver cortes
 }
 Func<string, List<string>> Lista = s => s.Split(',').Select(x => x.Trim()).Where(x => x != "").ToList();

@@ -3,7 +3,7 @@
 // parameters[0] = prefixo do nome ("" no uso real; "SKILL " em teste)
 // parameters[1] = modelo de vista (vazio = "VIZZE_ELEVAÇÃO FACHADA"; acha também os nomes antigos)
 // parameters[2] = nível da planta onde os marcadores ficam (ex.: "PAV. TERREO N.A")
-// parameters[3] = escala (padrão 75)
+// parameters[3] = escala (padrão 50: resposta nº 1 do arquiteto, 09/12/2026; 1:75 só quando não couber, decidido na montagem da folha)
 // parameters[4] = lado da frente, se quiser forçar: "N" (+Y), "S" (−Y), "L" (+X), "O" (−X). Vazio = detecta pela posição do ambiente CALÇADA.
 // Enquadramento: na horizontal, paredes + telhados com 1 m de margem; na vertical, do nível mais baixo − 0,5 m ao topo + 0,5 m.
 // Muro na frente: em cada fachada, oculta na vista os muros (paredes baixas, até 3 m) paralelos à fachada que ficam
@@ -11,7 +11,7 @@
 var prefixo = (parameters != null && parameters.Length > 0) ? (parameters[0] as string ?? "") : "";
 var nomeModelo = (parameters != null && parameters.Length > 1) ? parameters[1] as string : "VIZZE_ELEVAÇÃO FACHADA";
 var nomeNivel = (parameters != null && parameters.Length > 2) ? parameters[2] as string : null;
-int escala = (parameters != null && parameters.Length > 3 && !string.IsNullOrWhiteSpace(parameters[3] as string)) ? int.Parse((string)parameters[3]) : 75;
+int escala = (parameters != null && parameters.Length > 3 && !string.IsNullOrWhiteSpace(parameters[3] as string)) ? int.Parse((string)parameters[3]) : 50;
 var frenteForcada = (parameters != null && parameters.Length > 4) ? (parameters[4] as string ?? "").Trim().ToUpper() : "";
 var log = new System.Text.StringBuilder();
 /* nomenclatura única do escritório (config\nomenclatura.json): procura o nome VIZZE_ e depois os antigos, nessa ordem;

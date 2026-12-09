@@ -324,9 +324,10 @@ Rotina: `07_tabelas_esquadrias.cs` ["refazer" sobrescreve o que já estiver pree
   distante a deixa com 40–60 m (iluminação do superior com 660 mm a 1:50). `05_recortar_plantas.cs` [margem; "refazer"]
   liga o recorte no lote + 1 m (recorte de anotação a 10 mm) nas plantas gerais de iluminação, tomadas, forro, paginação,
   ar e hidro que estão SEM recorte; as que o arquiteto recortou ficam. Roda sozinho antes de montar essas folhas.
-- **Cortes e fachadas: 2 vistas por folha** (30/11/2026, `05_folhas_cortes_fachadas.cs`, menu 7.2b/7.2c): anotados, cada
-  um tem ~360 × 195 mm a 1:50 e 4 não cabem com o carimbo. Folhas do EXECUTIVO cortes:1, cortes:2, fachadas:1, fachadas:2
-  (A+B, C+D; frontal+posterior, laterais); vistas empilhadas à esquerda, perspectiva do par à direita acima do carimbo.
+- **Cortes e fachadas: 2 vistas + 2 perspectivas por folha** (resposta nº 2 do arquiteto, 09/12/2026;
+  `05_folhas_cortes_fachadas.cs`, menu 7.2b/7.2c): folhas do EXECUTIVO cortes:1, cortes:2, fachadas:1, fachadas:2 (A+B, C+D;
+  frontal+posterior, laterais); vistas empilhadas à esquerda, as 2 perspectivas da folha à direita acima do carimbo. As 11
+  folhas do projeto padrão não são adotadas.
 - **Quando não cabe empilhado, grade** (27/11/2026): vistas a 1:50 em grade 2 × 2 com as
   perspectivas na coluna acima do carimbo (x 666–832, y 302–584); folhas gerais com 3+ plantas (iluminação e tomadas de
   dois pavimentos) em 2 colunas, uma linha por pavimento, legendas na coluna acima do carimbo e na faixa ao lado.
@@ -337,8 +338,10 @@ Rotina: `07_tabelas_esquadrias.cs` ["refazer" sobrescreve o que já estiver pree
   situação (`05_situacao.cs`, se houver lote, rua e esquina), cortes A–D se não houver nenhum, 4 fachadas se não houver
   nenhuma, perspectivas (as laterais precisam só da FACHADA FRONTAL), terra nos cortes, elevações de iluminação e
   ampliações de paginação dos ambientes listados nos campos do menu. Depois a montagem posiciona tudo.
-- **Escala de cortes e fachadas = 1:50**, imposta pelos modelos de vista do escritório (VIZZE_CORTE EXECUTIVO e VIZZE_ELEVAÇÃO
-  FACHADA controlam a escala; o parâmetro 75 dos scripts não vale). Não altere o modelo de vista. Na folha 4/7, se as
+- **Escala de cortes e fachadas = 1:50; 1:75 só quando a 1:50 não couber na folha** (resposta nº 1 do arquiteto,
+  09/12/2026). `05_folhas_cortes_fachadas.cs` mede a folha a 1:50 e passa as vistas para 1:75 se não couber; se o modelo de
+  vista (VIZZE_CORTE EXECUTIVO, VIZZE_ELEVAÇÃO FACHADA) travar a escala, usa o modelo "<nome> 1-75" quando existir, senão
+  avisa. Não altere o modelo de vista. A criação das vistas usa 1:50. Na folha 4/7, se as
   fachadas não cabem empilhadas, `05_montar_folhas.cs` usa **grade 2 × 2** (laterais em cima, frontal e posterior embaixo)
   e as perspectivas na coluna acima do carimbo; se nem assim couber, avisa para dividir em duas folhas.
 - **Folha do executivo com 2 pavimentos:** `05_montar_folhas_gerais.cs` agora monta **lado a lado** (plantas no topo,
