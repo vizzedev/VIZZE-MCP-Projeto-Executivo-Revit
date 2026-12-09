@@ -439,5 +439,24 @@
     "antigos": [],
     "categoria": "Tipos de região preenchida",
     "observacao": "região do ralo nos banheiros (resposta E10) — tamanho e tipo ainda em proposta"
+  },
+  "ponto_hidraulico": {
+    "nome": "VIZZE_PONTOS HIDRÁULICOS",
+    "antigos": [
+      "Ponto Agua"
+    ],
+    "categoria": "Peças hidrossanitárias / símbolos",
+    "observacao": "tipos de água fria e de água quente"
+  },
+  "ponto_gas": {
+    "nome": "VIZZE_PONTO GÁS",
+    "antigos": [],
+    "categoria": "símbolos"
+  },
+  "ponto_esgoto": {
+    "nome": "VIZZE_PONTO ESGOTO",
+    "antigos": [],
+    "categoria": "símbolos",
+    "observacao": "ainda não existe no template; a legenda de hidro sai só com o texto"
   }
 }

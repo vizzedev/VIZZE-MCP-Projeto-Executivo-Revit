@@ -7,7 +7,7 @@
 //   do vaso, e outra dentro do box — cada uma com "ponto do ralo" em "VIZZE_TEXTO ARIAL 1,0 VERMELHO" com linha de chamada.
 //   Vaso = peça hidrossanitária com VASO, BACIA ou SANITÁRIO no nome; box = piso rebaixado dentro do banheiro, senão o
 //   chuveiro/ducha. Onde não acha vaso ou box, não inventa: lista no relatório.
-//   Região: PROPOSTA (falta confirmar o tamanho e o tipo): quadrado de 10 × 10 cm, tipo "VIZZE_PREENCHIMENTO PRETO".
+//   Região: quadrado de 10 × 10 cm, tipo "VIZZE_PREENCHIMENTO PRETO", só no layout (proposta aprovada pelo arquiteto, 09/12/2026).
 // NÃO escreve (E6, E8, E9, E11): altura de bancada, rótulos de elemento (GRADE, PAREDE, PORTÃO), notas de mobiliário,
 //   especificação de porta.
 // parameters[0] = vistas separadas por ";" (vazio = plantas com "LAYOUT" no nome, menos as de IMPLANTAÇÃO)
@@ -141,6 +141,6 @@ using (var t = new Transaction(document, "Skill: textos do layout")) {
     }
     t.Commit();
 }
-log.AppendLine("total: " + nTxt + " texto(s), " + nReg + " região(ões) de ralo (10 × 10 cm, tipo proposto — falta confirmar)");
+log.AppendLine("total: " + nTxt + " texto(s), " + nReg + " região(ões) de ralo (10 × 10 cm)");
 foreach (var a in avisos) log.AppendLine("⚠ " + a);
 return log.ToString();

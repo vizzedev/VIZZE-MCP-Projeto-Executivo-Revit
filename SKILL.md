@@ -400,8 +400,11 @@ Rotina: `07_tabelas_esquadrias.cs` ["refazer" sobrescreve o que já estiver pree
   `02_textos_layout.cs` [vistas; "refazer"; lado do ralo em m] — PROJEÇÃO BEIRAL, CASA DE GÁS, CASA DE MÁQUINAS h = x,xx m,
   CASCATA (só se houver), "MURO H= x,xx m" (topo do muro − nível CALÇADA) e, em todo banheiro, região de ralo + "ponto do
   ralo" com chamada ao lado do vaso e dentro do box (piso rebaixado, senão chuveiro). Não escreve altura de bancada,
-  rótulos de elemento, notas de mobiliário nem especificação de porta. Região 10 × 10 cm `VIZZE_PREENCHIMENTO PRETO` é
-  PROPOSTA (falta confirmar). Vaso ou box não achado → relatório.
+  rótulos de elemento, notas de mobiliário nem especificação de porta. Região 10 × 10 cm `VIZZE_PREENCHIMENTO PRETO`, só no
+  layout (aprovado pelo arquiteto, 09/12/2026).
+- **Legenda da planta de hidro** (6.6, aprovada 09/12/2026): `06_legenda_hidro.cs` ["refazer"; folhas] duplica uma legenda
+  do projeto e monta "LEGENDA HIDRO E GÁS" com água fria, água quente, esgoto e gás (símbolos VIZZE_ pela nomenclatura;
+  o que não existir — hoje o esgoto — sai só com o texto e vai para o relatório) e põe nas folhas da planta HIDRO E GÁS. Vaso ou box não achado → relatório.
 - **Textos da executiva** (respostas D5 e D6, 09/12/2026, `06_textos.cs` modo `executivo`): rótulos "CASA DE GÁS",
   "PROJEÇÃO BEIRAL" e "CASCATA" (só se existir) em "VIZZE_TEXTO ARIAL 1,8 CINZA", sem chamada; os cinco textos vermelhos
   com chamada da frente (ligação de água e energia, numeração predial, caixa de captação, árvore, acesso externo/laje
