@@ -1154,7 +1154,7 @@
           ]
         },
         {
-          "id": "9.1",
+          "id": "8.2",
           "titulo": "ESTUDO: LER O PROJETO PADRÃO (SÓ LEITURA, JSON POR VISTA E FOLHA)",
           "secao": "Estudo do projeto padrão",
           "descricao": "Grava navegador, vistas e folhas em JSON na pasta padrao_<projeto>, ao lado do .rvt. Não altera o modelo.",
@@ -1171,7 +1171,7 @@
           ]
         },
         {
-          "id": "9.2",
+          "id": "8.3",
           "titulo": "ESTUDO: IMAGENS DAS VISTAS E FOLHAS (PNG 300 DPI + PDF)",
           "secao": "Estudo do projeto padrão",
           "descricao": "PNG em tamanho real de papel e PDF de cada folha, na mesma pasta. Não altera o modelo.",
