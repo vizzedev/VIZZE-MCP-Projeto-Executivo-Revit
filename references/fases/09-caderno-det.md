@@ -50,6 +50,9 @@ Rode primeiro `propor`, mostre a lista ao usuário, depois `criar`.
 - Área útil A3: carimbo +18 mm à esquerda, −57 mm à direita (coluna do carimbo), +13 mm embaixo,
   −9 mm em cima.
 - Empacota em linhas; quando não cabe, abre nova folha. Bloco mais largo que a folha dobra a escala.
+- Bancadas (resposta nº 15 + C10 do arquiteto, 09/12/2026): no máximo 2 folhas A3 para todas; a rotina simula 1:50,
+  1:75 e 1:100 e usa a primeira escala que cabe em 2 folhas; se nem a 1:100 couber, reduz a escala e divide em mais folhas.
+  Menu 9.1 (montagens + folhas).
 - Numeração `i/N` com dois dígitos; se já havia folhas DET, avisa para atualizar o "/N" delas.
 
 ## Cuidados

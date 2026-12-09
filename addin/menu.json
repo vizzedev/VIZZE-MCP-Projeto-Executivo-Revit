@@ -1,5 +1,5 @@
 {
-  "versao": "0.2.0",
+  "versao": "0.3.0",
   "observacao": "Cada item roda um ou mais scripts .cs da skill (pasta skill\\scripts da pasta-base). Tokens: {campo:x} = valor do campo x da janela; {vistas:FILTRO} = nomes das vistas que batem com o filtro, separados por ';'; {vista} = uma vista por vez (use com porVista). FILTRO: termos separados por '|' (qualquer um), '!TERMO' exclui, '^TERMO' = começa com. Sem acento e sem diferença de maiúsculas. Visual (opcional, só muda a janela): menus[].fase agrupa menus na navegação lateral; menus[].icone escolhe o ícone (planta, implantacao, executivo, cobertura, corte, fachada, eletrica, forro, bancada, esquadria, paginacao, folhas, conferencia); menus[].descricao é a frase abaixo do título do grupo; itens[].secao cria subtítulos dentro do grupo; itens[].descricao substitui o detalhe (sem ela, o texto entre parênteses no fim do título vira a linha de detalhe); campos[].grupo separa os dados do projeto em seções.",
   "campos": [
     {
@@ -777,8 +777,33 @@
       "titulo": "DETALHAMENTO DE BANCADAS",
       "fase": "Disciplinas",
       "icone": "bancada",
-      "descricao": "Ainda sem rotinas",
-      "itens": []
+      "descricao": "Montagens, folhas e cotas das bancadas",
+      "itens": [
+        {
+          "id": "9.1",
+          "titulo": "MONTAGENS E FOLHAS DAS BANCADAS (ATÉ 2 A3; REDUZ A ESCALA SE PRECISAR)",
+          "execucoes": [
+            {
+              "script": "09_montagens.cs",
+              "parametros": [
+                "criar",
+                "bancadas",
+                "",
+                ""
+              ]
+            },
+            {
+              "script": "09_montar_folhas_det.cs",
+              "parametros": [
+                "bancadas",
+                "",
+                "",
+                ""
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "esquadrias",

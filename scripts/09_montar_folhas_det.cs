@@ -10,6 +10,9 @@
 //     Portas e janelas em folhas separadas.
 //   - Bancadas e genéricos: bloco com título (nome + ambiente), 3D à esquerda e elevação/topo à direita.
 //   - Se um bloco não cabe na largura útil, a escala das vistas dele dobra (1:25 -> 1:50).
+//   - BANCADAS (resposta nº 15 + C10 do arquiteto, 09/12/2026): no máximo DUAS folhas A3 para todas. A rotina mede os blocos
+//     e simula o arranjo a 1:50 (o padrão), 1:75 e 1:100; usa a primeira escala em que tudo cabe em 2 folhas. Se nem a 1:100
+//     couber, fica a 1:100 e divide em quantas folhas precisar (reduz a escala e divide em folhas) — e avisa.
 // A vista de topo é girada 90° na folha quando a peça corre na vertical dela, para alinhar com a elevação.
 // Vistas de montagem nascem sem recorte; o script liga o recorte ajustado à peça (+0,15 m) e o esconde.
 // Folhas DET vazias (sem vistas nem tabelas) com o mesmo carimbo são removidas antes — vêm do template.
@@ -90,6 +93,33 @@ using (var t = new Transaction(document, "Skill: folhas DET")) {
         var lista = unidades.Where(u => u.Item1 == sq.Item1).ToList(); if (lista.Count == 0) continue;
         var nomeFolha = sq.Item2 != "" ? sq.Item2 : (string.Join(" E ", lista.Select(u => u.Item2.AssemblyTypeName.ToUpper()).Distinct()).Length <= 30 ? "DETALHAMENTO " + string.Join(" E ", lista.Select(u => u.Item2.AssemblyTypeName.ToUpper()).Distinct()) : "DETALHAMENTO DE ELEMENTOS");
         var folha = NovaFolha(nomeFolha); double piso = y0, cx = x0, topoLinha = y1, altLinha = 0; const double gap = 8;
+        /* bancadas: escala única para caber em até 2 folhas (resposta nº 15 + C10) */
+        if (sq.Item1 == "bancadas") {
+            var meds = new List<double[]>();
+            foreach (var u in lista) {
+                var topoB = u.Item3.FirstOrDefault(v => v.ViewType == ViewType.Detail && v.ViewDirection.Z > 0.9);
+                var elevB = u.Item3.FirstOrDefault(v => v.ViewType == ViewType.Detail && Math.Abs(v.ViewDirection.Z) < 0.1);
+                var v3B = u.Item3.FirstOrDefault(v => v is View3D);
+                foreach (var v in u.Item3) { AjustarRecorte(v, u.Item2); try { v.Scale = 50; } catch { } } document.Regenerate();
+                if (topoB != null && elevB != null) { var du = elevB.RightDirection.DotProduct(topoB.UpDirection); if (du < -0.7) rot[topoB.Id] = ViewportRotation.Counterclockwise; else if (du > 0.7) rot[topoB.Id] = ViewportRotation.Clockwise; }
+                var te = elevB != null ? Tam(elevB) : XYZ.Zero; var tt = topoB != null ? Tam(topoB) : XYZ.Zero; var t3 = v3B != null ? Tam(v3B) : XYZ.Zero;
+                double cw = Math.Max(te.X, tt.X), ch = te.Y + tt.Y + (elevB != null && topoB != null ? M(3) : 0);
+                meds.Add(new[] { t3.X + (v3B != null ? M(6) : 0) + cw, Math.Max(t3.Y, ch) + M(7) });
+            }
+            Func<int, int> Folhas = esc => {
+                double f = 50.0 / esc, sx = x0, st = y1, sa = 0; int nf = 1;
+                foreach (var md in meds) { double w = md[0] * f, h = md[1] * f; if (w > x1 - x0 || h > y1 - y0) return 999;
+                    if (sx + w > x1 + M(0.5)) { sx = x0; st -= sa + M(gap); sa = 0; }
+                    if (st - h < y0) { nf++; sx = x0; st = y1; sa = 0; }
+                    sx += w + M(gap); sa = Math.Max(sa, h); }
+                return nf;
+            };
+            int escB = new[] { 50, 75, 100 }.FirstOrDefault(e => Folhas(e) <= 2); if (escB == 0) escB = 100;
+            foreach (var u in lista) foreach (var v in u.Item3) { try { v.Scale = escB; } catch { } }
+            document.Regenerate();
+            int nfB = Folhas(escB);
+            log.AppendLine("  bancadas: escala 1:" + escB + ", " + (nfB >= 999 ? "bloco maior que a folha" : nfB + " folha(s)") + (nfB > 2 ? " — ⚠ não coube em 2 folhas nem a 1:100: dividido em mais folhas (resposta C10)" : ""));
+        }
         if (sq.Item3 != "") {
             var tab = new FilteredElementCollector(document).OfClass(typeof(ViewSchedule)).Cast<ViewSchedule>().FirstOrDefault(v => !v.IsTemplate && !v.IsTitleblockRevisionSchedule && v.Name.ToUpper().Contains("TABELA DE " + sq.Item3));
             if (tab != null) {
