@@ -104,7 +104,7 @@ máquina do arquiteto; a troca do master da rede fica para o final das demais ro
 - Prefixo único também nos nomes do escritório que estavam sem prefixo (materiais, tipos de vista, telhados, parede
   cortina, famílias elétricas, filtros sem código de disciplina, esquemas de área), só no v2 local. Onde o nome novo
   já existia, ficou um só (o mais usado). Os filtros com código de disciplina (ARQ__, ELE__, MOB__…) ficam como estão
-  até decisão do arquiteto. O que é do Revit ou de biblioteca de terceiros não muda.
+  (decidido pelo arquiteto, 09/12/2026). O que é do Revit ou de biblioteca de terceiros não muda.
 
 | Classe | Antigo | Novo | Onde | Decisão |
 |---|---|---|---|---|
