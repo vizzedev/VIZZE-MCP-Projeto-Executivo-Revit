@@ -983,10 +983,10 @@ Material		.ACABAMENTO_Laminado Legno Crema	VIZZE_ACABAMENTO LAMINADO LEGNO CREMA
 Material		VZ-Acabamento Laminado Legno Crema	VIZZE_ACABAMENTO LAMINADO LEGNO CREMA	template	
 Material		.ACABAMENTO_Massa Corrida	VIZZE_ACABAMENTO MASSA CORRIDA	projeto padrão	
 Material		VZ-Acabamento Massa Corrida	VIZZE_ACABAMENTO MASSA CORRIDA	template	
-Material		.ACABAMENTO_Massa de Assentamento	VIZZE_ACABAMENTO MASSA DE ASSENTAMENTO	template + projeto padrão	CONFLITO no template com: VZ-Acabamento Massa de Assentamento; CONFLITO no projeto padrão com: VZ-Acabamento Massa de Assentamento
-Material		VZ-Acabamento Massa de Assentamento	VIZZE_ACABAMENTO MASSA DE ASSENTAMENTO	template + projeto padrão	CONFLITO no template com: .ACABAMENTO_Massa de Assentamento; CONFLITO no projeto padrão com: .ACABAMENTO_Massa de Assentamento
-Material		.ACABAMENTO_Massa de Regularização	VIZZE_ACABAMENTO MASSA DE REGULARIZAÇÃO	template + projeto padrão	CONFLITO no template com: VZ-Acabamento Massa de Regularização; CONFLITO no projeto padrão com: VZ-Acabamento Massa de Regularização
-Material		VZ-Acabamento Massa de Regularização	VIZZE_ACABAMENTO MASSA DE REGULARIZAÇÃO	template + projeto padrão	CONFLITO no template com: .ACABAMENTO_Massa de Regularização; CONFLITO no projeto padrão com: .ACABAMENTO_Massa de Regularização
+Material		.ACABAMENTO_Massa de Assentamento	VIZZE_ACABAMENTO MASSA DE ASSENTAMENTO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Acabamento Massa de Assentamento	VIZZE_ACABAMENTO MASSA DE ASSENTAMENTO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		.ACABAMENTO_Massa de Regularização	VIZZE_ACABAMENTO MASSA DE REGULARIZAÇÃO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Acabamento Massa de Regularização	VIZZE_ACABAMENTO MASSA DE REGULARIZAÇÃO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
 Material		VZ-Acabamento Metal Preto	VIZZE_ACABAMENTO METAL PRETO	template	
 Material		.ACABAMENTO PEDRA GOIANA	VIZZE_ACABAMENTO PEDRA GOIANA	projeto padrão	
 Material		VZ-Acabamento Pedra Quartzo Cinza	VIZZE_ACABAMENTO PEDRA QUARTZO CINZA	template	
@@ -1003,13 +1003,13 @@ Material		VZ-Acabamento Porcelanato 100x100cm	VIZZE_ACABAMENTO PORCELANATO 100X1
 Material		.ACABAMENTO_Porcelanato 120x120cm	VIZZE_ACABAMENTO PORCELANATO 120X120CM	template	
 Material		.ACABAMENTO_Porcelanato 300x100 cm	VIZZE_ACABAMENTO PORCELANATO 300X100 CM	projeto padrão	
 Material		.ACABAMENTO_Porcelanato 60x60 cm	VIZZE_ACABAMENTO PORCELANATO 60X60 CM	projeto padrão	
-Material		.ACABAMENTO_Porcelanato 90x90 cm	VIZZE_ACABAMENTO PORCELANATO 90X90 CM	template + projeto padrão	CONFLITO no template com: VZ-Acabamento Porcelanato 90x90 cm; CONFLITO no projeto padrão com: VZ-Acabamento Porcelanato 90x90 cm
-Material		VZ-Acabamento Porcelanato 90x90 cm	VIZZE_ACABAMENTO PORCELANATO 90X90 CM	template + projeto padrão	CONFLITO no template com: .ACABAMENTO_Porcelanato 90x90 cm; CONFLITO no projeto padrão com: .ACABAMENTO_Porcelanato 90x90 cm
+Material		.ACABAMENTO_Porcelanato 90x90 cm	VIZZE_ACABAMENTO PORCELANATO 90X90 CM	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Acabamento Porcelanato 90x90 cm	VIZZE_ACABAMENTO PORCELANATO 90X90 CM	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
 Material		VZ-Acabamento Preto	VIZZE_ACABAMENTO PRETO	template	
 Material		.ACABAMENTO_PVC Amarelo	VIZZE_ACABAMENTO PVC AMARELO	projeto padrão	
 Material		VZ-Acabamento Quartzo Cinza	VIZZE_ACABAMENTO QUARTZO CINZA	template	
-Material		.ACABAMENTO_Reboco	VIZZE_ACABAMENTO REBOCO	template + projeto padrão	CONFLITO no template com: VZ-Acabamento Reboco; CONFLITO no projeto padrão com: VZ-Acabamento Reboco
-Material		VZ-Acabamento Reboco	VIZZE_ACABAMENTO REBOCO	template + projeto padrão	CONFLITO no template com: .ACABAMENTO_Reboco; CONFLITO no projeto padrão com: .ACABAMENTO_Reboco
+Material		.ACABAMENTO_Reboco	VIZZE_ACABAMENTO REBOCO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Acabamento Reboco	VIZZE_ACABAMENTO REBOCO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
 Material		.ACABAMENTO_Seixo Rolado Cinza	VIZZE_ACABAMENTO SEIXO ROLADO CINZA	projeto padrão	
 Material		VZ-Acabamento Seixo Rolado Cinza	VIZZE_ACABAMENTO SEIXO ROLADO CINZA	template	
 Material		.ACABAMENTO_Tijolo Refratario 5 cm	VIZZE_ACABAMENTO TIJOLO REFRATARIO 5 CM	projeto padrão	
@@ -1086,10 +1086,10 @@ Material		VZ-Preto	VIZZE_PRETO	template + projeto padrão
 Material		VZ-Reboco	VIZZE_REBOCO	template + projeto padrão	
 Material		VZ-Spot Branco	VIZZE_SPOT BRANCO	template + projeto padrão	
 Material		VZ-Spot Preto	VIZZE_SPOT PRETO	template + projeto padrão	
-Material		.SUBSTRATO_Chapisco	VIZZE_SUBSTRATO CHAPISCO	template + projeto padrão	CONFLITO no template com: VZ-Substrato Chapisco; CONFLITO no projeto padrão com: VZ-Substrato Chapisco
-Material		VZ-Substrato Chapisco	VIZZE_SUBSTRATO CHAPISCO	template + projeto padrão	CONFLITO no template com: .SUBSTRATO_Chapisco; CONFLITO no projeto padrão com: .SUBSTRATO_Chapisco
-Material		.SUBSTRATO_Emboço	VIZZE_SUBSTRATO EMBOÇO	template + projeto padrão	CONFLITO no template com: VZ-Substrato Emboço; CONFLITO no projeto padrão com: VZ-Substrato Emboço
-Material		VZ-Substrato Emboço	VIZZE_SUBSTRATO EMBOÇO	template + projeto padrão	CONFLITO no template com: .SUBSTRATO_Emboço; CONFLITO no projeto padrão com: .SUBSTRATO_Emboço
+Material		.SUBSTRATO_Chapisco	VIZZE_SUBSTRATO CHAPISCO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Substrato Chapisco	VIZZE_SUBSTRATO CHAPISCO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		.SUBSTRATO_Emboço	VIZZE_SUBSTRATO EMBOÇO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Substrato Emboço	VIZZE_SUBSTRATO EMBOÇO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
 Material		VZ-Tecido cinza	VIZZE_TECIDO CINZA	template	
 Material		VZ-Tecido cortina rolo	VIZZE_TECIDO CORTINA ROLO	template	
 Material		VZ-Tecido marrom	VIZZE_TECIDO MARROM	template	
@@ -1105,9 +1105,9 @@ Material		VZ-Tramontina Inox	VIZZE_TRAMONTINA INOX	template
 Material		VIZZE_Veneziana	VIZZE_VENEZIANA	projeto padrão	
 Material		VZ-Veneziana	VIZZE_VENEZIANA	template	
 Material		VZ-Verde	VIZZE_VERDE	template	
-Material		.Vidro	VIZZE_VIDRO	projeto padrão	CONFLITO no projeto padrão com: VZ-Vidro, VIZZE_Vidro
-Material		VIZZE_Vidro	VIZZE_VIDRO	template + projeto padrão	CONFLITO no template com: VZ-Vidro; CONFLITO no projeto padrão com: VZ-Vidro, .Vidro
-Material		VZ-Vidro	VIZZE_VIDRO	template + projeto padrão	CONFLITO no template com: VIZZE_Vidro; CONFLITO no projeto padrão com: VIZZE_Vidro, .Vidro
+Material		.Vidro	VIZZE_VIDRO	projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VIZZE_Vidro	VIZZE_VIDRO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
+Material		VZ-Vidro	VIZZE_VIDRO	template + projeto padrão	DECIDIDO pelo arquiteto, 09/12/2026: unificado no template v2 (ficou o material mais usado, com o nome VIZZE_; o duplicado foi apagado). Em projeto já começado, unificar à mão
 Material		VZ-Vidro Canelado	VIZZE_VIDRO CANELADO	template	
 Material		VZ-Árvore Verde Escuro	VIZZE_ÁRVORE VERDE ESCURO	template	
 WallType		VZ-Alvenaria (10cm)	VIZZE_ALVENARIA (10CM)	template	
