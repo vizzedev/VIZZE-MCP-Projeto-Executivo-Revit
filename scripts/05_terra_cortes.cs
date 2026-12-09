@@ -1,13 +1,15 @@
 // SKILL EXECUTIVO REVIT — Fase 5 (e de novo na 6): nível da calçada + TERRA nos cortes
 // send_code_to_revit · transactionMode "none"
-// Regra do escritório: entre o nível do térreo e o nível da calçada, todo corte leva região preenchida "VIZZE_TERRA",
-//   na largura do lote (de divisa a divisa, onde o plano do corte atravessa o lote). Topo da terra = nível "TERREO N.O"
-//   (osso) se existir, senão o "TERREO N.A"; base = nível "CALÇADA". Calçada e rua ficam fora (estão no nível da calçada).
+// Regra do escritório (resposta nº 10 do arquiteto, 09/12/2026): todo corte leva região preenchida "VIZZE_TERRA" do piso
+//   do térreo até 1,50 m abaixo dele, na largura do lote (de divisa a divisa, onde o plano do corte atravessa o lote).
+//   Topo da terra = nível "TERREO N.O" (osso) se existir, senão o "TERREO N.A"; base = "TERREO N.A" − 1,50 m.
+//   Antes (até 09/12/2026) a base era o nível "CALÇADA"; o nível da calçada continua como linha de nível.
 // parameters[0] = vistas separadas por ";" (vazio = todos os cortes cujo nome começa com "CORTE" ou é só a letra: "A".."D")
 // parameters[1] = cota da calçada em metros, relativa ao térreo (ex.: "-0,30"). Vazio = mantém o nível como está.
 //   Com valor: move o nível CALÇADA e passa os pisos de fora do lote (calçada, asfalto) para o nível CALÇADA, desvio 0.
 // parameters[2] = "refazer" apaga antes as regiões de terra que a skill fez nessas vistas (comentário "SKILL TERRA")
-// Também baixa o recorte inferior dos cortes para 0,50 m abaixo da calçada (tira a faixa vazia).
+// parameters[3] = profundidade da terra abaixo do piso do térreo, em metros (vazio = 1,50)
+// Também ajusta o recorte inferior dos cortes à base da terra (tira a faixa vazia abaixo dela).
 // Uma transação "Skill: terra nos cortes". Não salva. Lote retangular (caixa da linha de propriedade sem "RECUO").
 // --- projeto pelo caminho (regra 5): se o 1º parâmetro for "DOC:<caminho do .rvt>", trabalha nesse arquivo aberto.
 if (parameters != null && parameters.Length > 0 && ((parameters[0] as string) ?? "").StartsWith("DOC:")) {
@@ -24,7 +26,8 @@ var niveis = new FilteredElementCollector(document).OfClass(typeof(Level)).Cast<
 var nCalc = niveis.FirstOrDefault(l => N(l.Name).Contains("CALCADA"));
 var nTerreoNA = niveis.FirstOrDefault(l => N(l.Name).Contains("TERREO") && N(l.Name).Contains("N.A")) ?? niveis.OrderBy(l => Math.Abs(l.Elevation)).First();
 var nTerreoNO = niveis.FirstOrDefault(l => N(l.Name).Contains("TERREO") && N(l.Name).Contains("N.O"));
-if (nCalc == null) return "ERRO: não há nível com \"CALÇADA\" no nome. Crie o nível da calçada ou informe o nome.";
+if (nCalc == null && P(1) != "") return "ERRO: não há nível com \"CALÇADA\" no nome. Crie o nível da calçada ou informe o nome.";
+double prof = P(3) == "" ? 1.50 : double.Parse(P(3).Replace(",", "."), System.Globalization.CultureInfo.InvariantCulture);
 var tipo = new FilteredElementCollector(document).OfClass(typeof(FilledRegionType)).Cast<FilledRegionType>().FirstOrDefault(t => N(t.Name).Contains("TERRA"));
 if (tipo == null) return "ERRO: não há tipo de região com \"TERRA\" no nome (o template tem VIZZE_TERRA).";
 var props = new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_SiteProperty).OfClass(typeof(PropertyLine)).ToElements()
@@ -55,8 +58,8 @@ try {
                 log.AppendLine("piso " + fl.Name + " (" + fl.Id + ") → nível " + nCalc.Name);
             }
         }
-        double zBase = nCalc.Elevation, zTopo = (nTerreoNO ?? nTerreoNA).Elevation;
-        if (zTopo - zBase < F(0.01)) { t.RollBack(); return "ERRO: calçada não está abaixo do térreo (nada a preencher)."; }
+        double zBase = nTerreoNA.Elevation - F(prof), zTopo = (nTerreoNO ?? nTerreoNA).Elevation;
+        if (zTopo - zBase < F(0.01)) { t.RollBack(); return "ERRO: profundidade da terra inválida (nada a preencher)."; }
         foreach (var v in cortes) {
             if (P(2).ToLower() == "refazer")
                 foreach (var r in new FilteredElementCollector(document, v.Id).OfClass(typeof(FilledRegion)).ToElements()
@@ -76,9 +79,9 @@ try {
             for (int i = 0; i < 4; i++) loop.Append(Line.CreateBound(pts[i], pts[(i + 1) % 4]));
             var reg = FilledRegion.Create(document, tipo.Id, v.Id, new List<CurveLoop> { loop });
             reg.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.Set("SKILL TERRA");
-            // 3) recorte inferior: 0,50 m abaixo da calçada
+            // 3) recorte inferior: na base da terra
             if (v.CropBoxActive) {
-                var cb = v.CropBox; var inv = cb.Transform.Inverse; double yLoc = inv.OfPoint(new XYZ(o.X, o.Y, zBase - F(0.50))).Y;
+                var cb = v.CropBox; var inv = cb.Transform.Inverse; double yLoc = inv.OfPoint(new XYZ(o.X, o.Y, zBase)).Y;
                 if (yLoc > cb.Min.Y || cb.Min.Y < yLoc - F(0.30)) { cb.Min = new XYZ(cb.Min.X, yLoc, cb.Min.Z); v.CropBox = cb; }
             }
             log.AppendLine(v.Name + ": terra " + ((umax - umin) * 0.3048).ToString("0.00") + " m × " + ((zTopo - zBase) * 0.3048).ToString("0.00") + " m");

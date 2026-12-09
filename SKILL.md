@@ -105,10 +105,11 @@ Toda rotina vale para casas de um ou mais pavimentos ("PAV. X N.A" com ambientes
 - Cotas externas em todos os pavimentos, pela regra do escritório: 3 linhas por fora dos muros do lote, de divisa a divisa.
   O lote vem do térreo; no superior, as divisas precisam aparecer na vista (linhas de propriedade ou subposição do térreo).
 - Cortes: cadeia vertical por ambiente, até a laje acima dele; à esquerda, piso acabado de cada pavimento + topo.
-- **Terra nos cortes:** entre o nível do térreo e o nível CALÇADA, todo corte leva região "VIZZE_TERRA" na largura do lote
-  (de divisa a divisa; topo no TERREO N.O se existir). Pergunte a cota da calçada em relação ao térreo (ex.: −0,30 m) e rode
-  `05_terra_cortes.cs` [vistas; cota; "refazer"]: move o nível CALÇADA, passa calçada e asfalto para ele e baixa o recorte
-  dos cortes. Rode de novo ("refazer") sempre que criar ou mover um corte.
+- **Terra nos cortes** (resposta nº 10 do arquiteto, 09/12/2026): todo corte leva região "VIZZE_TERRA" do piso do térreo
+  até **1,50 m abaixo** dele, na largura do lote (de divisa a divisa; topo no TERREO N.O se existir). O nível CALÇADA continua
+  como linha de nível. `05_terra_cortes.cs` [vistas; cota da calçada; "refazer"; profundidade]: com a cota (ex.: −0,30 m) move
+  o nível CALÇADA e passa calçada e asfalto para ele; ajusta o recorte inferior à base da terra. Rode de novo ("refazer")
+  sempre que criar ou mover um corte.
 - Pranchas: em geral **um pavimento por folha**; se couber, dois na mesma folha. Decida com o modo `"testar"` de
   `05_montar_folhas_gerais.cs` (ver `references/gabarito-folhas.md`) e numere `i/N` pela quantidade final de folhas.
 - Áreas: construída por pavimento + total (`calcular_areas_indices.cs`).
