@@ -102,7 +102,7 @@ fachadas ou perspectivas antes da planta executiva estar anotada e aprovada.
 ## Vários pavimentos (frequente)
 Toda rotina vale para casas de um ou mais pavimentos ("PAV. X N.A" com ambientes):
 - Plantas por pavimento (executivo, layout, tomadas, iluminação, forro, paginação) — `05_plantas.cs` já cria uma de cada.
-- Cotas externas em todos os pavimentos, pela regra do escritório: 3 linhas por fora dos muros do lote, de divisa a divisa.
+- Cotas externas em todos os pavimentos, pela regra do escritório: 3 linhas por fora dos muros do lote, de divisa a divisa, a 4,3 / 10 / 15,6 mm do desenho (resposta nº 18 do arquiteto, 09/12/2026).
   O lote vem do térreo; no superior, as divisas precisam aparecer na vista (linhas de propriedade ou subposição do térreo).
 - Cortes: cadeia vertical por ambiente, até a laje acima dele; à esquerda, piso acabado de cada pavimento + topo.
 - **Terra nos cortes** (resposta nº 10 do arquiteto, 09/12/2026): todo corte leva região "VIZZE_TERRA" do piso do térreo

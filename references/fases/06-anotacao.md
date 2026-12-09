@@ -90,8 +90,8 @@ plano ou fora de ambiente é avisada e não cotada. Vista que já tem cota linea
 
 ### Padrão do projeto de referência (análise das pranchas ARQ)
 - Executivo: 3 linhas por face, por fora do lote — **regra atual (checklist executivo): três escalas**:
-  micro (vãos de portas e janelas da fachada + extremos da edificação) a 5 mm do desenho, médio (ambiente por ambiente:
-  paredes e pisos, sem ombreiras) e macro (total do terreno), a cada 6,5 mm. A linha de blocos (divisas, muros) da
+  micro (vãos de portas e janelas da fachada + extremos da edificação) a 4,3 mm do desenho, médio (ambiente por ambiente:
+  paredes e pisos, sem ombreiras) a 10 mm e macro (total do terreno) a 15,6 mm (resposta nº 18 do arquiteto, 09/12/2026). A linha de blocos (divisas, muros) da
   referência foi substituída pela micro. Sem vão externo na face, a micro não é criada.
   Dimensões dos ambientes só em texto no canto ("VZ-Cota Interna"). Regra do escritório: nenhuma
   cadeia atravessando os ambientes (a referência ainda tinha — foi descartado).

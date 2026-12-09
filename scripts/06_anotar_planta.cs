@@ -14,6 +14,8 @@
 //                      1ª linha (micro)  = vãos de portas e janelas da fachada daquela face + extremos da edificação;
 //                      2ª linha (médio)  = ambiente por ambiente (limites de paredes e pisos; ombreiras não);
 //                      3ª linha (macro)  = total do terreno (em todas as plantas). Sem vão externo na face, a micro não é criada.
+//                      Linhas a 4,3 / 10 / 15,6 mm (papel) do desenho (resposta nº 18 do arquiteto, 09/12/2026; antes 5 / 11,5 / 18);
+//                      havendo a linha do rebaixo, a 4ª fica a 21,2 mm.
 //                      Cotas lineares fora do lote são tratadas como da skill.
 //   refazer_cotas    — apaga as cotas lineares fora do lote e cria de novo
 //   apagar_cotas_internas — apaga as cotas lineares com origem dentro do lote (versões antigas da skill cotavam por dentro)
@@ -328,8 +330,8 @@ using (var t = new Transaction(document, "Skill: anotar planta")) {
                 bool hz = faceV == "frente" || faceV == "fundo";
                 vaosF[faceV].Add(Tuple.Create(hz ? pE.X : pE.Y, rEsq[0], false)); vaosF[faceV].Add(Tuple.Create(hz ? pD.X : pD.Y, rDir[0], false)); nVaos++;
             }
-            // três linhas por face (checklist): micro (vãos) a 5 mm do que estiver desenhado, médio (ambientes) e macro (total) a cada 6,5 mm no papel
-            double esc = vista.Scale, o1 = F(0.005 * esc), o2 = F(0.0115 * esc), o3 = F(0.018 * esc);
+            /* três linhas por face (checklist): a 4,3 / 10 / 15,6 mm do que estiver desenhado, no papel (resposta nº 18, 09/12/2026) */
+            double esc = vista.Scale; var linhasMm = new[] { 0.0043, 0.0100, 0.0156, 0.0212 };
             // a linha fica fora do lote E de tudo o que está modelado além dele (calçada, passeio): usa a caixa de paredes e pisos da vista
             double ex0 = lx0, ey0 = ly0, ex1 = lx1, ey1 = ly1;
             foreach (var el in elems) { var b = el.get_BoundingBox(null); if (b == null) continue; if (nivel != null && (b.Max.Z < nivel.Elevation - F(0.5) || b.Min.Z > nivel.Elevation + F(2.0))) continue;
@@ -366,7 +368,7 @@ using (var t = new Transaction(document, "Skill: anotar planta")) {
                 double ini = horiz ? lx0 : ly0, fim = horiz ? lx1 : ly1;
                 if (cad[0].Item1 - ini > F(0.05) || fim - cad[cad.Count - 1].Item1 > F(0.05)) avisos.Add(face + ": a cadeia não chega até a divisa (falta muro ou linha de propriedade nesse trecho" + (superior ? "; no pavimento superior, deixe as linhas de propriedade visíveis ou use o térreo como subposição" : "") + ")");
                 double baseF = face == "frente" ? ey0 : face == "fundo" ? ey1 : face == "esquerda" ? ex0 : ex1; double sinal = (face == "frente" || face == "esquerda") ? -1 : 1;
-                Func<int, double> Pos = k => baseF + sinal * F((0.005 + 0.0065 * k) * esc);   // 5 mm do desenho e 6,5 mm entre linhas, no papel
+                Func<int, double> Pos = k => baseF + sinal * F((k < linhasMm.Length ? linhasMm[k] : 0.0212 + 0.0056 * (k - 3)) * esc);
                 Func<List<Tuple<double, Reference, bool>>, double, Line> L = (cd, pos) => { double a0 = Math.Min(ini, cd.Min(q => q.Item1)), a1 = Math.Max(fim, cd.Max(q => q.Item1));
                     return horiz ? Line.CreateBound(new XYZ(a0, pos, z), new XYZ(a1, pos, z)) : Line.CreateBound(new XYZ(pos, a0, z), new XYZ(pos, a1, z)); };
                 Func<Dimension, Dimension> Marcar = d => { if (d != null) { nCot++; criadasExt.Add(d); fora[d.Id] = face == "frente" ? -XYZ.BasisY : face == "fundo" ? XYZ.BasisY : face == "esquerda" ? -XYZ.BasisX : XYZ.BasisX; } return d; };
@@ -410,7 +412,7 @@ using (var t = new Transaction(document, "Skill: anotar planta")) {
             }
             // recorte ativo que não alcança as cotas: amplia até o lote + linha do total + 1 m
             {   // recorte: ativo e justo às cotas (o recorte herdado do template pode estar desligado ou enorme)
-                var cbv = vista.CropBox; var inv = cbv.Transform.Inverse; double mg = F((0.005 + 0.0065 * 4) * esc) + F(1.0);   // até 4 linhas (rebaixo, vãos, ambientes, total) + 1 m
+                var cbv = vista.CropBox; var inv = cbv.Transform.Inverse; double mg = F((0.0212 + 0.0056) * esc) + F(1.0);   // até 4 linhas (rebaixo, vãos, ambientes, total) + 1 m
                 var c0 = inv.OfPoint(new XYZ(ex0 - mg, ey0 - mg, z)); var c1 = inv.OfPoint(new XYZ(ex1 + mg, ey1 + mg, z));
                 cbv.Min = new XYZ(Math.Min(c0.X, c1.X), Math.Min(c0.Y, c1.Y), cbv.Min.Z); cbv.Max = new XYZ(Math.Max(c0.X, c1.X), Math.Max(c0.Y, c1.Y), cbv.Max.Z);
                 try { vista.CropBox = cbv; if (!vista.CropBoxActive) { vista.CropBoxActive = true; avisos.Add("recorte da vista estava desligado — ligado e ajustado às cotas"); } vista.CropBoxVisible = false;
