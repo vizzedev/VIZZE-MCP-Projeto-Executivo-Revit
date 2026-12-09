@@ -112,7 +112,7 @@ Levantamento das anotações do projeto de referência (14 pranchas ARQ + DET) e
 | Cortes | chamadas vermelhas (telha, laje, forro, pingadeira, calha); "REVEST. …" e "PISO …" por ambiente | chamadas pelo nome do tipo (coluna à direita, escalonadas 4 mm); REVEST./PISO por ambiente cortado |
 | Fachadas | materiais externos (pintura, pedra, vidro, porta), telha | material da camada externa das paredes + telhado |
 | Forro | "FORRO= 2,70m" por ambiente | altura do forro sobre o piso |
-| Tomadas/iluminação | "Tomada h= 70cm", "Ponto p/ geladeira h= 1,10m", "Ponto de espera para LED" | peças fora das alturas da legenda (0,30/1,10/2,20) ou com Comentários |
+| Tomadas/iluminação | "Tomada h= 70cm", "Ponto p/ geladeira h= 1,10m", "Ponto de espera para LED" | peças fora das alturas da legenda (0,30/1,10/2,40 — resposta nº 14 do arquiteto, 09/12/2026) ou com Comentários |
 | DET bancadas | cubas/torneiras com fabricante, pedra, rodabase, "Medidas livres, não considerado 2cm embutimento." | louças (família/tipo/fabricante), material da bancada, a nota de medidas livres |
 
 Regras: o texto vem do modelo (nome do tipo sem "VZ-"/"Acabamento", material, Comentários, parâmetros de acabamento do
@@ -148,7 +148,7 @@ bancadas B02/B03 com cuba e material; tomadas sem rótulo (todas nas alturas pad
 - `06_textos.cs`:
   - executivo: "PROJEÇÃO PERGOLADO" em cada pergolado ("PERGOL" no nome) e X tracejado nos vazios ("VAZIO", "PÉ DIREITO
     DUPLO", "POÇO"). Ao refazer, apague antes os X antigos (linhas de detalhe não são apagadas pelo `refazer`);
-  - tomadas: alturas padrão 0,30 / 0,70 / 1,10 / 1,40 / 2,20 m;
+  - tomadas: alturas padrão 0,30 / 1,10 / 2,40 m (resposta nº 14 do arquiteto, 09/12/2026); as demais recebem a altura em texto;
   - iluminação: luminária de parede ou prateleira sempre com a altura;
   - modos novos `ar` (BTU/h e modelo; distância evaporadora–condensadora em linha reta) e `hidro` (torneiras, água
     quente/fria, gás e nichos com chamada e altura).

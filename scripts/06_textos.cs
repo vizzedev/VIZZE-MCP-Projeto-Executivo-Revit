@@ -9,10 +9,11 @@
 //                tipo); em cada ambiente cortado: "REVEST. <acabamento da parede>" e "PISO <acabamento do piso>"
 //   fachada    — chamadas dos materiais de acabamento externo das paredes vistas e do telhado
 //   forro      — "FORRO= 2,80m" sob o nome de cada ambiente (altura do forro sobre o piso)
-//   tomadas / iluminacao — rótulo com linha de chamada nas peças que fogem do padrão da legenda: altura diferente de
-//                0,30 / 0,70 / 1,10 / 1,40 / 2,20 m ("Tomada h= 90cm") ou com Comentários preenchidos ("Ponto p/ geladeira h= 1,10m");
-//                na iluminação, toda luminária de parede ou prateleira (hospedada em parede ou "ARANDELA", "PAREDE",
-//                "PRATELEIRA", "BALIZADOR" no nome) ganha a altura ("ARANDELA h= 1,80m")
+//   tomadas / iluminacao — rótulo com linha de chamada nas peças que fogem do padrão: alturas padrão 0,30 / 1,10 / 2,40 m
+//                (resposta nº 14 do arquiteto, 09/12/2026; antes 0,30 / 0,70 / 1,10 / 1,40 / 2,20); peça em outra altura
+//                ganha a altura em texto ("Tomada h= 90cm"); com Comentários preenchidos também ("Ponto p/ geladeira h= 1,10m");
+//                na iluminação, luminária de parede ou prateleira (hospedada em parede ou "ARANDELA", "PAREDE",
+//                "PRATELEIRA", "BALIZADOR" no nome) fora das alturas padrão ganha a altura ("ARANDELA h= 1,80m")
 //   ar         — planta de ar-condicionado: em cada equipamento, "<BTU> BTU/h · <modelo>" (parâmetros com "BTU" e
 //                "Modelo"; senão o tipo); entre cada evaporadora e a condensadora mais próxima, a distância em linha reta
 //                ("DIST. EVAP./COND. ≈ 6,40m") — o trajeto real das linhas fica com o projeto do instalador
@@ -161,7 +162,7 @@ using (var t = new Transaction(document, "Skill: textos")) {
         }
         else if (modo == "tomadas" || modo == "iluminacao") {
             var cats = modo == "tomadas" ? new[] { BuiltInCategory.OST_ElectricalFixtures, BuiltInCategory.OST_LightingDevices, BuiltInCategory.OST_ElectricalEquipment } : new[] { BuiltInCategory.OST_LightingFixtures };
-            var padrao = new[] { 0.30, 0.70, 1.10, 1.40, 2.20 }; var jaRot = new HashSet<string>();
+            var padrao = new[] { 0.30, 1.10, 2.40 }; var jaRot = new HashSet<string>();
             foreach (var c in cats) foreach (var fi in new FilteredElementCollector(document, vista.Id).OfCategory(c).WhereElementIsNotElementType().OfType<FamilyInstance>()) {
                 var lp = fi.Location as LocationPoint; if (lp == null) continue;
                 var com = fi.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.AsString(); if (string.IsNullOrWhiteSpace(com)) com = fi.Symbol.get_Parameter(BuiltInParameter.ALL_MODEL_TYPE_COMMENTS)?.AsString();
@@ -172,7 +173,7 @@ using (var t = new Transaction(document, "Skill: textos")) {
                 // iluminação: luminária de parede ou prateleira sempre leva a altura (checklist)
                 string nmLum = SemAcento(fi.Symbol.FamilyName + " " + fi.Symbol.Name);
                 bool deParede = modo == "iluminacao" && h > 0.05 && (fi.Host is Wall || nmLum.Contains("ARANDELA") || nmLum.Contains("PAREDE") || nmLum.Contains("PRATELEIRA") || nmLum.Contains("BALIZADOR"));
-                if (deParede) foraPadrao = true;
+                if (deParede && !padrao.Any(pd => Math.Abs(pd - h) < 0.02)) foraPadrao = true;
                 if (string.IsNullOrWhiteSpace(com) && !foraPadrao) continue;
                 string hTxt = h < 0 ? "" : (h < 1.0 ? Math.Round(h * 100) + "cm" : h.ToString("0.00", new System.Globalization.CultureInfo("pt-BR")) + "m");
                 string txt = !string.IsNullOrWhiteSpace(com) ? com.Trim() + ((modo == "tomadas" || deParede) && hTxt != "" && !com.Contains("h=") ? " h= " + hTxt : "")
