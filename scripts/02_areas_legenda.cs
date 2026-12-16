@@ -119,7 +119,9 @@ try {
     Func<List<XYZ>, List<XYZ>> Colin = pts => { var r = new List<XYZ>(pts); bool m = true; while (m && r.Count > 3) { m = false; for (int i = 0; i < r.Count; i++) { var a = r[(i - 1 + r.Count) % r.Count]; var b = r[i]; var c = r[(i + 1) % r.Count]; if (b.DistanceTo(a) < tolp || Math.Abs((b - a).CrossProduct(c - b).Z) < 1e-6) { r.RemoveAt(i); m = true; break; } } } return r; };
     Func<List<XYZ>, List<XYZ>> Dentes = pts => { var r = Colin(pts); bool m = true; while (m && r.Count > 4) { m = false;
         for (int i = 0; i < r.Count; i++) { var p1 = r[i]; var p2 = r[(i + 1) % r.Count]; var p3 = r[(i + 2) % r.Count]; var p4 = r[(i + 3) % r.Count]; var d1 = p2 - p1; var d3 = p4 - p3;
-            if (d1.GetLength() <= raso && d3.GetLength() <= raso && (p3 - p2).GetLength() <= estreito && d1.Normalize().DotProduct(d3.Normalize()) < -0.99 && Math.Abs(d1.GetLength() - d3.GetLength()) < tolp) {
+            /* dente (≤ 16 × 32 cm) ou degrau de até 2 cm de qualquer largura (encontro de laje e parede de cima; teste de 16/12/2026) */
+            bool dente = d1.GetLength() <= raso && d3.GetLength() <= raso && (p3 - p2).GetLength() <= estreito, degrau = d1.GetLength() <= F(0.02) && d3.GetLength() <= F(0.02);
+            if ((dente || degrau) && d1.Normalize().DotProduct(d3.Normalize()) < -0.99 && Math.Abs(d1.GetLength() - d3.GetLength()) < tolp) {
                 int i2 = (i + 1) % r.Count, i3 = (i + 2) % r.Count; r.RemoveAt(Math.Max(i2, i3)); r.RemoveAt(Math.Min(i2, i3)); r = Colin(r); m = true; break; } } } return r; };
     Func<Solid, double, List<CurveLoop>> Loops = (s, z) => { var res = new List<CurveLoop>(); foreach (var f in Bases(s)) foreach (var lo in f.GetEdgesAsCurveLoops()) {
         var pts = Dentes(lo.Select(c => new XYZ(c.GetEndPoint(0).X, c.GetEndPoint(0).Y, z)).ToList()); var n = new CurveLoop(); for (int i = 0; i < pts.Count; i++) n.Append(Line.CreateBound(pts[i], pts[(i + 1) % pts.Count])); res.Add(n); } return res; };
