@@ -2,8 +2,8 @@
 // send_code_to_revit · transactionMode "none"
 // Regras do escritório:
 //   executivo   — fica no 06_anotar_planta.cs (cadeia integrada + total do lote por fora dos muros, nas 4 faces)
-//   layout      — medidas internas de cada ambiente (largura e comprimento), SÓ de parede a parede (portas e janelas no meio
-//                 são ignoradas). Linha próxima da parede, sem grudar: horizontais junto à parede de baixo, verticais junto à
+//   layout      — medidas internas de cada ambiente, SÓ de parede a parede (portas e janelas no meio são ignoradas): todo trecho
+//                 de parede é cotado até a parede em frente (ambiente em L ganha as medidas de cada braço). Linha próxima da parede, sem grudar: horizontais junto à parede de baixo, verticais junto à
 //                 da direita, com o texto do lado de dentro do ambiente e uma folga entre a base do texto e a parede
 //                 (regra do arquiteto, 09/12/2026; parameters[4])
 //   tomadas     — ao longo de cada parede com tomada, cadeia CONTÍNUA: parede → tomada → tomada → parede, só tomadas e
@@ -188,21 +188,56 @@ using (var t = new Transaction(document, "Skill: cotar pranchas")) {
             var medidas = new List<Tuple<Wall, Line, Wall, Line, Line>>();
             double folgaMm = 1.5; double.TryParse(P(4).Replace(',', '.'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out folgaMm); if (folgaMm <= 0) folgaMm = 1.5;
             double folga = F(folgaMm / 1000.0 * esc);
+            /* todas as paredes (teste de 16/12/2026: em ambiente em L sobravam paredes sem cota): para cada trecho de parede do
+               contorno, a parede em frente mais próxima, do lado de dentro, que se sobrepõe a ele; um par de paredes = uma cota
+               (pares repetidos ficam com a faixa de maior sobreposição) */
             foreach (var r in ambs) {
                 var bb = r.get_BoundingBox(null); if (bb == null) continue;
                 var nomeAmb = r.get_Parameter(BuiltInParameter.ROOM_NAME)?.AsString() ?? "ambiente";
+                int antes = medidas.Count;
                 foreach (var eixo in new[] { XYZ.BasisX, XYZ.BasisY }) {
                     var transv = eixo.IsAlmostEqualTo(XYZ.BasisX) ? XYZ.BasisY : XYZ.BasisX;
-                    double t0 = Coord(bb.Min, transv) + (Coord(bb.Max, transv) - Coord(bb.Min, transv)) * 0.35;   // fora do centro (identificador)
-                    var perp = Perp(r, eixo); if (perp.Count < 2) continue;
-                    var w1 = LimiteW(perp, Coord(bb.Min, eixo), +1, transv, t0); var w2 = LimiteW(perp, Coord(bb.Max, eixo), -1, transv, t0);
-                    if (w1 == null || w2 == null) { avisos.Add(nomeAmb + ": contorno sem parede num dos lados"); continue; }
-                    /* linha junto à parede: horizontal (eixo X) junto à de baixo, vertical (eixo Y) junto à da direita; o texto do Revit
-                       fica acima da linha horizontal e à esquerda da vertical, ou seja, para dentro do ambiente, longe da parede */
-                    double tLinha = eixo.IsAlmostEqualTo(XYZ.BasisX) ? Coord(bb.Min, transv) + folga : Coord(bb.Max, transv) - folga;
-                    var a = eixo.Multiply(Coord(bb.Min, eixo)) + transv.Multiply(tLinha) + XYZ.BasisZ * z; var b = eixo.Multiply(Coord(bb.Max, eixo)) + transv.Multiply(tLinha) + XYZ.BasisZ * z;
-                    medidas.Add(Tuple.Create(w1.Item1, w1.Item2, w2.Item1, w2.Item2, Line.CreateBound(a, b)));
+                    var segs = Perp(r, eixo); if (segs.Count < 2) continue;
+                    var pares = new Dictionary<string, Tuple<Tuple<double, Line, Wall>, Tuple<double, Line, Wall>, double, double>>();
+                    /* lado de dentro de cada trecho (+1: o ambiente fica no sentido do eixo); a parede em frente tem o lado oposto */
+                    Func<Tuple<double, Line, Wall>, int> LadoDentro = q => { var mq = q.Item2.Evaluate(0.5, true); var zz = XYZ.BasisZ * (z + F(1.0) - mq.Z);
+                        return r.IsPointInRoom(mq + eixo * F(0.05) + zz) ? 1 : r.IsPointInRoom(mq - eixo * F(0.05) + zz) ? -1 : 0; };
+                    var ladoDe = segs.ToDictionary(q => q, q => LadoDentro(q));
+                    foreach (var sg in segs) {
+                        double a0 = Math.Min(Coord(sg.Item2.GetEndPoint(0), transv), Coord(sg.Item2.GetEndPoint(1), transv)), a1 = Math.Max(Coord(sg.Item2.GetEndPoint(0), transv), Coord(sg.Item2.GetEndPoint(1), transv));
+                        int lado = ladoDe[sg]; if (lado == 0) continue;
+                        /* a faixa do trecho vai sendo coberta pelas paredes em frente, da mais próxima para a mais distante:
+                           um toco de parede no meio leva a sua parte e a parede do fundo leva o resto */
+                        var livres = new List<Tuple<double, double>> { Tuple.Create(a0, a1) };
+                        foreach (var o in segs.Where(o => ladoDe[o] == -lado && (o.Item1 - sg.Item1) * lado > F(0.05)).OrderBy(o => Math.Abs(o.Item1 - sg.Item1))) {
+                            if (livres.Count == 0) break;
+                            double c0 = Math.Min(Coord(o.Item2.GetEndPoint(0), transv), Coord(o.Item2.GetEndPoint(1), transv)), c1 = Math.Max(Coord(o.Item2.GetEndPoint(0), transv), Coord(o.Item2.GetEndPoint(1), transv));
+                            var resto = new List<Tuple<double, double>>();
+                            foreach (var lv in livres) {
+                                double s0 = Math.Max(lv.Item1, c0), s1 = Math.Min(lv.Item2, c1);
+                                if (s1 - s0 <= F(0.001)) { resto.Add(lv); continue; }
+                                if (s1 - s0 > F(0.10)) {
+                                    var p1 = lado > 0 ? sg : o; var p2 = lado > 0 ? o : sg;
+                                    var chave = Math.Round(p1.Item1 / F(0.01)) + "|" + Math.Round(p2.Item1 / F(0.01));
+                                    Tuple<Tuple<double, Line, Wall>, Tuple<double, Line, Wall>, double, double> ja;
+                                    if (!pares.TryGetValue(chave, out ja) || ja.Item4 - ja.Item3 < s1 - s0) pares[chave] = Tuple.Create(p1, p2, s0, s1);
+                                }
+                                if (s0 - lv.Item1 > F(0.10)) resto.Add(Tuple.Create(lv.Item1, s0));
+                                if (lv.Item2 - s1 > F(0.10)) resto.Add(Tuple.Create(s1, lv.Item2));
+                            }
+                            livres = resto;
+                        }
+                    }
+                    foreach (var pr in pares.Values) {
+                        if (FaceSobre(pr.Item1.Item3, pr.Item1.Item2) == null || FaceSobre(pr.Item2.Item3, pr.Item2.Item2) == null) { avisos.Add(nomeAmb + ": parede sem face cotável"); continue; }
+                        /* linha junto à parede: horizontal (eixo X) junto à de baixo da faixa, vertical (eixo Y) junto à da direita; o
+                           texto do Revit fica para dentro do ambiente, longe da parede */
+                        double tLinha = eixo.IsAlmostEqualTo(XYZ.BasisX) ? pr.Item3 + folga : pr.Item4 - folga;
+                        var a = eixo.Multiply(pr.Item1.Item1) + transv.Multiply(tLinha) + XYZ.BasisZ * z; var b = eixo.Multiply(pr.Item2.Item1) + transv.Multiply(tLinha) + XYZ.BasisZ * z;
+                        medidas.Add(Tuple.Create(pr.Item1.Item3, pr.Item1.Item2, pr.Item2.Item3, pr.Item2.Item2, Line.CreateBound(a, b)));
+                    }
                 }
+                if (medidas.Count == antes) avisos.Add(nomeAmb + ": nenhum par de paredes em frente");
             }
             if (provisorio != null) {
                 if (provisorio.HasStarted()) provisorio.RollBack();
