@@ -11,7 +11,8 @@
 //   - numeração continua do maior número existente (01, 02…), térreo antes do superior;
 //   - circuitos sem nada dentro: "CIRCULAÇÃO" se forem alongados (lado maior ≥ 2× o menor), senão "A DEFINIR" (a conferência acusa como sem nome);
 //   - suíte × quarto, banho de qual suíte, jardim interno, depósito… são escolha do arquiteto: passe em parameters[1].
-// Uma transação "Skill: criar ambientes" (Ctrl+Z desfaz). Não salva. Identificadores ficam para 02_proposta.cs / 06_anotar_planta.cs.
+// Uma transação "Skill: criar ambientes" (Ctrl+Z desfaz). Não salva. Os identificadores automáticos do Revit são apagados; no menu (1.0)
+// a identificação vem em seguida com 06_anotar_planta.cs "ambientes" nas plantas de LAYOUT e EXECUTIVO.
 // --- projeto pelo caminho (regra 5): se o 1º parâmetro for "DOC:<caminho do .rvt>", trabalha nesse arquivo aberto e retira o parâmetro.
 //     Use sempre que houver mais de um arquivo aberto no Revit: o "documento ativo" muda quando o usuário troca de janela.
 if (parameters != null && parameters.Length > 0 && ((parameters[0] as string) ?? "").StartsWith("DOC:")) {
@@ -66,6 +67,10 @@ try {
 using (var t = new Transaction(document, "Skill: criar ambientes")) {
     t.Start();
     int k = 0;
+    /* o Revit identifica sozinho cada ambiente novo numa planta qualquer do nível (no teste de 16/12/2026, só nas
+       EXECUTIVO): esses identificadores automáticos são apagados no fim; o menu identifica depois nas plantas certas
+       (layout e executivo) com 06_anotar_planta.cs "ambientes" */
+    var tagsAntes = new HashSet<ElementId>(new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_RoomTags).WhereElementIsNotElementType().ToElementIds());
     foreach (var l in niveis) {
         // a altura de cálculo precisa cortar as paredes (piloto 2: 0,00 com paredes de base +0,20…+0,35 m)
         var ws = new FilteredElementCollector(document).OfClass(typeof(Wall)).Cast<Wall>().Where(w => w.LevelId == l.Id && w.get_Parameter(BuiltInParameter.WALL_ATTR_ROOM_BOUNDING)?.AsInteger() == 1).ToList();
@@ -106,6 +111,8 @@ using (var t = new Transaction(document, "Skill: criar ambientes")) {
         log.AppendLine("  " + x.Item1 + ") " + num.ToString("00") + " " + finais[x.Item1] + (escolhidos.ContainsKey(x.Item1) ? " (escolhido)" : "") + " | " + (r.Area * 0.092903).ToString("0.00") + " m² | " + r.Level.Name
             + " | centro " + (c.X * 0.3048).ToString("0.0") + ", " + (c.Y * 0.3048).ToString("0.0") + " | " + (x.Item4 == "" ? "vazio" : x.Item4));
     }
+    var tagsAuto = new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_RoomTags).WhereElementIsNotElementType().ToElementIds().Where(i => !tagsAntes.Contains(i)).ToList();
+    if (tagsAuto.Count > 0) { document.Delete(tagsAuto); log.AppendLine("(" + tagsAuto.Count + " identificadores automáticos do Revit apagados; a identificação vem a seguir, nas plantas de layout e executivo)"); }
     if (modo == "aplicar") { t.Commit(); log.AppendLine("Aplicado: " + linhas.Count + " ambientes criados e nomeados (Ctrl+Z desfaz). Não salvo."); }
     else { t.RollBack(); log.AppendLine("PROPOSTA (nada foi criado). Para aplicar: [\"aplicar\", \"k=NOME;k=NOME\"] com os nomes que o arquiteto trocar."); }
 }

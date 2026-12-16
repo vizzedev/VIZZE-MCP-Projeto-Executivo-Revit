@@ -1,5 +1,5 @@
 {
-  "versao": "0.4.0",
+  "versao": "0.4.1",
   "observacao": "Cada item roda um ou mais scripts .cs da skill (pasta skill\\scripts da pasta-base). Tokens: {campo:x} = valor do campo x da janela; {vistas:FILTRO} = nomes das vistas que batem com o filtro, separados por ';'; {vista} = uma vista por vez (use com porVista). FILTRO: termos separados por '|' (qualquer um), '!TERMO' exclui, '^TERMO' = começa com. Sem acento e sem diferença de maiúsculas. Visual (opcional, só muda a janela): menus[].fase agrupa menus na navegação lateral; menus[].icone escolhe o ícone (planta, implantacao, executivo, cobertura, corte, fachada, eletrica, forro, bancada, esquadria, paginacao, folhas, conferencia); menus[].descricao é a frase abaixo do título do grupo; itens[].secao cria subtítulos dentro do grupo; itens[].descricao substitui o detalhe (sem ela, o texto entre parênteses no fim do título vira a linha de detalhe); campos[].grupo separa os dados do projeto em seções.",
   "campos": [
     {
@@ -196,7 +196,7 @@
         {
           "id": "1.0",
           "titulo": "CRIAR AMBIENTES (NOMES PELO MOBILIÁRIO)",
-          "descricao": "Cria um ambiente em cada espaço fechado por paredes que ainda não tem e propõe o nome pelo que está dentro (cama = QUARTO, box = BANHEIRO…). Confira os nomes no relatório.",
+          "descricao": "Cria um ambiente em cada espaço fechado por paredes que ainda não tem e propõe o nome pelo que está dentro (cama = QUARTO, box = BANHEIRO…). Depois identifica os ambientes nas plantas de layout e nas executivas. Confira os nomes no relatório.",
           "execucoes": [
             {
               "script": "03_criar_ambientes.cs",
@@ -204,6 +204,22 @@
                 "aplicar",
                 "",
                 ""
+              ]
+            },
+            {
+              "script": "06_anotar_planta.cs",
+              "porVista": "LAYOUT!IMPLANTA",
+              "parametros": [
+                "{vista}",
+                "ambientes"
+              ]
+            },
+            {
+              "script": "06_anotar_planta.cs",
+              "porVista": "EXECUTIVO!COBERTURA",
+              "parametros": [
+                "{vista}",
+                "ambientes"
               ]
             }
           ]
