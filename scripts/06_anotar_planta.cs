@@ -126,6 +126,7 @@ using (var t = new Transaction(document, "Skill: anotar planta")) {
             if (tag != null && tipo != ElementId.InvalidElementId) tag.ChangeTypeId(tipo); n++;
         }
         log.AppendLine("ambientes: " + n + " identificadores novos" + (pulados > 0 ? ", " + pulados + " já tinham" : ""));
+        if (rooms.Count == 0) log.AppendLine("⚠ ambientes: este pavimento não tem ambientes, então não há o que identificar. Rode antes \"1.0 CRIAR AMBIENTES\" (03_criar_ambientes.cs) e repita.");
     }
     // paisagismo só na planta de layout
     if (opcoes.Contains("paisagismo") && !vista.Name.ToUpper().Contains("LAYOUT")) {
@@ -187,6 +188,7 @@ using (var t = new Transaction(document, "Skill: anotar planta")) {
             }
         }
         log.AppendLine("cotas de nível: " + n + " novas" + (em000 > 0 ? ", " + em000 + " ambientes com piso em 0,00 (sem cota, pela regra)" : "") + (pulados > 0 ? ", " + pulados + " já tinham" : "") + (semPiso > 0 ? ", " + semPiso + " sem piso modelado" : "") + (tipoSpot == null ? " (tipo VZ-Nível Planta não encontrado)" : ""));
+        if (rooms.Count == 0) log.AppendLine("⚠ cotas de nível: este pavimento não tem ambientes (a regra põe o nível por ambiente). Rode antes \"1.0 CRIAR AMBIENTES\" (03_criar_ambientes.cs) e repita.");
     }
     // cotas externas em cadeia (regra do escritório): todas as cotas ficam FORA do lote, nas quatro faces;
     // cada face tem uma linha integrada, de divisa a divisa, sem trecho sem cotar, com os limites de todas as paredes
