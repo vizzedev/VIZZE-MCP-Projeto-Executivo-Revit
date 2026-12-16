@@ -1,5 +1,6 @@
 // SKILL EXECUTIVO REVIT — Fase 6: símbolo de norte DENTRO das vistas (regra do arquiteto, 23/11/2026)
 // send_code_to_revit · transactionMode "none"
+// Respiro (Vizze, 16/12/2026): o norte nunca fica sobre o desenho; "desenho" inclui o modelo visível (calçada, rua, muros).
 // Regra: a família de anotação "VIZZE_NORTE" (antes "VZ-Norte") vai em cada planta — implantação (layout e executiva), plantas baixas executivas
 //   de todos os pavimentos, plantas de layout e cobertura — nunca solta na folha. SEMPRE no canto superior direito do
 //   desenho (regra do arquiteto, 09/12/2026): à direita do desenho, 12 mm de papel além do que estiver mais à direita
@@ -73,8 +74,22 @@ using (var tr = new Transaction(doc, "Skill: norte nas vistas")) {
         /* extremos do desenho na direção direita/cima da vista: lote + cotas e anotações da própria vista */
         XYZ dir = v.RightDirection, cima = v.UpDirection; double maxR = double.MinValue, maxU = double.MinValue;
         var pts = new List<XYZ> { new XYZ(x0, y0, 0), new XYZ(x1, y0, 0), new XYZ(x0, y1, 0), new XYZ(x1, y1, 0) };
-        foreach (var el in new FilteredElementCollector(doc, v.Id).WhereElementIsNotElementType().Where(e => e.OwnerViewId == v.Id && e.Category != null && e.Category.CategoryType == CategoryType.Annotation && !(e is FamilyInstance fi0 && fi0.Symbol.Id == simbolo.Id))) {
-            var b = el.get_BoundingBox(v); if (b == null) continue; pts.Add(b.Min); pts.Add(b.Max);
+        /* desenho = tudo o que aparece na vista: anotações da vista e também os elementos do modelo (calçada, asfalto,
+           muros, mobiliário); teste de 16/12/2026: o norte caía sobre a calçada e o asfalto, que passam do lote */
+        var foraDesenho = new HashSet<long> { (long)BuiltInCategory.OST_Levels, (long)BuiltInCategory.OST_Grids, (long)BuiltInCategory.OST_CLines,
+            (long)BuiltInCategory.OST_Viewers, (long)BuiltInCategory.OST_VolumeOfInterest, (long)BuiltInCategory.OST_Cameras, (long)BuiltInCategory.OST_Elev,
+            (long)BuiltInCategory.OST_Sections, (long)BuiltInCategory.OST_SectionBox, (long)BuiltInCategory.OST_Matchline, (long)BuiltInCategory.OST_ReferenceViewer };
+        double cR0 = double.MinValue, cR1 = double.MaxValue, cU0 = double.MinValue, cU1 = double.MaxValue;
+        if (v.CropBoxActive) { var cbx = v.CropBox; var trc = cbx.Transform; var cc = new[] { trc.OfPoint(cbx.Min), trc.OfPoint(cbx.Max), trc.OfPoint(new XYZ(cbx.Min.X, cbx.Max.Y, cbx.Min.Z)), trc.OfPoint(new XYZ(cbx.Max.X, cbx.Min.Y, cbx.Min.Z)) };
+            cR0 = cc.Min(q => q.DotProduct(dir)); cR1 = cc.Max(q => q.DotProduct(dir)); cU0 = cc.Min(q => q.DotProduct(cima)); cU1 = cc.Max(q => q.DotProduct(cima)); }
+        foreach (var el in new FilteredElementCollector(doc, v.Id).WhereElementIsNotElementType().Where(e => e.Category != null && !foraDesenho.Contains(e.Category.Id.Value) && !(e is FamilyInstance fi0 && fi0.Symbol.Id == simbolo.Id))) {
+            if (el.Category.CategoryType == CategoryType.Annotation && el.OwnerViewId != v.Id) continue;
+            if (el.Category.CategoryType != CategoryType.Annotation && el.Category.CategoryType != CategoryType.Model) continue;
+            var b = el.get_BoundingBox(v); if (b == null) continue;
+            double r0 = Math.Min(b.Min.DotProduct(dir), b.Max.DotProduct(dir)), r1 = Math.Max(b.Min.DotProduct(dir), b.Max.DotProduct(dir));
+            double u0 = Math.Min(b.Min.DotProduct(cima), b.Max.DotProduct(cima)), u1 = Math.Max(b.Min.DotProduct(cima), b.Max.DotProduct(cima));
+            if (r1 < cR0 || r0 > cR1 || u1 < cU0 || u0 > cU1) continue;   /* fora do recorte: não aparece */
+            maxR = Math.Max(maxR, Math.Min(r1, cR1)); maxU = Math.Max(maxU, Math.Min(u1, cU1));
         }
         foreach (var p in pts) { maxR = Math.Max(maxR, p.DotProduct(dir)); maxU = Math.Max(maxU, p.DotProduct(cima)); }
         double baseR = cen.DotProduct(dir), baseU = cen.DotProduct(cima);
@@ -82,10 +97,22 @@ using (var tr = new Transaction(doc, "Skill: norte nas vistas")) {
         pos = new XYZ(pos.X, pos.Y, v.GenLevel != null ? v.GenLevel.Elevation : 0);
         var inst = doc.Create.NewFamilyInstance(pos, simbolo, v);
         if (Math.Abs(ang) > 1e-6) ElementTransformUtils.RotateElement(doc, inst.Id, Line.CreateBound(pos, pos + XYZ.BasisZ), ang);
+        /* respiro: a borda esquerda do símbolo fica 12 mm de papel depois do desenho e o topo dele alinhado ao topo do desenho,
+           qualquer que seja o ponto de inserção da família */
+        doc.Regenerate();
+        var bN = inst.get_BoundingBox(v);
+        if (bN != null) {
+            double nR0 = Math.Min(bN.Min.DotProduct(dir), bN.Max.DotProduct(dir)), nU1 = Math.Max(bN.Min.DotProduct(cima), bN.Max.DotProduct(cima));
+            var mv = dir * (maxR + MM(12) * s - nR0) + cima * (maxU - nU1);
+            if (mv.GetLength() > MM(0.1) * s) { ElementTransformUtils.MoveElement(doc, inst.Id, mv); pos = pos + mv; }
+        }
         if (v.CropBoxActive) {
             var cb = v.CropBox; double mx = MM(16) * s, my = MM(16) * s;
-            var mn = new XYZ(Math.Min(cb.Min.X, pos.X - mx), Math.Min(cb.Min.Y, pos.Y - my), cb.Min.Z);
-            var mxp = new XYZ(Math.Max(cb.Max.X, pos.X + mx), Math.Max(cb.Max.Y, pos.Y + my), cb.Max.Z);
+            doc.Regenerate(); var bN2 = inst.get_BoundingBox(v); double fol = MM(4) * s;
+            var nMin = bN2 != null ? new XYZ(Math.Min(bN2.Min.X, bN2.Max.X) - fol, Math.Min(bN2.Min.Y, bN2.Max.Y) - fol, 0) : new XYZ(pos.X - mx, pos.Y - my, 0);
+            var nMax = bN2 != null ? new XYZ(Math.Max(bN2.Min.X, bN2.Max.X) + fol, Math.Max(bN2.Min.Y, bN2.Max.Y) + fol, 0) : new XYZ(pos.X + mx, pos.Y + my, 0);
+            var mn = new XYZ(Math.Min(cb.Min.X, nMin.X), Math.Min(cb.Min.Y, nMin.Y), cb.Min.Z);
+            var mxp = new XYZ(Math.Max(cb.Max.X, nMax.X), Math.Max(cb.Max.Y, nMax.Y), cb.Max.Z);
             if (!mn.IsAlmostEqualTo(cb.Min) || !mxp.IsAlmostEqualTo(cb.Max)) { cb.Min = mn; cb.Max = mxp; v.CropBox = cb; log.AppendLine("  recorte de " + v.Name + " ampliado"); }
         }
         log.AppendLine("norte em " + v.Name + " (1:" + s + ")");

@@ -158,6 +158,9 @@ try {
             velhas.AddRange(new FilteredElementCollector(document, v.Id).OfClass(typeof(TextNote)).Cast<TextNote>().Where(x => x.Text.StartsWith("PROJEÇÃO")).Select(x => x.Id));
             if (velhas.Count > 0) document.Delete(velhas); log.AppendLine("apagados: " + velhas.Count);
         }
+        /* caixas dos textos que já estão na vista (depois do "refazer") */
+        var caixasTexto = new List<double[]>();
+        foreach (var tx in new FilteredElementCollector(document, v.Id).OfClass(typeof(TextNote)).Cast<TextNote>()) { var bt = tx.get_BoundingBox(v); if (bt != null) caixasTexto.Add(new[] { bt.Min.X, bt.Max.X, bt.Min.Y, bt.Max.Y }); }
         Action<List<Line>, GraphicsStyle, string> Desenhar = (lns, g, rot) => {
             foreach (var l in lns) { var dc = document.Create.NewDetailCurve(v, l); if (g != null) dc.LineStyle = g; }
             if (rot == null || lns.Count == 0) return;
@@ -167,8 +170,22 @@ try {
             double ini = vert ? Math.Min(a.Y, b.Y) : Math.Min(a.X, b.X);
             // a caixa do texto cresce para +X (girado 90°) ou para −Y (horizontal) a partir do ponto de inserção
             double gap = F(0.001 * v.Scale), alt = F(0.0018 * v.Scale) * 1.2;
-            var pos = vert ? new XYZ(lado.X < 0 ? mid.X - gap - alt : mid.X + gap, ini + F(0.3), 0)
-                           : new XYZ(ini + F(0.3), lado.Y > 0 ? mid.Y + gap + alt : mid.Y - gap, 0);
+            /* textos nunca um sobre o outro (Vizze, 16/12/2026): se o lugar já tem texto (linhas coincidentes), vai para o outro
+               lado da linha (acima/abaixo ou esquerda/direita); se os dois lados estão ocupados, anda ao longo da linha */
+            double comp = rot.Length * F(0.0018 * v.Scale) * 0.75;
+            Func<XYZ, double[]> Caixa = q => vert ? new[] { q.X, q.X + alt, q.Y, q.Y + comp } : new[] { q.X, q.X + comp, q.Y - alt, q.Y };
+            Func<double[], bool> Livre = c => !caixasTexto.Any(o => c[0] < o[1] && c[1] > o[0] && c[2] < o[3] && c[3] > o[2]);
+            XYZ pos = null;
+            for (int k = 0; k < 4 && pos == null; k++) {
+                double ao = ini + F(0.3) + k * (comp + F(0.003 * v.Scale));
+                foreach (int ld in new[] { 1, -1 }) {
+                    double sx = lado.X * ld, sy = lado.Y * ld;
+                    var q = vert ? new XYZ(sx < 0 ? mid.X - gap - alt : mid.X + gap, ao, 0) : new XYZ(ao, sy > 0 ? mid.Y + gap + alt : mid.Y - gap, 0);
+                    if (Livre(Caixa(q))) { pos = q; break; }
+                }
+            }
+            if (pos == null) { pos = vert ? new XYZ(lado.X < 0 ? mid.X - gap - alt : mid.X + gap, ini + F(0.3), 0) : new XYZ(ini + F(0.3), lado.Y > 0 ? mid.Y + gap + alt : mid.Y - gap, 0); avisos.Add("texto \"" + rot + "\" sem lugar livre: confira à mão"); }
+            caixasTexto.Add(Caixa(pos));
             var op = new TextNoteOptions(tt.Id) { Rotation = vert ? Math.PI / 2 : 0, HorizontalAlignment = HorizontalTextAlignment.Left };
             TextNote.Create(document, v.Id, pos, rot, op);
         };
