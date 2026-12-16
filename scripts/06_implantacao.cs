@@ -74,8 +74,11 @@ var planos = new FilteredElementCollector(document).OfClass(typeof(ViewPlan)).Ca
    regra do arquiteto, 16/12/2026: "o que se aplica na implantação também se aplica na implantação layout") */
 Func<string, string> SemAc = x => new string((x ?? "").ToUpperInvariant().Normalize(System.Text.NormalizationForm.FormD).Where(ch => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(ch) != System.Globalization.UnicodeCategory.NonSpacingMark).ToArray());
 var vImps = (D("vista") != "" ? planos.Where(v => v.Name == D("vista")) : planos.Where(v => SemAc(v.Name).Contains("IMPLANTA"))).OrderBy(v => SemAc(v.Name).Contains("LAYOUT")).ThenBy(v => v.Name).ToList();
-if (vImps.Count == 0) return "ERRO: vista " + (D("vista") != "" ? "\"" + D("vista") + "\"" : "de implantação (nome com IMPLANTA)") + " não encontrada.";
-var vImp = vImps[0];
+/* so_recuo=sim (menu 3.5): só as linhas de recuo da planta executiva do térreo; nada nas implantações */
+bool soRecuo = D("so_recuo").ToLower().StartsWith("s");
+if (soRecuo) vImps.Clear();
+else if (vImps.Count == 0) return "ERRO: vista " + (D("vista") != "" ? "\"" + D("vista") + "\"" : "de implantação (nome com IMPLANTA)") + " não encontrada.";
+var vImp = vImps.FirstOrDefault();
 var nomeImp = string.Join(" e ", vImps.Select(v => v.Name));
 var rooms = new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_Rooms).WhereElementIsNotElementType().Cast<Autodesk.Revit.DB.Architecture.Room>().Where(r => r.Area > 0).ToList();
 Func<Autodesk.Revit.DB.Architecture.Room, string> NomeAmb = r => (r.get_Parameter(BuiltInParameter.ROOM_NAME).AsString() ?? "").ToUpper();
@@ -141,7 +144,9 @@ using (var t = new Transaction(document, "Skill: implantação")) {
 
     // vistas que recebem as linhas de recuo
     var nomesRecuo = D("vistas_recuo") != "" ? D("vistas_recuo").Split('|').Select(x => x.Trim()).ToList()
-        : vImps.Select(v => v.Name).Concat(planos.Where(v => v.Name.ToUpper().Contains("EXECUTIVO") && v.GenLevel != null && v.Name.ToUpper().Contains("TERREO")).Select(v => v.Name).Take(1)).ToList();
+        /* regra de 16/12/2026: a seção 2 escreve só nas implantações; o recuo da planta executiva do térreo vem da 3.5 (so_recuo=sim) */
+        : soRecuo ? planos.Where(v => SemAc(v.Name).Contains("EXECUTIVO") && v.GenLevel != null && SemAc(v.Name).Contains("TERREO") && !SemAc(v.Name).Contains("IMPLANTA")).Select(v => v.Name).Take(1).ToList()
+        : vImps.Select(v => v.Name).ToList();
     var vistasRecuo = nomesRecuo.Select(nm => planos.FirstOrDefault(v => v.Name == nm)).Where(v => v != null).ToList();
     foreach (var nm in nomesRecuo.Where(nm => !planos.Any(v => v.Name == nm))) avisos.Add("vista de recuo \"" + nm + "\" não encontrada");
 

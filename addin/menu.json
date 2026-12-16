@@ -1,5 +1,5 @@
 {
-  "versao": "0.4.1",
+  "versao": "0.4.2",
   "observacao": "Cada item roda um ou mais scripts .cs da skill (pasta skill\\scripts da pasta-base). Tokens: {campo:x} = valor do campo x da janela; {vistas:FILTRO} = nomes das vistas que batem com o filtro, separados por ';'; {vista} = uma vista por vez (use com porVista). FILTRO: termos separados por '|' (qualquer um), '!TERMO' exclui, '^TERMO' = começa com. Sem acento e sem diferença de maiúsculas. Visual (opcional, só muda a janela): menus[].fase agrupa menus na navegação lateral; menus[].icone escolhe o ícone (planta, implantacao, executivo, cobertura, corte, fachada, eletrica, forro, bancada, esquadria, paginacao, folhas, conferencia); menus[].descricao é a frase abaixo do título do grupo; itens[].secao cria subtítulos dentro do grupo; itens[].descricao substitui o detalhe (sem ela, o texto entre parênteses no fim do título vira a linha de detalhe); campos[].grupo separa os dados do projeto em seções.",
   "campos": [
     {
@@ -514,12 +514,32 @@
         {
           "id": "3.5",
           "titulo": "TEXTOS DA PLANTA EXECUTIVA",
+          "campos": [
+            "rua",
+            "asfalto"
+          ],
           "execucoes": [
             {
               "script": "06_textos.cs",
               "parametros": [
                 "{vistas:EXECUTIVO!COBERTURA}",
                 "executivo",
+                "refazer"
+              ]
+            },
+            {
+              "script": "06_nome_rua.cs",
+              "parametros": [
+                "{campo:rua}",
+                "{campo:asfalto}",
+                "executivo",
+                "refazer"
+              ]
+            },
+            {
+              "script": "06_implantacao.cs",
+              "parametros": [
+                "so_recuo=sim;recuo_frente={campo:recuo_frente};recuo_esq={campo:recuo_esq};recuo_dir={campo:recuo_dir};recuo_fundo={campo:recuo_fundo}",
                 "refazer"
               ]
             }
