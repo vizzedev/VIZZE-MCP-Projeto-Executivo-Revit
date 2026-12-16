@@ -105,11 +105,16 @@ using (var t = new Transaction(document, "Skill: implantação — cotas das hac
         // cotas de todos os lados das hachuras
         var feitos = new HashSet<string>(); int nd = 0, falhas = 0;
         var regs = new FilteredElementCollector(document, v.Id).OfClass(typeof(FilledRegion)).Cast<FilledRegion>().ToList();
-        foreach (var fr in regs.OrderBy(r => { var nm = document.GetElement(r.GetTypeId()).Name.ToUpper(); return nm.Contains("TÉRREO") || nm.Contains("TERREO") || nm.Contains("PERME") || nm.Contains("PISCINA") ? 0 : 1; })) {
+        /* ordem: térreo, pavimentos de cima, permeável/piscina — lado repetido fica com a primeira (a casa é cotada por fora
+           pelo térreo, não pelo furo da permeável) */
+        foreach (var fr in regs.OrderBy(r => { var nm = document.GetElement(r.GetTypeId()).Name.ToUpper(); return nm.Contains("TÉRREO") || nm.Contains("TERREO") ? 0 : nm.Contains("PERME") || nm.Contains("PISCINA") ? 2 : 1; })) {
             var nm = document.GetElement(fr.GetTypeId()).Name.ToUpper();
             if (!(nm.Contains("ÁREA") || nm.Contains("AREA"))) continue;
             double off = F((nm.Contains("TÉRREO") || nm.Contains("TERREO") || nm.Contains("PERME") || nm.Contains("PISCINA") ? 4.0 : 10.0) / 1000.0 * esc);
             var pol = fr.GetBoundaries()[0].Select(c => c.GetEndPoint(0)).ToList();
+            var furos = fr.GetBoundaries().Skip(1).Select(lo => lo.Select(c => c.GetEndPoint(0)).ToList()).ToList();
+            /* dentro da hachura = dentro do contorno e fora dos furos (vão da escada): a cota de um furo vai para dentro dele */
+            Func<XYZ, bool> NaRegiao = pt => Dentro(pol, pt) && !furos.Any(f => Dentro(f, pt));
             var ar = new List<Tuple<Line, Reference>>();
             /* lados a cotar: guardados antes, para pôr na MESMA linha todas as cotas do mesmo lado da hachura (Vizze, 16/12/2026:
                cotas a distâncias diferentes; devem ficar alinhadas, como uma cadeia contínua) */
@@ -122,7 +127,7 @@ using (var t = new Transaction(document, "Skill: implantação — cotas das hac
                 if (!feitos.Add(chave)) continue;
                 Func<XYZ, Reference> Ponta = pt => ar.Where(q => q.Item2 != a.Item2 && (hz ? Math.Abs(q.Item1.Direction.Y) > 0.99 : Math.Abs(q.Item1.Direction.X) > 0.99) && (q.Item1.GetEndPoint(0).DistanceTo(pt) < 1e-3 || q.Item1.GetEndPoint(1).DistanceTo(pt) < 1e-3)).Select(q => q.Item2).FirstOrDefault();
                 var r0 = Ponta(p0); var r1 = Ponta(p1); if (r0 == null || r1 == null) { falhas++; continue; }
-                var nr = hz ? XYZ.BasisY : XYZ.BasisX; var dnDentro = Dentro(pol, (p0 + p1) / 2 + nr * F(0.05)) ? nr : -nr;
+                var nr = hz ? XYZ.BasisY : XYZ.BasisX; var dnDentro = NaRegiao((p0 + p1) / 2 + nr * F(0.05)) ? nr : -nr;
                 double cLado = hz ? p0.Y : p0.X; bool naDivisa = hz ? (Math.Abs(cLado - ly0) < F(0.02) || Math.Abs(cLado - ly1) < F(0.02)) : (Math.Abs(cLado - lx0) < F(0.02) || Math.Abs(cLado - lx1) < F(0.02));
                 var dn = naDivisa ? dnDentro : -dnDentro;
                 var ra = new ReferenceArray(); ra.Append(r0); ra.Append(r1);
