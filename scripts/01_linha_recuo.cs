@@ -107,7 +107,7 @@ log.AppendLine("depois do ajuste:");
 foreach (var o in ordem) {
     var l = lados[o.Item2]; double vr = l.Item3 ? (l.Item2 > 0 ? R2.Max.X : R2.Min.X) : (l.Item2 > 0 ? R2.Max.Y : R2.Min.Y);
     double des = (l.Item1 - vr) * l.Item2 * 0.3048; bool b0 = Math.Abs(des - o.Item3) <= 0.01; ok &= b0;
-    log.AppendLine("  " + o.Item1.PadRight(10) + " " + des.ToString("0.00") + " m" + (b0 ? "  ✓" : "  ✗"));
+    log.AppendLine("  " + o.Item1.PadRight(10) + " " + (Math.Abs(des) < 0.005 ? 0 : des).ToString("0.00") + " m" + (b0 ? "  ✓" : "  ✗"));
 }
 log.AppendLine(ok ? "✓ linha de recuo [" + recuo.Id + "] ajustada aos recuos informados (Ctrl+Z desfaz). Não salvo." : "✗ algum lado não ficou certo: confira o esboço da linha de recuo [" + recuo.Id + "].");
 return log.ToString();
