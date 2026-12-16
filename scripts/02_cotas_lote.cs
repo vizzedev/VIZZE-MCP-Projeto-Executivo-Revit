@@ -1,8 +1,9 @@
 // SKILL EXECUTIVO REVIT — Fases 2 e 6: cotas gerais do lote em TODOS os lados (frente, laterais e fundos)
 // send_code_to_revit · transactionMode "none"
 // Regra do escritório: cota tradicional de cada lado do lote, por fora da divisa e próxima dos muros —
-//   0,40 m da divisa em vistas até 1:50; 0,50 m em 1:100 ou maior. Tipo (resposta nº 25, 09/12/2026): layout = "VIZZE_COTA INTERNA"; demais = executiva da escala ("VIZZE_COTA EXECUTIVO 1-50",
-//   "VIZZE_COTA EXECUTIVO 1-100"…; acha também os antigos "VZ-").
+//   0,40 m da divisa em vistas até 1:50; 0,50 m em 1:100 ou maior. Tipo: layout = "VIZZE_COTA 1-<escala mais próxima>" ("VIZZE_COTA 1-50";
+//   correção do arquiteto no teste de 16/12/2026: a "VIZZE_COTA INTERNA" é só das medidas dos ambientes, 1.1); demais = executiva da escala
+//   ("VIZZE_COTA EXECUTIVO 1-50", "VIZZE_COTA EXECUTIVO 1-100"…; acha também os antigos "VZ-").
 // O lote é cotado em TODAS as plantas (resposta nº 21 do arquiteto, 09/12/2026): layout, implantações, cobertura,
 //   iluminação, tomadas, forro, paginação, ar, hidro… As plantas EXECUTIVO já levam o total do terreno na 3ª linha do
 //   06_anotar_planta.cs e ficam de fora aqui. Ampliações (recorte que não pega o lote inteiro) também ficam de fora.
@@ -61,8 +62,17 @@ try {
                 if (P(1).ToLower() != "refazer") { log.AppendLine(v.Name + ": já tem " + minhas.Count + " cota(s) de lote — use \"refazer\""); continue; }
                 document.Delete(minhas.Select(d => d.Id).ToList());
             }
-            /* resposta nº 25 (09/12/2026): no layout, VIZZE_COTA INTERNA; nas demais, a executiva da escala */
-            var tipo = v.Name.ToUpper().Contains("LAYOUT") ? new FilteredElementCollector(document).OfClass(typeof(DimensionType)).Cast<DimensionType>().FirstOrDefault(d => d.StyleType == DimensionStyleType.Linear && d.Name.ToUpper().Contains("INTERNA") && (d.Name.StartsWith("VIZZE") || d.Name.StartsWith("VZ"))) : null;
+            /* layout (nome da vista ou do modelo de vista com LAYOUT): VIZZE_COTA 1-<escala> (teste de 16/12/2026: "o correto é o
+               VIZZE_COTA 1-50"), a de escala mais próxima, sem EXECUTIVO; nas demais, a executiva da escala (resposta nº 25) */
+            var nomeModelo = v.ViewTemplateId != ElementId.InvalidElementId ? (document.GetElement(v.ViewTemplateId)?.Name ?? "") : "";
+            bool ehLayout = (v.Name + " " + nomeModelo).ToUpper().Contains("LAYOUT");
+            DimensionType tipo = null;
+            if (ehLayout) {
+                var simples = tiposL.Where(d => Esc(d) > 0 && !d.Name.ToUpper().Contains("EXECUTIVO")).ToList();
+                tipo = simples.OrderBy(d => Math.Abs(Esc(d) - v.Scale)).ThenBy(d => d.Name.StartsWith("VIZZE_") ? 0 : 1).ThenBy(d => Esc(d)).FirstOrDefault();
+                if (tipo == null) log.AppendLine("⚠ " + v.Name + ": não achei o tipo \"VIZZE_COTA 1-50\" no projeto; usei a executiva da escala");
+                else if (!tipo.Name.StartsWith("VIZZE_")) log.AppendLine("⚠ nome antigo em uso: \"" + tipo.Name + "\" (o padrão agora é \"VIZZE_COTA 1-" + Esc(tipo) + "\")");
+            }
             if (tipo == null) tipo = tiposL.Where(d => Esc(d) > 0).OrderBy(d => d.Name.ToUpper().Contains("EXECUTIVO") ? 0 : 1).ThenBy(d => Math.Abs(Esc(d) - v.Scale)).FirstOrDefault();
             // linhas invisíveis sobre os quatro lados (referências)
             Func<double, double, double, double, DetailCurve> L = (ax, ay, bx, by) => { var dc = document.Create.NewDetailCurve(v, Line.CreateBound(new XYZ(ax, ay, z), new XYZ(bx, by, z))); if (invis != null) dc.LineStyle = invis; return dc; };

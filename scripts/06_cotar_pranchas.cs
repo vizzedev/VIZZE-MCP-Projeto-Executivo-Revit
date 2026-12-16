@@ -99,13 +99,14 @@ Func<View, string, DimensionType> Tipo = (v, modo) => {
 };
 // face lateral (PlanarFace com referência) de uma parede que passa sobre um segmento de contorno de ambiente
 Func<Wall, Line, Reference> FaceSobre = (w, seg) => {
-    foreach (var lado in new[] { ShellLayerType.Interior, ShellLayerType.Exterior })
-        foreach (var rf in HostObjectUtils.GetSideFaces(w, lado)) {
+    foreach (var lado in new[] { ShellLayerType.Interior, ShellLayerType.Exterior }) {
+        IList<Reference> lados; try { lados = HostObjectUtils.GetSideFaces(w, lado); } catch { continue; }   /* parede empilhada etc. */
+        foreach (var rf in lados) {
             var face = w.GetGeometryObjectFromReference(rf) as PlanarFace; if (face == null) continue;
             foreach (var tpar in new[] { 0.5, 0.15, 0.85, 0.3, 0.7, 0.05, 0.95 }) {
                 var meio = seg.Evaluate(tpar, true); var pr = face.Project(new XYZ(meio.X, meio.Y, face.Origin.Z));
                 if (pr != null && pr.Distance < F(0.01)) return rf; }
-        }
+        } }
     return null;
 };
 // referência do plano central de uma família, perpendicular ao eixo pedido
@@ -160,32 +161,59 @@ using (var t = new Transaction(document, "Skill: cotar pranchas")) {
             return res;
         };
         // o segmento perpendicular mais próximo antes (lado -1) ou depois (lado +1) de uma coordenada, que cruza a transversal t0
-        Func<List<Tuple<double, Line, Wall>>, double, int, XYZ, double, Reference> Limite = (perp, c, lado, transv, t0) => {
+        Func<List<Tuple<double, Line, Wall>>, double, int, XYZ, double, Tuple<Wall, Line>> LimiteW = (perp, c, lado, transv, t0) => {
             var cand = perp.Where(p => lado < 0 ? p.Item1 <= c + F(0.001) : p.Item1 >= c - F(0.001)).Where(p => {
                 double a = Coord(p.Item2.GetEndPoint(0), transv), b = Coord(p.Item2.GetEndPoint(1), transv); return t0 >= Math.Min(a, b) - F(0.05) && t0 <= Math.Max(a, b) + F(0.05); })
                 .OrderBy(p => Math.Abs(p.Item1 - c)).ToList();
-            foreach (var p in cand) { var rf = FaceSobre(p.Item3, p.Item2); if (rf != null) return rf; }
+            foreach (var p in cand) { var rf = FaceSobre(p.Item3, p.Item2); if (rf != null) return Tuple.Create(p.Item3, p.Item2); }
             return null;
         };
+        Func<List<Tuple<double, Line, Wall>>, double, int, XYZ, double, Reference> Limite = (perp, c, lado, transv, t0) => {
+            var wl = LimiteW(perp, c, lado, transv, t0); return wl == null ? null : FaceSobre(wl.Item1, wl.Item2); };
 
         if (modo == "layout") {
-            foreach (var r in rooms) {
-                var bb = r.get_BoundingBox(null); if (bb == null) continue; var c = (bb.Min + bb.Max) / 2;
+            /* projeto sem ambientes (ex.: template): os espaços fechados pelas paredes viram ambientes provisórios, só para achar
+               as paredes de cada lado; depois são desfeitos (o projeto fica sem ambientes, como estava) */
+            var ambs = rooms; SubTransaction provisorio = null;
+            if (ambs.Count == 0 && nivel != null) {
+                provisorio = new SubTransaction(document); provisorio.Start();
+                try {
+                    var faseId = vista.get_Parameter(BuiltInParameter.VIEW_PHASE)?.AsElementId() ?? ElementId.InvalidElementId;
+                    var fase = document.GetElement(faseId) as Phase ?? document.Phases.Cast<Phase>().Last();
+                    var ids = document.Create.NewRooms2(nivel, fase); document.Regenerate();
+                    ambs = ids.Select(i => document.GetElement(i)).OfType<Autodesk.Revit.DB.Architecture.Room>().Where(r => r.Area > 0).ToList();
+                } catch (Exception e) { avisos.Add("sem ambientes e sem espaços fechados por paredes neste pavimento (" + e.Message + ")"); }
+            }
+            // primeiro escolhe as paredes de cada medida; as cotas são criadas depois (os ambientes provisórios já desfeitos)
+            var medidas = new List<Tuple<Wall, Line, Wall, Line, Line>>();
+            double folgaMm = 1.5; double.TryParse(P(4).Replace(',', '.'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out folgaMm); if (folgaMm <= 0) folgaMm = 1.5;
+            double folga = F(folgaMm / 1000.0 * esc);
+            foreach (var r in ambs) {
+                var bb = r.get_BoundingBox(null); if (bb == null) continue;
+                var nomeAmb = r.get_Parameter(BuiltInParameter.ROOM_NAME)?.AsString() ?? "ambiente";
                 foreach (var eixo in new[] { XYZ.BasisX, XYZ.BasisY }) {
                     var transv = eixo.IsAlmostEqualTo(XYZ.BasisX) ? XYZ.BasisY : XYZ.BasisX;
                     double t0 = Coord(bb.Min, transv) + (Coord(bb.Max, transv) - Coord(bb.Min, transv)) * 0.35;   // fora do centro (identificador)
                     var perp = Perp(r, eixo); if (perp.Count < 2) continue;
-                    var r1 = Limite(perp, Coord(bb.Min, eixo), +1, transv, t0); var r2 = Limite(perp, Coord(bb.Max, eixo), -1, transv, t0);
-                    if (r1 == null || r2 == null) { avisos.Add(r.get_Parameter(BuiltInParameter.ROOM_NAME).AsString() + ": contorno sem parede num dos lados"); continue; }
+                    var w1 = LimiteW(perp, Coord(bb.Min, eixo), +1, transv, t0); var w2 = LimiteW(perp, Coord(bb.Max, eixo), -1, transv, t0);
+                    if (w1 == null || w2 == null) { avisos.Add(nomeAmb + ": contorno sem parede num dos lados"); continue; }
                     /* linha junto à parede: horizontal (eixo X) junto à de baixo, vertical (eixo Y) junto à da direita; o texto do Revit
                        fica acima da linha horizontal e à esquerda da vertical, ou seja, para dentro do ambiente, longe da parede */
-                    double folgaMm = 1.5; double.TryParse(P(4).Replace(',', '.'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out folgaMm); if (folgaMm <= 0) folgaMm = 1.5;
-                    double folga = F(folgaMm / 1000.0 * esc);
                     double tLinha = eixo.IsAlmostEqualTo(XYZ.BasisX) ? Coord(bb.Min, transv) + folga : Coord(bb.Max, transv) - folga;
                     var a = eixo.Multiply(Coord(bb.Min, eixo)) + transv.Multiply(tLinha) + XYZ.BasisZ * z; var b = eixo.Multiply(Coord(bb.Max, eixo)) + transv.Multiply(tLinha) + XYZ.BasisZ * z;
-                    Cotar(new List<Reference> { r1, r2 }, Line.CreateBound(a, b));
+                    medidas.Add(Tuple.Create(w1.Item1, w1.Item2, w2.Item1, w2.Item2, Line.CreateBound(a, b)));
                 }
             }
+            if (provisorio != null) {
+                if (provisorio.HasStarted()) provisorio.RollBack();
+                if (ambs.Count > 0) avisos.Add("pavimento sem ambientes: medi os " + ambs.Count + " espaços fechados pelas paredes (nenhum ambiente foi criado)");
+            }
+            foreach (var m in medidas) {
+                var r1 = FaceSobre(m.Item1, m.Item2); var r2 = FaceSobre(m.Item3, m.Item4);
+                if (r1 == null || r2 == null) { falhas++; continue; }
+                Cotar(new List<Reference> { r1, r2 }, m.Item5);
+            }
+            if (ambs.Count == 0 && provisorio == null) avisos.Add("nenhum ambiente neste pavimento");
         }
         else if (modo == "tomadas" || modo == "iluminacao" || modo == "hidro") {
             var cat = modo == "tomadas" ? BuiltInCategory.OST_ElectricalFixtures : modo == "hidro" ? BuiltInCategory.OST_PlumbingFixtures : BuiltInCategory.OST_LightingFixtures;
