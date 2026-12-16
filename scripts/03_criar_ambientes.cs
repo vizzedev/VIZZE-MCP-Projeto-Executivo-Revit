@@ -76,6 +76,7 @@ using (var t = new Transaction(document, "Skill: criar ambientes")) {
        tipo de piso com CALÇADA no nome) e o contorno desse piso é o limite do ambiente CALÇADA, que as rotinas usam para
        achar a frente do lote. Sem ambiente CALÇADA no projeto: linhas de separação de ambiente sobre o contorno do piso, no
        nível do térreo (1º "PAV. X N.A"), e um ambiente CALÇADA dentro delas. */
+    var sepCalc = new HashSet<ElementId>();   // linhas de separação da calçada: o espaço que fecha nelas é área externa do lote
     if (!existentes.Any(r => r.Area > 0 && Norm(r.get_Parameter(BuiltInParameter.ROOM_NAME)?.AsString()).Contains("CALCADA"))) {
         var pisosCalc = new FilteredElementCollector(document).OfClass(typeof(Floor)).Cast<Floor>().Where(f => Norm(f.FloorType.Name).Contains("CALCADA")).ToList();
         if (pisosCalc.Count == 0) log.AppendLine("⚠ sem ambiente CALÇADA e sem piso de calçada: modele a calçada com o piso \"VIZZE_ACABAMENTO CALÇADA\" e rode de novo (as rotinas usam a calçada para achar a frente do lote)");
@@ -97,7 +98,7 @@ using (var t = new Transaction(document, "Skill: criar ambientes")) {
                 if (maior == null) continue;
                 var ca = new CurveArray(); var mv = Transform.CreateTranslation(new XYZ(0, 0, zT - maior.get_Item(0).GetEndPoint(0).Z));
                 foreach (Curve c in maior) ca.Append(c.CreateTransformed(mv));
-                document.Create.NewRoomBoundaryLines(sp, ca, vT);
+                foreach (ModelCurve mc in document.Create.NewRoomBoundaryLines(sp, ca, vT)) sepCalc.Add(mc.Id);
                 document.Regenerate();
                 /* ponto dentro do contorno: o centro da caixa ou, se cair fora (calçada em L), pontos ao longo da diagonal */
                 var bbp = pc.get_BoundingBox(null); Autodesk.Revit.DB.Architecture.Room rc = null;
@@ -139,6 +140,8 @@ using (var t = new Transaction(document, "Skill: criar ambientes")) {
             var dentro = pecas.Where(fi => { var b = fi.get_BoundingBox(null); var p = b != null ? (b.Min + b.Max) / 2 : ((LocationPoint)fi.Location).Point; return r.IsPointInRoom(new XYZ(p.X, p.Y, l.Elevation + F(1.0))); }).ToList();
             var bb = r.get_BoundingBox(null); double dx = bb.Max.X - bb.Min.X, dy = bb.Max.Y - bb.Min.Y;
             var proposta = Propor(dentro, r.Area * 0.092903, Math.Max(dx, dy) / Math.Max(Math.Min(dx, dy), F(0.1)));
+            /* fechado pela linha da calçada (muros + calçada): é o quintal/jardim do lote, não um cômodo */
+            if ((proposta == "A DEFINIR" || proposta == "CIRCULAÇÃO") && sepCalc.Count > 0 && (r.GetBoundarySegments(new SpatialElementBoundaryOptions()) ?? new List<IList<BoundarySegment>>()).Any(lp => lp.Any(sg => sepCalc.Contains(sg.ElementId)))) proposta = "ÁREA EXTERNA";
             var conteudo = string.Join("; ", dentro.Select(fi => fi.Symbol.FamilyName).GroupBy(s => s).Select(g => g.Key + (g.Count() > 1 ? " x" + g.Count() : "")));
             linhas.Add(Tuple.Create(k, r, proposta, conteudo));
         }
