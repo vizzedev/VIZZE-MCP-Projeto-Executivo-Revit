@@ -2,8 +2,8 @@
 // send_code_to_revit · transactionMode "none"
 // Escreve na implantação, a partir dos dados do questionário de abertura:
 //   nome da rua + largura + pavimentação ("RUA DAS FLORES" / "LARGURA 12,00 m · RUA ASFALTADA") no leito da rua, em frente ao lote;
-//   números dos lotes vizinhos ("LOTE 11") fora de cada divisa; numeração predial ("Nº 123") junto à frente; símbolo de norte
-//   (família de anotação com "NORTE" no nome) no canto superior direito, se ainda não houver.
+//   números dos lotes vizinhos ("LOTE 11") fora de cada divisa; numeração predial ("Nº 123") junto à frente. O norte é da 2.3
+//   (06_norte_vistas), igual em todas as plantas.
 // Desenha as linhas de recuo (frente, laterais, fundo) em azul tracejado, estilo de linha "VIZZE_PROJEÇÃO RECUO" (criado se não existir; aproveita o antigo "VZ-RECUO"),
 // na implantação e nas plantas listadas em "vistas_recuo". Cada recuo leva LINHA + COTA + TEXTO (resposta nº 19 do
 // arquiteto, 09/12/2026): cota da divisa até a linha (tipo VIZZE_COTA EXECUTIVO da escala da vista) e o texto que identifica a
@@ -178,13 +178,8 @@ using (var t = new Transaction(document, "Skill: implantação")) {
     if (D("lote_esq") == "" && D("lote_dir") == "") avisos.Add("sem números dos lotes vizinhos (lote_esq=…; lote_dir=…)");
     // numeração predial: junto à frente, dentro do lote
     if (D("numero") != "") Texto("Nº " + D("numero"), Pt(W / 2, F(1.0)), optC, 0); else avisos.Add("sem numeração predial (numero=…)");
-    // norte: família de anotação com NORTE no nome, no canto superior direito do lote
-    var simbNorte = new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_GenericAnnotation).OfClass(typeof(FamilySymbol)).Cast<FamilySymbol>().FirstOrDefault(fs => (fs.FamilyName + " " + fs.Name).ToUpper().Contains("NORTE"));
-    bool jaNorte = new FilteredElementCollector(document, vImp.Id).OfCategory(BuiltInCategory.OST_GenericAnnotation).WhereElementIsNotElementType().ToElements().Any(e => { var fs = document.GetElement(e.GetTypeId()) as FamilySymbol; return fs != null && (fs.FamilyName + " " + fs.Name).ToUpper().Contains("NORTE"); });
-    if (!jaNorte) {
-        if (simbNorte == null) avisos.Add("sem família de anotação com \"NORTE\" no nome: norte não colocado");
-        else { if (!simbNorte.IsActive) simbNorte.Activate(); try { document.Create.NewFamilyInstance(new XYZ(x1 + Pap(25), y1 + Pap(15), z), simbNorte, vImp); n++; log.AppendLine("norte colocado (confira a rotação: norte verdadeiro × norte do projeto)"); } catch (Exception ex) { avisos.Add("norte: " + ex.Message); } }
-    }
+    /* norte: fica só com a 2.3 (06_norte_vistas), que gira e posiciona igual às outras plantas (teste de 16/12/2026: o norte
+       que esta rotina punha na IMPLANTAÇÃO saía sem girar, diferente dos demais) */
     // linhas de recuo
     double rf = N("recuo_frente"), rfu = N("recuo_fundo"), rl = N("recuo_lateral"), re = N("recuo_esq") > 0 ? N("recuo_esq") : rl, rd = N("recuo_dir") > 0 ? N("recuo_dir") : rl;
     var linhas = new List<Tuple<string, XYZ, XYZ>>();
