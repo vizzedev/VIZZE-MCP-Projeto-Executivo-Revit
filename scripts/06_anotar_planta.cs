@@ -144,7 +144,15 @@ using (var t = new Transaction(document, "Skill: anotar planta")) {
         var tipoSpot = AcharNomeVZ(new FilteredElementCollector(document).OfClass(typeof(SpotDimensionType)).ToElements(), NomesVZ("nivel_planta", new[] { "VIZZE_NÍVEL PLANTA", "VIZZE_NIVEL PLANTA (PROJETO)", "VZ-Nível Planta" })) as SpotDimensionType;
         var jaSpot = new FilteredElementCollector(document, vista.Id).OfClass(typeof(SpotDimension)).Cast<SpotDimension>().Select(s0 => s0.Origin).ToList();
         var pisos = new FilteredElementCollector(document).OfClass(typeof(Floor)).Cast<Floor>().ToList();
-        int n = 0, semPiso = 0, pulados = 0, em000 = 0;
+        int n = 0, semPiso = 0, pulados = 0, em000 = 0, alinhados = 0;
+        /* teste de 16/12/2026: no layout todo ambiente leva o nível, também os de piso em 0,00 (o térreo ficava sem);
+           no executivo continua a regra de 09/12 (só fora de 0,00 e nas áreas molhadas) */
+        var modeloN = vista.ViewTemplateId != ElementId.InvalidElementId ? (document.GetElement(vista.ViewTemplateId)?.Name ?? "") : "";
+        bool nivelEmTodos = (vista.Name + " " + modeloN).ToUpper().Contains("LAYOUT");
+        /* nome do ambiente e nível alinhados, centralizados um com o outro (teste de 16/12/2026: o nível saía deslocado para a
+           direita, porque o texto do nível fica ao lado do símbolo): centro do identificador do ambiente nesta vista */
+        var tagsAmb = new FilteredElementCollector(document, vista.Id).OfCategory(BuiltInCategory.OST_RoomTags).WhereElementIsNotElementType().Cast<Autodesk.Revit.DB.Architecture.RoomTag>().Where(tg => tg.Room != null).ToList();
+        var dirV = vista.RightDirection;
         Func<Floor, XYZ, Tuple<Reference, XYZ>> NoPiso = (piso, q) => {
             foreach (var refTopo in HostObjectUtils.GetTopFaces(piso)) {
                 var face = piso.GetGeometryObjectFromReference(refTopo) as Face; if (face == null) continue;
@@ -172,7 +180,7 @@ using (var t = new Transaction(document, "Skill: anotar planta")) {
             foreach (var a in alvos.OrderByDescending(a => a.Item3)) if (!distintos.Any(d => Math.Abs(d.Item2.Z - a.Item2.Z) < F(0.005))) distintos.Add(a);
             bool variosNiveis = distintos.Count > 1;
             foreach (var a in distintos) {
-                if (!variosNiveis && Math.Abs(a.Item2.Z - nivel.Elevation) < F(0.0005)) { em000++; continue; }
+                if (!variosNiveis && !nivelEmTodos && Math.Abs(a.Item2.Z - nivel.Elevation) < F(0.0005)) { em000++; continue; }
                 var ponto = a.Item2; var origem = ponto;
                 if (a.Item3) {
                     origem = ponto - new XYZ(0, F(0.0014 * vista.Scale), 0);   /* área seca: entre o nome do ambiente e a área (1,4 mm no papel abaixo do ponto do identificador) */
@@ -184,10 +192,28 @@ using (var t = new Transaction(document, "Skill: anotar planta")) {
                 try {
                     var sp = document.Create.NewSpotElevation(vista, a.Item1, origem, origem, origem, origem, false);
                     if (sp != null && tipoSpot != null) sp.ChangeTypeId(tipoSpot.Id); n++;
+                    /* área seca: centraliza o nível (símbolo + texto) com o identificador do ambiente, na horizontal da vista */
+                    if (sp != null && a.Item3) {
+                        document.Regenerate();
+                        var tgA = tagsAmb.FirstOrDefault(tg => tg.Room.Id == r.Id);
+                        var bT = tgA?.get_BoundingBox(vista); var bS = sp.get_BoundingBox(vista);
+                        double cAlvo = bT != null ? ((bT.Min + bT.Max) / 2).DotProduct(dirV) : p.DotProduct(dirV);
+                        if (bS != null) {
+                            double dx = cAlvo - ((bS.Min + bS.Max) / 2).DotProduct(dirV);
+                            if (Math.Abs(dx) > F(0.0005 * vista.Scale)) {
+                                var pf2 = pisos.First(x => x.Id == a.Item1.ElementId); var fc2 = pf2.GetGeometryObjectFromReference(a.Item1) as Face;
+                                var alvo = origem + dirV * dx; var pr3 = fc2 == null ? null : fc2.Project(new XYZ(alvo.X, alvo.Y, origem.Z + F(1)));
+                                if (pr3 != null && Math.Abs(pr3.XYZPoint.X - alvo.X) < F(0.01) && Math.Abs(pr3.XYZPoint.Y - alvo.Y) < F(0.01)) {
+                                    var novo = document.Create.NewSpotElevation(vista, a.Item1, pr3.XYZPoint, pr3.XYZPoint, pr3.XYZPoint, pr3.XYZPoint, false);
+                                    if (novo != null) { if (tipoSpot != null) novo.ChangeTypeId(tipoSpot.Id); document.Delete(sp.Id); alinhados++; }
+                                }
+                            }
+                        }
+                    }
                 } catch { semPiso++; }
             }
         }
-        log.AppendLine("cotas de nível: " + n + " novas" + (em000 > 0 ? ", " + em000 + " ambientes com piso em 0,00 (sem cota, pela regra)" : "") + (pulados > 0 ? ", " + pulados + " já tinham" : "") + (semPiso > 0 ? ", " + semPiso + " sem piso modelado" : "") + (tipoSpot == null ? " (tipo VZ-Nível Planta não encontrado)" : ""));
+        log.AppendLine("cotas de nível: " + n + " novas" + (alinhados > 0 ? " (" + alinhados + " centralizadas com o nome do ambiente)" : "") + (nivelEmTodos ? " — layout: nível em todos os ambientes" : "") + (em000 > 0 ? ", " + em000 + " ambientes com piso em 0,00 (sem cota, pela regra)" : "") + (pulados > 0 ? ", " + pulados + " já tinham" : "") + (semPiso > 0 ? ", " + semPiso + " sem piso modelado" : "") + (tipoSpot == null ? " (tipo VZ-Nível Planta não encontrado)" : ""));
         if (rooms.Count == 0) log.AppendLine("⚠ cotas de nível: este pavimento não tem ambientes (a regra põe o nível por ambiente). Rode antes \"1.0 CRIAR AMBIENTES\" (03_criar_ambientes.cs) e repita.");
     }
     // cotas externas em cadeia (regra do escritório): todas as cotas ficam FORA do lote, nas quatro faces;
