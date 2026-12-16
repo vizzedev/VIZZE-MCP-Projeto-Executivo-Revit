@@ -191,7 +191,8 @@ Valem por cima do que `02_proposta.cs` e `06_cotar_pranchas.cs` (modo `layout`) 
   posicionada **entre o nome do ambiente e os valores de área** do identificador.
 - **Implantação e implantação de layout recebem o mesmo** (regra do arquiteto, 16/12/2026): tudo o que a seção 2 do menu
   aplica na IMPLANTAÇÃO (hachuras e legenda, rua, lotes vizinhos, número, recuos, norte, cotas das hachuras) vai também na
-  IMPLANTAÇÃO LAYOUT. As rotinas pegam toda planta com "IMPLANTA" no nome quando a vista não é informada.
+  IMPLANTAÇÃO LAYOUT. As rotinas pegam toda planta com "IMPLANTA" no nome quando a vista não é informada. E o que a seção 2 gera fica **só** nas
+  implantações: rua e recuos da planta executiva do térreo saem do 3.5.
 - **Nome da rua na implantação** (padrão Família Agra, `PROJETO_REFERENCIA/FAMILIA AGRA - ARQ.pdf`, folha 1/7): o nome da
   rua da frente em texto grande (~4,5–5 mm no papel), **paralelo à testada**, **justo à calçada** (logo depois do
   meio-fio: borda do piso de asfalto/rua, ~0,15 m) e **alinhado pela esquerda na face do muro de divisa do lado esquerdo**

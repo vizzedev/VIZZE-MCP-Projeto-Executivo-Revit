@@ -11,8 +11,9 @@
 //   planta (a ponta da divisa esquerda, olhando da rua). Na planta executiva: nome em "VIZZE_TEXTO ARIAL 2,5 PRETO" e
 //   "RUA POSSUI PAV. ASFÁLTICA" em "VIZZE_TEXTO ARIAL 1,5 PRETO" (o tamanho da 3.5); na implantação, como antes.
 // Layout (resposta E1): o menu 1.8 passa as plantas LAYOUT; nelas vale o tamanho da implantação (4,5 mm).
-// parameters[2] = vistas separadas por ";" (vazio = plantas com "IMPLANTA" no nome — layout e executiva — e as plantas
-//                 EXECUTIVO do térreo)
+// parameters[2] = vistas separadas por ";" (vazio = só as plantas com "IMPLANTA" no nome — executiva e layout;
+//                 "executivo" = só as plantas EXECUTIVO do térreo, que o menu 3.5 passa). Regra de 16/12/2026: o que a
+//                 seção 2 do menu gera fica só nas implantações; a rua da planta executiva (resposta D4) vem da 3.5.
 // parameters[3] = "refazer" apaga antes os textos da rua e "RUA POSSUI…" dessas vistas (achados pelo conteúdo)
 // Frente = lado do lote mais próximo do ambiente CALÇADA. Abre o recorte da vista se o texto ficar fora.
 // Uma transação "Skill: nome da rua". Não salva.
@@ -110,8 +111,9 @@ double ang = vertical ? Math.PI / 2 : 0;
 var up = vertical ? -XYZ.BasisX : XYZ.BasisY;            // "para cima" do texto girado
 var va = up.DotProduct(n) < 0 ? VerticalTextAlignment.Top : VerticalTextAlignment.Bottom;   // corpo do texto cresce para fora
 var ha = esqNoMin ? HorizontalTextAlignment.Left : HorizontalTextAlignment.Right;
-var lista = P(2) != "" ? P(2).Split(';').Select(s => s.Trim()).ToList() : null;
-var vistas = new FilteredElementCollector(doc).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().Where(v => !v.IsTemplate && (lista != null ? lista.Contains(v.Name) : Sem(v.Name).Contains("IMPLANTA") || (Sem(v.Name).Contains("EXECUTIVO") && Sem(v.Name).Contains("TERREO")))).ToList();
+bool soExec = P(2).ToLower() == "executivo";
+var lista = P(2) != "" && !soExec ? P(2).Split(';').Select(s => s.Trim()).ToList() : null;
+var vistas = new FilteredElementCollector(doc).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().Where(v => !v.IsTemplate && (lista != null ? lista.Contains(v.Name) : soExec ? Sem(v.Name).Contains("EXECUTIVO") && Sem(v.Name).Contains("TERREO") && !Sem(v.Name).Contains("IMPLANTA") : Sem(v.Name).Contains("IMPLANTA"))).ToList();
 /* planta executiva (resposta D4): tamanhos da 3.5 */
 var tExNome = (AcharNomeVZ(tipos, NomesVZ("texto_arial_2_5_preto", new[] { "VIZZE_TEXTO ARIAL 2,5 PRETO" })) as TextNoteType) ?? tPeq;
 var tExAsf = (AcharNomeVZ(tipos, NomesVZ("texto_arial_1_5_preto", new[] { "VIZZE_TEXTO ARIAL 1,5 PRETO" })) as TextNoteType) ?? tPeq;
