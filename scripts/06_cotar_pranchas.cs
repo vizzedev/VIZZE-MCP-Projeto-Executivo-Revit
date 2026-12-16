@@ -269,11 +269,33 @@ using (var t = new Transaction(document, "Skill: cotar pranchas")) {
                 }
                 return null;
             };
+            /* faces de parede que cada cota da vista já mede: (cota em X?, [(parede, coordenada da face no eixo)]) */
+            Func<List<Tuple<bool, List<Tuple<ElementId, double>>>>> FacesCotadas = () => {
+                var res = new List<Tuple<bool, List<Tuple<ElementId, double>>>>();
+                foreach (var d in new FilteredElementCollector(document, vista.Id).OfClass(typeof(Dimension)).Cast<Dimension>().Where(d => !(d is SpotDimension))) {
+                    var dl = d.Curve as Line; if (dl == null) continue; bool dX = Math.Abs(dl.Direction.X) > 0.99, dY = Math.Abs(dl.Direction.Y) > 0.99; if (!dX && !dY) continue;
+                    var fs = new List<Tuple<ElementId, double>>();
+                    foreach (Reference rf in d.References) {
+                        var w = document.GetElement(rf.ElementId) as Wall; if (w == null) continue;
+                        PlanarFace pf = null; try { pf = w.GetGeometryObjectFromReference(rf) as PlanarFace; } catch { }
+                        if (pf != null) fs.Add(Tuple.Create(w.Id, Coord(pf.Origin, dX ? XYZ.BasisX : XYZ.BasisY)));
+                    }
+                    if (fs.Count > 0) res.Add(Tuple.Create(dX, fs));
+                }
+                return res;
+            };
+            /* par já medido por outra cota da vista (feita à mão ou de outro tipo): não duplica */
+            var jaNaVista = FacesCotadas();
+            Func<Tuple<Wall, Line, Wall, Line, Line>, bool> ParJaCotado = m => { bool emX = Math.Abs(m.Item5.Direction.X) > 0.99; var ei = emX ? XYZ.BasisX : XYZ.BasisY;
+                double c1 = Coord(m.Item2.GetEndPoint(0), ei), c2 = Coord(m.Item4.GetEndPoint(0), ei);
+                return jaNaVista.Any(q => q.Item1 == emX && q.Item2.Any(f => f.Item1 == m.Item1.Id && Math.Abs(f.Item2 - c1) < F(0.02)) && q.Item2.Any(f => f.Item1 == m.Item3.Id && Math.Abs(f.Item2 - c2) < F(0.02))); };
+            int jaExistiam = 0;
             var feitas = new bool[medidas.Count];
             for (int im = 0; im < medidas.Count; im++) {
                 var m = medidas[im];
                 var r1 = FaceSobre(m.Item1, m.Item2); var r2 = FaceSobre(m.Item3, m.Item4);
                 if (r1 == null || r2 == null) { falhas++; continue; }
+                if (ParJaCotado(m)) { feitas[im] = true; jaExistiam++; continue; }
                 bool emX = Math.Abs(m.Item5.Direction.X) > 0.99;
                 var ln = Livre(m.Item5, emX, emX ? 1 : -1); if (ln == null) { avisos.Add("cota sem lugar livre (sobreporia outra)"); continue; }
                 feitas[im] = Cotar(new List<Reference> { r1, r2 }, ln) != null;
@@ -283,15 +305,7 @@ using (var t = new Transaction(document, "Skill: cotar pranchas")) {
                meio da faixa e sem sobrepor; par de paredes que já tem cota não ganha outra. */
             if (trechos.Count > 0) {
                 document.Regenerate();
-                var cobertos = new List<Tuple<ElementId, bool, double>>();   // parede, cota em X?, coordenada da face no eixo
-                foreach (var d in new FilteredElementCollector(document, vista.Id).OfClass(typeof(Dimension)).Cast<Dimension>().Where(d => !(d is SpotDimension))) {
-                    var dl = d.Curve as Line; if (dl == null) continue; bool dX = Math.Abs(dl.Direction.X) > 0.99, dY = Math.Abs(dl.Direction.Y) > 0.99; if (!dX && !dY) continue;
-                    foreach (Reference rf in d.References) {
-                        var w = document.GetElement(rf.ElementId) as Wall; if (w == null) continue;
-                        PlanarFace pf = null; try { pf = w.GetGeometryObjectFromReference(rf) as PlanarFace; } catch { }
-                        if (pf != null) cobertos.Add(Tuple.Create(w.Id, dX, Coord(pf.Origin, dX ? XYZ.BasisX : XYZ.BasisY)));
-                    }
-                }
+                var cobertos = FacesCotadas().SelectMany(q => q.Item2.Select(f => Tuple.Create(f.Item1, q.Item1, f.Item2))).ToList();
                 Func<int, bool> Coberto = it => { var tq = trechos[it]; if (medidasDoTrecho[it].Any(im => feitas[im])) return true; return cobertos.Any(c => c.Item1 == tq.Item1.Id && c.Item2 == tq.Item3 && Math.Abs(c.Item3 - tq.Item4) < F(0.02)); };
                 int conferidos = 0, completados = 0; var semPar = new List<string>();
                 for (int it = 0; it < trechos.Count; it++) {
@@ -310,6 +324,7 @@ using (var t = new Transaction(document, "Skill: cotar pranchas")) {
                     if (!ok) semPar.Add(trechos[it].Item7 + " (parede [" + trechos[it].Item1.Id.Value + "], " + ((trechos[it].Item6 - trechos[it].Item5) * 0.3048).ToString("0.00") + " m)");
                 }
                 log.AppendLine(nome + " — verificação: " + conferidos + " trechos de parede conferidos, " + (conferidos - semPar.Count - completados) + " já cotados" + (completados > 0 ? ", " + completados + " completados agora" : "")
+                    + (jaExistiam > 0 ? ", " + jaExistiam + " pares já tinham cota na vista (não duplicados)" : "")
                     + (semPar.Count > 0 ? ", " + semPar.Count + " sem cota (sem parede em frente ou o Revit recusou): " + string.Join("; ", semPar.Distinct().Take(8)) : ""));
             }
             if (ambs.Count == 0 && provisorio == null) avisos.Add("nenhum ambiente neste pavimento");
