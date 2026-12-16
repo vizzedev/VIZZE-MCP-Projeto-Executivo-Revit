@@ -188,6 +188,9 @@ using (var t = new Transaction(document, "Skill: anotar planta")) {
                 }
                 if (melhor != null) alvos.Add(Tuple.Create(melhor.Item1, melhor.Item2, false));
             }
+            /* só o piso de cima conta: a laje sob o acabamento não ganha nível próprio (teste de 16/12/2026: QUARTO com dois níveis) */
+            alvos = alvos.Where(a => !pisos.Any(o => o.Id != a.Item1.ElementId && Math.Abs((o.get_BoundingBox(null)?.Max.Z ?? -1e9) - nivel.Elevation) < F(0.6)
+                && NoPiso(o, a.Item2) is Tuple<Reference, XYZ> t1 && t1.Item2.Z > a.Item2.Z + F(0.001))).ToList();
             if (alvos.Count == 0) { semPiso++; continue; }
             /* um por cota de piso distinta (tolerância 5 mm) */
             var distintos = new List<Tuple<Reference, XYZ, bool>>();
