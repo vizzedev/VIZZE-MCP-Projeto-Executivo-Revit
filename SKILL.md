@@ -223,7 +223,7 @@ Valem para a implantação de layout (fase 2), para as regiões de área (fase 8
     parede do térreo. Nunca junte numa mancha só coberturas que saem de corpos diferentes.
   - **Regras de 16/12/2026** (references/padrao-escritorio/2-implantacao/2.1-hachuras-e-legenda.md): paredes do
     pavimento = as do N.O e do N.A dele; parede só conta no trecho coberto (laje, telhado, corpo de cima ou platibanda);
-    vazio de escada entra; sacada descoberta do superior não entra nele, mas cobre o térreo (regra de 1,5 m);
+    vão de escada do superior NÃO entra (escada conta só no pavimento de baixo; decisão de 16/12/2026); sacada descoberta do superior não entra nele, mas cobre o térreo (regra de 1,5 m);
     platibanda entra na ocupada; permeável = grama no lote − ocupada − pisos impermeáveis por cima; parede empilhada
     se lê pelas paredes que a compõem.
   - **Muros de divisa não são corpo principal:** exclua paredes baixas (até ~2,6 m) que correm junto à divisa.

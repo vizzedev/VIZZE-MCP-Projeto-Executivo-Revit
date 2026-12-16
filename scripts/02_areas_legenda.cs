@@ -101,9 +101,17 @@ try {
     var construida = new List<Tuple<Level, Solid>>();
     for (int i = 0; i < pavs.Count; i++) {
         var lv = pavs[i]; Solid acima = null; foreach (var c in cobs.Where(c => c.Item1 > lv.Elevation + F(0.5))) acima = B(acima, c.Item2, BooleanOperationsType.Union);
-        /* pavimentos de cima: candidata = pisos do pavimento (N.O e N.A); o vazio da escada entra pelo corpo (resposta 5) */
+        /* pavimentos de cima: candidata = pisos do pavimento (N.O e N.A) */
         var cand = i == 0 ? sLote : B(Proj(PisosDoPav(lv)), sLote, BooleanOperationsType.Intersect);
         var s = B(corpo[lv], B(B(cand, acima, BooleanOperationsType.Intersect), corpo[lv], BooleanOperationsType.Difference), BooleanOperationsType.Union);
+        /* vão da escada (ou outro vazio no piso) dos pavimentos de cima NÃO conta: a escada entra só no pavimento de baixo
+           (decisão do arquiteto, 16/12/2026, troca a resposta 5). Vão = buraco de 1 m² ou mais no conjunto piso + paredes do pavimento. */
+        if (i > 0) {
+            var cheioPav = B(Proj(PisosDoPav(lv)), Proj(DoPav(lv)), BooleanOperationsType.Union);
+            Solid vaos = null;
+            foreach (var f in Bases(B(Cheio(cheioPav), cheioPav, BooleanOperationsType.Difference))) if (f.Area * 0.092903 >= 1.0) vaos = B(vaos, GeometryCreationUtilities.CreateExtrusionGeometry(f.GetEdgesAsCurveLoops(), XYZ.BasisZ, 1.0), BooleanOperationsType.Union);
+            if (vaos != null) { log.AppendLine("  " + lv.Name + ": vão de " + A(vaos).ToString("0.00") + " m² (escada) descontado"); s = B(s, vaos, BooleanOperationsType.Difference); }
+        }
         Solid lim = null; foreach (var f in Bases(s)) if (f.Area * 0.092903 >= 0.5) lim = B(lim, GeometryCreationUtilities.CreateExtrusionGeometry(f.GetEdgesAsCurveLoops(), XYZ.BasisZ, 1.0), BooleanOperationsType.Union);
         construida.Add(Tuple.Create(lv, lim));
     }
