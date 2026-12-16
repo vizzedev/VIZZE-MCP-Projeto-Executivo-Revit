@@ -7,8 +7,8 @@
 //                      nome, área, perímetro e nível: usa o tipo com "PERÍMETRO" no nome, se o modelo tiver
 //   paisagismo       — esconde vegetação e entorno (categorias Plantação e Entorno) nesta vista: o paisagismo fica só na
 //                      planta de layout. Se a vista usa modelo de vista que controla as categorias, só avisa.
-//   niveis           — cota de nível de piso: área seca e box em ambiente com mais de um nível de piso; nos demais, só onde o
-//                      piso não está em 0,00 (nível do pavimento). A da área seca fica entre o nome e a área do identificador
+//   niveis           — cota de nível de piso em TODO ambiente, também em 0,00 (decisão de 16/12/2026); área seca e box em
+//                      ambiente com mais de um nível de piso. Centralizada com o identificador do ambiente. A da área seca fica entre o nome e a área do identificador
 //   cotas_externas   — regra do escritório: TODAS as cotas ficam fora do lote (por fora dos muros), nas 4 faces, em TODOS os pavimentos:
 //                      cotagem em três escalas (checklist executivo), todas integradas de divisa a divisa:
 //                      1ª linha (micro)  = vãos de portas e janelas da fachada daquela face + extremos da edificação;
@@ -145,10 +145,9 @@ using (var t = new Transaction(document, "Skill: anotar planta")) {
         var jaSpot = new FilteredElementCollector(document, vista.Id).OfClass(typeof(SpotDimension)).Cast<SpotDimension>().Select(s0 => s0.Origin).ToList();
         var pisos = new FilteredElementCollector(document).OfClass(typeof(Floor)).Cast<Floor>().ToList();
         int n = 0, semPiso = 0, pulados = 0, em000 = 0, alinhados = 0;
-        /* teste de 16/12/2026: no layout todo ambiente leva o nível, também os de piso em 0,00 (o térreo ficava sem);
-           no executivo continua a regra de 09/12 (só fora de 0,00 e nas áreas molhadas) */
-        var modeloN = vista.ViewTemplateId != ElementId.InvalidElementId ? (document.GetElement(vista.ViewTemplateId)?.Name ?? "") : "";
-        bool nivelEmTodos = (vista.Name + " " + modeloN).ToUpper().Contains("LAYOUT");
+        /* decisão do Vizze (16/12/2026, substitui a regra de 09/12): todo ambiente leva o nível, também os de piso em 0,00,
+           no layout (1.4) e no executivo (3.1); área molhada continua com um na área seca e um no box */
+        bool nivelEmTodos = true;
         /* nome do ambiente e nível alinhados, centralizados um com o outro (teste de 16/12/2026: o nível saía deslocado para a
            direita, porque o texto do nível fica ao lado do símbolo): centro do identificador do ambiente nesta vista */
         var tagsAmb = new FilteredElementCollector(document, vista.Id).OfCategory(BuiltInCategory.OST_RoomTags).WhereElementIsNotElementType().Cast<Autodesk.Revit.DB.Architecture.RoomTag>().Where(tg => tg.Room != null).ToList();
@@ -213,7 +212,7 @@ using (var t = new Transaction(document, "Skill: anotar planta")) {
                 } catch { semPiso++; }
             }
         }
-        log.AppendLine("cotas de nível: " + n + " novas" + (alinhados > 0 ? " (" + alinhados + " centralizadas com o nome do ambiente)" : "") + (nivelEmTodos ? " — layout: nível em todos os ambientes" : "") + (em000 > 0 ? ", " + em000 + " ambientes com piso em 0,00 (sem cota, pela regra)" : "") + (pulados > 0 ? ", " + pulados + " já tinham" : "") + (semPiso > 0 ? ", " + semPiso + " sem piso modelado" : "") + (tipoSpot == null ? " (tipo VZ-Nível Planta não encontrado)" : ""));
+        log.AppendLine("cotas de nível: " + n + " novas" + (alinhados > 0 ? " (" + alinhados + " centralizadas com o nome do ambiente)" : "") + "" + (em000 > 0 ? ", " + em000 + " ambientes com piso em 0,00 (sem cota, pela regra)" : "") + (pulados > 0 ? ", " + pulados + " já tinham" : "") + (semPiso > 0 ? ", " + semPiso + " sem piso modelado" : "") + (tipoSpot == null ? " (tipo VZ-Nível Planta não encontrado)" : ""));
         if (rooms.Count == 0) log.AppendLine("⚠ cotas de nível: este pavimento não tem ambientes (a regra põe o nível por ambiente). Rode antes \"1.0 CRIAR AMBIENTES\" (03_criar_ambientes.cs) e repita.");
     }
     // cotas externas em cadeia (regra do escritório): todas as cotas ficam FORA do lote, nas quatro faces;
