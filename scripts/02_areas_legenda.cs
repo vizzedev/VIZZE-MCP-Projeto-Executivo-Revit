@@ -61,13 +61,31 @@ try {
     // ---------- muros de divisa (não são corpo principal)
     Func<Wall, bool> Muro = w => { var bb = w.get_BoundingBox(null); if (bb == null || (bb.Max.Z - bb.Min.Z) * 0.3048 > 2.6) return false; var lc = (w.Location as LocationCurve)?.Curve; if (lc == null) return false; var a = lc.GetEndPoint(0); var b = lc.GetEndPoint(1); double tol = F(0.40);
         return (Math.Abs(a.X - b.X) < F(0.01) && (Math.Abs(a.X - lbb.Min.X) < tol || Math.Abs(a.X - lbb.Max.X) < tol)) || (Math.Abs(a.Y - b.Y) < F(0.01) && (Math.Abs(a.Y - lbb.Min.Y) < tol || Math.Abs(a.Y - lbb.Max.Y) < tol)); };
-    var paredes = new FilteredElementCollector(doc).OfClass(typeof(Wall)).Cast<Wall>().Where(w => !Muro(w)).ToList();
     var pisos = new FilteredElementCollector(doc).OfClass(typeof(Floor)).Cast<Floor>().ToList();
+    /* parede empilhada: vale pelas paredes que a compõem (o contorno da empilhada sai deslocado; estudo de 16/12/2026) */
+    var paredes = new FilteredElementCollector(doc).OfClass(typeof(Wall)).Cast<Wall>().Where(w => w.WallType.Kind != WallKind.Stacked && !Muro(w) && w.get_BoundingBox(null) != null).ToList();
+    Func<Wall, double> Z0 = w => w.get_BoundingBox(null).Min.Z;
     var telhados = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Roofs).WhereElementIsNotElementType().ToList();
-    var pavs = new FilteredElementCollector(doc).OfClass(typeof(Level)).Cast<Level>().Where(l => Sem(l.Name).StartsWith("PAV.") && Sem(l.Name).EndsWith("N.A") && paredes.Any(w => w.LevelId == l.Id)).OrderBy(l => l.Elevation).ToList();
+    /* paredes de um pavimento = as que nascem no N.O ou no N.A dele (resposta 1, 16/12/2026): base a até 30 cm do N.A */
+    Func<Level, IEnumerable<Wall>> DoPav = l => paredes.Where(w => Math.Abs(Z0(w) - l.Elevation) <= F(0.3));
+    Func<Level, IEnumerable<Floor>> PisosDoPav = l => pisos.Where(f => { var b = f.get_BoundingBox(null); return b != null && Math.Abs(b.Max.Z - l.Elevation) <= F(0.3); });
+    var pavs = new FilteredElementCollector(doc).OfClass(typeof(Level)).Cast<Level>().Where(l => Sem(l.Name).StartsWith("PAV.") && Sem(l.Name).EndsWith("N.A") && DoPav(l).Any()).OrderBy(l => l.Elevation).ToList();
     if (pavs.Count == 0) return "ERRO: nenhum pavimento \"PAV. X N.A\" com paredes.";
     Func<Level, string> Rot = l => { var n = Sem(l.Name); return n.Contains("TERREO") ? "Térreo" : n.Contains("SUPERIOR") ? "Superior" : l.Name.Substring(4, l.Name.Length - 7).Trim(); };
-    var corpo = pavs.ToDictionary(l => l, l => Cheio(Proj(paredes.Where(w => w.LevelId == l.Id))));
+    /* corpo = contorno das paredes do pavimento, só no trecho COBERTO (resposta 2): coberto = lajes/pisos e telhados acima,
+       o corpo dos pavimentos de cima e as platibandas. Sem nada acima (modelo sem cobertura): corpo inteiro, com aviso. */
+    var corpo = new Dictionary<Level, Solid>();
+    foreach (var l in pavs) {
+        var bruto = Cheio(Proj(DoPav(l)));
+        var coberto = B(B(Proj(pisos.Where(f => { var b = f.get_BoundingBox(null); return b != null && b.Max.Z > l.Elevation + F(2.0); })),
+                          Proj(telhados.Where(r => { var b = r.get_BoundingBox(null); return b != null && b.Min.Z > l.Elevation + F(1.0); })), BooleanOperationsType.Union),
+                        Cheio(Proj(paredes.Where(w => Z0(w) > l.Elevation + F(2.0)))), BooleanOperationsType.Union);
+        if (coberto == null) { log.AppendLine("⚠ " + l.Name + ": nada acima dele (laje, telhado ou platibanda) — paredes contadas inteiras"); corpo[l] = bruto; continue; }
+        var c = B(bruto, coberto, BooleanOperationsType.Intersect);
+        double fora = A(bruto) - A(c);
+        if (fora > 0.05) log.AppendLine("  " + l.Name + ": " + fora.ToString("0.00") + " m² de parede sem cobertura em cima ficaram fora");
+        corpo[l] = c;
+    }
     // cobertura válida sobre cada pavimento: cada telhado/laje medido a partir do corpo de onde ELE sai (pavimento logo abaixo)
     Func<Solid, Solid, string, Solid> Valida = (cob, apoio, nome) => { var val = B(cob, apoio, BooleanOperationsType.Intersect); var fx = Faixa(apoio, F(1.5));
         foreach (var f in Bases(B(cob, apoio, BooleanOperationsType.Difference))) { if (f.Area * 0.092903 < 0.05) continue; var comp = GeometryCreationUtilities.CreateExtrusionGeometry(f.GetEdgesAsCurveLoops(), XYZ.BasisZ, 1.0);
@@ -77,25 +95,33 @@ try {
         return val; };
     Func<double, Level> CorpoAbaixo = z => pavs.Where(l => l.Elevation < z - F(0.5)).OrderByDescending(l => l.Elevation).FirstOrDefault();
     var cobs = new List<Tuple<double, Solid>>();   // (elevação da cobertura, área válida)
-    foreach (var lv in pavs.Skip(1)) { var apoio = CorpoAbaixo(lv.Elevation); var laje = Proj(pisos.Where(f => f.LevelId == lv.Id)); if (apoio != null && laje != null) cobs.Add(Tuple.Create(lv.Elevation, Valida(laje, corpo[apoio], "laje do " + Rot(lv) + " (sai do " + Rot(apoio) + ")"))); }
+    foreach (var lv in pavs.Skip(1)) { var apoio = CorpoAbaixo(lv.Elevation); var laje = Proj(PisosDoPav(lv)); if (apoio != null && laje != null) cobs.Add(Tuple.Create(lv.Elevation, Valida(laje, corpo[apoio], "laje do " + Rot(lv) + " (sai do " + Rot(apoio) + ")"))); }
     foreach (var g in telhados.GroupBy(r => r.LevelId)) { var z = ((Level)doc.GetElement(g.Key)).Elevation; var apoio = CorpoAbaixo(z) ?? pavs.Last(); cobs.Add(Tuple.Create(z, Valida(Proj(g), corpo[apoio], "telhado/marquise (sai do " + Rot(apoio) + ")"))); }
     // ---------- construída por pavimento
     var construida = new List<Tuple<Level, Solid>>();
     for (int i = 0; i < pavs.Count; i++) {
         var lv = pavs[i]; Solid acima = null; foreach (var c in cobs.Where(c => c.Item1 > lv.Elevation + F(0.5))) acima = B(acima, c.Item2, BooleanOperationsType.Union);
-        var cand = i == 0 ? sLote : B(Proj(pisos.Where(f => f.LevelId == lv.Id)), sLote, BooleanOperationsType.Intersect);
+        /* pavimentos de cima: candidata = pisos do pavimento (N.O e N.A); o vazio da escada entra pelo corpo (resposta 5) */
+        var cand = i == 0 ? sLote : B(Proj(PisosDoPav(lv)), sLote, BooleanOperationsType.Intersect);
         var s = B(corpo[lv], B(B(cand, acima, BooleanOperationsType.Intersect), corpo[lv], BooleanOperationsType.Difference), BooleanOperationsType.Union);
         Solid lim = null; foreach (var f in Bases(s)) if (f.Area * 0.092903 >= 0.5) lim = B(lim, GeometryCreationUtilities.CreateExtrusionGeometry(f.GetEdgesAsCurveLoops(), XYZ.BasisZ, 1.0), BooleanOperationsType.Union);
         construida.Add(Tuple.Create(lv, lim));
     }
+    /* permeável = grama no lote − ocupada − pisos impermeáveis por cima (resposta 8, 16/12/2026) */
     var perm = B(Proj(pisos.Where(f => Sem(f.Name).Contains("GRAMA"))), sLote, BooleanOperationsType.Intersect);
+    Solid ocupSol = null; foreach (var c in construida) ocupSol = B(ocupSol, c.Item2, BooleanOperationsType.Union);
+    var permeaveisNome = new[] { "GRAMA", "JARDIM", "CONCREGRAMA", "SEIXO" };
+    var imperm = Proj(PisosDoPav(pavs[0]).Where(f => !permeaveisNome.Any(k => Sem(f.Name).Contains(k))));
+    perm = B(B(perm, ocupSol, BooleanOperationsType.Difference), imperm, BooleanOperationsType.Difference);
     var pisc = B(Proj(pisos.Where(f => Sem(f.Name).Contains("PISCINA"))), sLote, BooleanOperationsType.Intersect);
     // ---------- contornos sem "dentes"
     double raso = F(0.16), estreito = F(0.32), tolp = F(0.002);
     Func<List<XYZ>, List<XYZ>> Colin = pts => { var r = new List<XYZ>(pts); bool m = true; while (m && r.Count > 3) { m = false; for (int i = 0; i < r.Count; i++) { var a = r[(i - 1 + r.Count) % r.Count]; var b = r[i]; var c = r[(i + 1) % r.Count]; if (b.DistanceTo(a) < tolp || Math.Abs((b - a).CrossProduct(c - b).Z) < 1e-6) { r.RemoveAt(i); m = true; break; } } } return r; };
     Func<List<XYZ>, List<XYZ>> Dentes = pts => { var r = Colin(pts); bool m = true; while (m && r.Count > 4) { m = false;
         for (int i = 0; i < r.Count; i++) { var p1 = r[i]; var p2 = r[(i + 1) % r.Count]; var p3 = r[(i + 2) % r.Count]; var p4 = r[(i + 3) % r.Count]; var d1 = p2 - p1; var d3 = p4 - p3;
-            if (d1.GetLength() <= raso && d3.GetLength() <= raso && (p3 - p2).GetLength() <= estreito && d1.Normalize().DotProduct(d3.Normalize()) < -0.99 && Math.Abs(d1.GetLength() - d3.GetLength()) < tolp) {
+            /* dente (≤ 16 × 32 cm) ou degrau de até 2 cm de qualquer largura (encontro de laje e parede de cima; teste de 16/12/2026) */
+            bool dente = d1.GetLength() <= raso && d3.GetLength() <= raso && (p3 - p2).GetLength() <= estreito, degrau = d1.GetLength() <= F(0.02) && d3.GetLength() <= F(0.02);
+            if ((dente || degrau) && d1.Normalize().DotProduct(d3.Normalize()) < -0.99 && Math.Abs(d1.GetLength() - d3.GetLength()) < tolp) {
                 int i2 = (i + 1) % r.Count, i3 = (i + 2) % r.Count; r.RemoveAt(Math.Max(i2, i3)); r.RemoveAt(Math.Min(i2, i3)); r = Colin(r); m = true; break; } } } return r; };
     Func<Solid, double, List<CurveLoop>> Loops = (s, z) => { var res = new List<CurveLoop>(); foreach (var f in Bases(s)) foreach (var lo in f.GetEdgesAsCurveLoops()) {
         var pts = Dentes(lo.Select(c => new XYZ(c.GetEndPoint(0).X, c.GetEndPoint(0).Y, z)).ToList()); var n = new CurveLoop(); for (int i = 0; i < pts.Count; i++) n.Append(Line.CreateBound(pts[i], pts[(i + 1) % pts.Count])); res.Add(n); } return res; };
