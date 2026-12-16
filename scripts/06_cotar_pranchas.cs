@@ -202,7 +202,9 @@ using (var t = new Transaction(document, "Skill: cotar pranchas")) {
                 foreach (var eixo in new[] { XYZ.BasisX, XYZ.BasisY }) {
                     var transv = eixo.IsAlmostEqualTo(XYZ.BasisX) ? XYZ.BasisY : XYZ.BasisX;
                     var segs = Perp(r, eixo); if (segs.Count < 2) continue;
-                    var pares = new Dictionary<string, Tuple<Tuple<double, Line, Wall>, Tuple<double, Line, Wall>, double, double>>();
+                    /* pares de paredes pela coordenada das duas faces; o mesmo par em faixas encostadas (parede dividida em duas) é uma
+                       cota só, mas em faixas separadas por algo no meio (um toco de parede) são duas: cada lado tem a sua */
+                    var grupos = new List<Tuple<string, double[], Tuple<double, Line, Wall>[], HashSet<Tuple<double, Line, Wall>>>>();
                     /* lado de dentro de cada trecho (+1: o ambiente fica no sentido do eixo); a parede em frente tem o lado oposto */
                     Func<Tuple<double, Line, Wall>, int> LadoDentro = q => { var mq = q.Item2.Evaluate(0.5, true); var zz = XYZ.BasisZ * (z + F(1.0) - mq.Z);
                         return r.IsPointInRoom(mq + eixo * F(0.05) + zz) ? 1 : r.IsPointInRoom(mq - eixo * F(0.05) + zz) ? -1 : 0; };
@@ -225,8 +227,9 @@ using (var t = new Transaction(document, "Skill: cotar pranchas")) {
                                 if (s1 - s0 > F(0.10)) {
                                     var p1 = lado > 0 ? sg : o; var p2 = lado > 0 ? o : sg;
                                     var chave = Math.Round(p1.Item1 / F(0.01)) + "|" + Math.Round(p2.Item1 / F(0.01));
-                                    Tuple<Tuple<double, Line, Wall>, Tuple<double, Line, Wall>, double, double> ja;
-                                    if (!pares.TryGetValue(chave, out ja) || ja.Item4 - ja.Item3 < s1 - s0) pares[chave] = Tuple.Create(p1, p2, s0, s1);
+                                    var gq = grupos.FirstOrDefault(q => q.Item1 == chave && Math.Max(q.Item2[0], s0) - Math.Min(q.Item2[1], s1) < F(0.05));
+                                    if (gq == null) grupos.Add(Tuple.Create(chave, new[] { s0, s1 }, new[] { p1, p2 }, new HashSet<Tuple<double, Line, Wall>> { sg, o }));
+                                    else { gq.Item4.Add(sg); gq.Item4.Add(o); if (s1 - s0 > gq.Item2[1] - gq.Item2[0]) { gq.Item2[0] = s0; gq.Item2[1] = s1; gq.Item3[0] = p1; gq.Item3[1] = p2; } }
                                 }
                                 if (s0 - lv.Item1 > F(0.10)) resto.Add(Tuple.Create(lv.Item1, s0));
                                 if (lv.Item2 - s1 > F(0.10)) resto.Add(Tuple.Create(s1, lv.Item2));
@@ -234,13 +237,14 @@ using (var t = new Transaction(document, "Skill: cotar pranchas")) {
                             livres = resto;
                         }
                     }
-                    foreach (var pr in pares.Values) {
+                    foreach (var gq in grupos) {
+                        var pr = Tuple.Create(gq.Item3[0], gq.Item3[1], gq.Item2[0], gq.Item2[1]);
                         if (FaceSobre(pr.Item1.Item3, pr.Item1.Item2) == null || FaceSobre(pr.Item2.Item3, pr.Item2.Item2) == null) { avisos.Add(nomeAmb + ": parede sem face cotável"); continue; }
                         /* linha junto à parede: horizontal (eixo X) junto à de baixo da faixa, vertical (eixo Y) junto à da direita; o
                            texto do Revit fica para dentro do ambiente, longe da parede */
                         double tLinha = eixo.IsAlmostEqualTo(XYZ.BasisX) ? pr.Item3 + folga : pr.Item4 - folga;
                         var a = eixo.Multiply(pr.Item1.Item1) + transv.Multiply(tLinha) + XYZ.BasisZ * z; var b = eixo.Multiply(pr.Item2.Item1) + transv.Multiply(tLinha) + XYZ.BasisZ * z;
-                        int iM; if (segIdx.TryGetValue(pr.Item1, out iM)) medidasDoTrecho[iM].Add(medidas.Count); if (segIdx.TryGetValue(pr.Item2, out iM)) medidasDoTrecho[iM].Add(medidas.Count);
+                        foreach (var sq in gq.Item4) { int iM; if (segIdx.TryGetValue(sq, out iM)) medidasDoTrecho[iM].Add(medidas.Count); }
                         medidas.Add(Tuple.Create(pr.Item1.Item3, pr.Item1.Item2, pr.Item2.Item3, pr.Item2.Item2, Line.CreateBound(a, b)));
                     }
                 }
@@ -288,7 +292,7 @@ using (var t = new Transaction(document, "Skill: cotar pranchas")) {
                         if (pf != null) cobertos.Add(Tuple.Create(w.Id, dX, Coord(pf.Origin, dX ? XYZ.BasisX : XYZ.BasisY)));
                     }
                 }
-                Func<int, bool> Coberto = it => { var tq = trechos[it]; return cobertos.Any(c => c.Item1 == tq.Item1.Id && c.Item2 == tq.Item3 && Math.Abs(c.Item3 - tq.Item4) < F(0.02)); };
+                Func<int, bool> Coberto = it => { var tq = trechos[it]; if (medidasDoTrecho[it].Any(im => feitas[im])) return true; return cobertos.Any(c => c.Item1 == tq.Item1.Id && c.Item2 == tq.Item3 && Math.Abs(c.Item3 - tq.Item4) < F(0.02)); };
                 int conferidos = 0, completados = 0; var semPar = new List<string>();
                 for (int it = 0; it < trechos.Count; it++) {
                     conferidos++;
