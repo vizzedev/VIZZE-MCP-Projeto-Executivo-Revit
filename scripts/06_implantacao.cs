@@ -198,6 +198,7 @@ using (var t = new Transaction(document, "Skill: implantação")) {
         return ach ?? tiposCota.Where(d => d.Name.StartsWith("VIZZE") || d.Name.StartsWith("VZ")).FirstOrDefault(); };
     var invis = new FilteredElementCollector(document).OfClass(typeof(GraphicsStyle)).Cast<GraphicsStyle>().FirstOrDefault(g => g.Name == "<Linhas invisíveis>" || g.Name == "<Invisible lines>");
     int nl = 0, nCotaR = 0, nTxtR = 0;
+    var textosRecuo = new List<Tuple<TextNote, XYZ, XYZ, double, View>>();   // texto, ponto da linha, lado de dentro, afastamento, vista
     foreach (var v in vistasRecuo) { double zv = v.GenLevel != null ? v.GenLevel.Elevation : 0; double escV = v.Scale; Func<double, double> PapV = mm => F(mm / 1000.0 * escV);
         Func<XYZ, XYZ> ZV = q => new XYZ(q.X, q.Y, zv); var tCota = TipoCota(v.Scale);
         foreach (var ln in linhas) {
@@ -216,15 +217,24 @@ using (var t = new Transaction(document, "Skill: implantação")) {
                 if (tCota != null) document.Create.NewDimension(v, linhaCota, ra, tCota); else document.Create.NewDimension(v, linhaCota, ra);
                 nCotaR++;
             } catch (Exception ex) { avisos.Add("cota do recuo " + ln.Item1 + " em " + v.Name + ": " + ex.Message); }
-            /* texto: ao longo da linha, a 60% do comprimento, 1,5 mm para dentro do recuo */
+            /* texto: ao longo da linha, a 60% do comprimento, por dentro do recuo; o afastamento de 1,5 mm de papel
+               (da linha até a borda do texto, igual nos quatro lados) é acertado depois de regenerar, pela caixa do texto */
             try {
                 var dentro = perpN.GetLength() > 1e-9 ? perpN.Normalize() : XYZ.BasisY;
                 var pT = ZV(ln.Item2) + (ZV(ln.Item3) - ZV(ln.Item2)).Multiply(0.6) + dentro.Multiply(PapV(1.5));
                 double rot = Math.Abs(dirL.X) >= Math.Abs(dirL.Y) ? 0 : Math.PI / 2;
-                TextNote.Create(document, v.Id, pT, dv.Item3 + " " + dv.Item4.ToString("0.00", cult) + " m", new TextNoteOptions(tNota.Id) { HorizontalAlignment = HorizontalTextAlignment.Center, Rotation = rot });
+                var tn = TextNote.Create(document, v.Id, pT, dv.Item3 + " " + dv.Item4.ToString("0.00", cult) + " m", new TextNoteOptions(tNota.Id) { HorizontalAlignment = HorizontalTextAlignment.Center, Rotation = rot });
+                textosRecuo.Add(Tuple.Create(tn, ZV(ln.Item2), dentro, PapV(1.5), (View)v));
                 nTxtR++;
             } catch (Exception ex) { avisos.Add("texto do recuo " + ln.Item1 + " em " + v.Name + ": " + ex.Message); }
         } }
+    if (textosRecuo.Count > 0) {
+        document.Regenerate();
+        foreach (var tr in textosRecuo) { var bb = tr.Item1.get_BoundingBox(tr.Item5); if (bb == null) continue;
+            /* distância da linha até a borda do texto mais perto dela, medida para dentro do recuo */
+            double d = Math.Min((bb.Min - tr.Item2).DotProduct(tr.Item3), (bb.Max - tr.Item2).DotProduct(tr.Item3));
+            if (Math.Abs(tr.Item4 - d) > F(0.001)) ElementTransformUtils.MoveElement(document, tr.Item1.Id, tr.Item3.Multiply(tr.Item4 - d)); }
+    }
     t.Commit();
     log.AppendLine("Implantação \"" + nomeImp + "\": lote " + (W * 0.3048).ToString("0.00", cult) + " × " + (Dp * 0.3048).ToString("0.00", cult) + " m (" + origemLote + "), frente " + frente
         + " | " + n + " anotações | " + nl + " linhas de recuo (" + nCotaR + " cotas, " + nTxtR + " textos) em " + vistasRecuo.Count + " vista(s)" + (linhas.Count > 0 ? " (" + string.Join(", ", linhas.Select(l => l.Item1)) + " m)" : ""));
