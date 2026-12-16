@@ -70,9 +70,13 @@ Func<IEnumerable<View>, string, View> ModeloVZ = (mods, nome) => {
 };
 var cult = new System.Globalization.CultureInfo("pt-BR");
 var planos = new FilteredElementCollector(document).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().Where(v => !v.IsTemplate).ToList();
-var nomeImp = D("vista") != "" ? D("vista") : "IMPLANTAÇÃO";
-var vImp = planos.FirstOrDefault(v => v.Name == nomeImp);
-if (vImp == null) return "ERRO: vista \"" + nomeImp + "\" não encontrada.";
+/* vistas da implantação: sem "vista=", TODAS as plantas com IMPLANTA no nome (executiva e layout recebem o mesmo;
+   regra do arquiteto, 16/12/2026: "o que se aplica na implantação também se aplica na implantação layout") */
+Func<string, string> SemAc = x => new string((x ?? "").ToUpperInvariant().Normalize(System.Text.NormalizationForm.FormD).Where(ch => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(ch) != System.Globalization.UnicodeCategory.NonSpacingMark).ToArray());
+var vImps = (D("vista") != "" ? planos.Where(v => v.Name == D("vista")) : planos.Where(v => SemAc(v.Name).Contains("IMPLANTA"))).OrderBy(v => SemAc(v.Name).Contains("LAYOUT")).ThenBy(v => v.Name).ToList();
+if (vImps.Count == 0) return "ERRO: vista " + (D("vista") != "" ? "\"" + D("vista") + "\"" : "de implantação (nome com IMPLANTA)") + " não encontrada.";
+var vImp = vImps[0];
+var nomeImp = string.Join(" e ", vImps.Select(v => v.Name));
 var rooms = new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_Rooms).WhereElementIsNotElementType().Cast<Autodesk.Revit.DB.Architecture.Room>().Where(r => r.Area > 0).ToList();
 Func<Autodesk.Revit.DB.Architecture.Room, string> NomeAmb = r => (r.get_Parameter(BuiltInParameter.ROOM_NAME).AsString() ?? "").ToUpper();
 
@@ -137,13 +141,13 @@ using (var t = new Transaction(document, "Skill: implantação")) {
 
     // vistas que recebem as linhas de recuo
     var nomesRecuo = D("vistas_recuo") != "" ? D("vistas_recuo").Split('|').Select(x => x.Trim()).ToList()
-        : new List<string> { nomeImp }.Concat(planos.Where(v => v.Name.ToUpper().Contains("EXECUTIVO") && v.GenLevel != null && v.Name.ToUpper().Contains("TERREO")).Select(v => v.Name).Take(1)).ToList();
+        : vImps.Select(v => v.Name).Concat(planos.Where(v => v.Name.ToUpper().Contains("EXECUTIVO") && v.GenLevel != null && v.Name.ToUpper().Contains("TERREO")).Select(v => v.Name).Take(1)).ToList();
     var vistasRecuo = nomesRecuo.Select(nm => planos.FirstOrDefault(v => v.Name == nm)).Where(v => v != null).ToList();
     foreach (var nm in nomesRecuo.Where(nm => !planos.Any(v => v.Name == nm))) avisos.Add("vista de recuo \"" + nm + "\" não encontrada");
 
     if (refazer) {
         var apagar = new List<ElementId>();
-        apagar.AddRange(new FilteredElementCollector(document, vImp.Id).OfClass(typeof(TextNote)).Cast<TextNote>().Where(tn => nossosTextos.Contains(tn.Text.Trim()) || tn.Text.StartsWith("LOTE ") || tn.Text.StartsWith("Nº ")).Select(tn => tn.Id));
+        foreach (var vi in vImps) apagar.AddRange(new FilteredElementCollector(document, vi.Id).OfClass(typeof(TextNote)).Cast<TextNote>().Where(tn => nossosTextos.Contains(tn.Text.Trim()) || tn.Text.StartsWith("LOTE ") || tn.Text.StartsWith("Nº ")).Select(tn => tn.Id));
         foreach (var v in vistasRecuo) apagar.AddRange(new FilteredElementCollector(document, v.Id).OfClass(typeof(CurveElement)).Cast<CurveElement>().Where(ce => { try { return ce.LineStyle != null && ce.LineStyle.Id == estilo.Id; } catch { return false; } }).Select(ce => ce.Id));
         foreach (var v in vistasRecuo) apagar.AddRange(new FilteredElementCollector(document, v.Id).OfClass(typeof(TextNote)).Cast<TextNote>().Where(tn => tn.Text.Trim().StartsWith("RECUO ")).Select(tn => tn.Id));
         if (apagar.Count > 0) document.Delete(apagar.Distinct().ToList());
@@ -155,18 +159,20 @@ using (var t = new Transaction(document, "Skill: implantação")) {
             if (soltas.Count > 0) document.Delete(soltas);
         }
         log.AppendLine("refazer: " + apagar.Count + " elementos anteriores apagados");
-    } else if (new FilteredElementCollector(document, vImp.Id).OfClass(typeof(TextNote)).Cast<TextNote>().Any(tn => nossosTextos.Contains(tn.Text.Trim()))) {
+    } else if (vImps.Any(vi => new FilteredElementCollector(document, vi.Id).OfClass(typeof(TextNote)).Cast<TextNote>().Any(tn => nossosTextos.Contains(tn.Text.Trim())))) {
         t.RollBack(); return "A implantação já tem as anotações da skill — use \"refazer\" para gerar de novo.";
     }
 
-    double esc = vImp.Scale; Func<double, double> Pap = mm => F(mm / 1000.0 * esc);
-    double z = vImp.GenLevel != null ? vImp.GenLevel.Elevation : 0;
+    int n = 0;
+    double esc = 0, z = 0;
+    foreach (var vi in vImps) { vImp = vi;
+    esc = vImp.Scale; Func<double, double> Pap = mm => F(mm / 1000.0 * esc);
+    z = vImp.GenLevel != null ? vImp.GenLevel.Elevation : 0;
     Func<XYZ, XYZ> Z = p => new XYZ(p.X, p.Y, z);
     var optC = new TextNoteOptions(tNota.Id) { HorizontalAlignment = HorizontalTextAlignment.Center };
     var optR = new TextNoteOptions(tRua.Id) { HorizontalAlignment = HorizontalTextAlignment.Center };
     // direção da frente: rotação do texto da rua ao longo da testada (frente em X: texto horizontal)
     double ang = (frente == "x0" || frente == "x1") ? Math.PI / 2 : 0;
-    int n = 0;
     Action<string, XYZ, TextNoteOptions, double> Texto = (txt, p, op, a) => { try { var o = new TextNoteOptions(op.TypeId) { HorizontalAlignment = op.HorizontalAlignment, Rotation = a }; TextNote.Create(document, vImp.Id, Z(p), txt, o); n++; } catch (Exception ex) { avisos.Add("\"" + txt + "\": " + ex.Message); } };
     // rua: no leito, 3 m além da calçada
     if (rua != "") Texto(rua, Pt(W / 2, -cw - F(3.0)), optR, ang); else avisos.Add("sem nome da rua (rua=…)");
@@ -180,6 +186,7 @@ using (var t = new Transaction(document, "Skill: implantação")) {
     if (D("numero") != "") Texto("Nº " + D("numero"), Pt(W / 2, F(1.0)), optC, 0); else avisos.Add("sem numeração predial (numero=…)");
     /* norte: fica só com a 2.3 (06_norte_vistas), que gira e posiciona igual às outras plantas (teste de 16/12/2026: o norte
        que esta rotina punha na IMPLANTAÇÃO saía sem girar, diferente dos demais) */
+    }
     // linhas de recuo
     double rf = N("recuo_frente"), rfu = N("recuo_fundo"), rl = N("recuo_lateral"), re = N("recuo_esq") > 0 ? N("recuo_esq") : rl, rd = N("recuo_dir") > 0 ? N("recuo_dir") : rl;
     var linhas = new List<Tuple<string, XYZ, XYZ>>();
@@ -239,5 +246,5 @@ using (var t = new Transaction(document, "Skill: implantação")) {
     log.AppendLine("Implantação \"" + nomeImp + "\": lote " + (W * 0.3048).ToString("0.00", cult) + " × " + (Dp * 0.3048).ToString("0.00", cult) + " m (" + origemLote + "), frente " + frente
         + " | " + n + " anotações | " + nl + " linhas de recuo (" + nCotaR + " cotas, " + nTxtR + " textos) em " + vistasRecuo.Count + " vista(s)" + (linhas.Count > 0 ? " (" + string.Join(", ", linhas.Select(l => l.Item1)) + " m)" : ""));
 }
-if (avisos.Count > 0) log.AppendLine("Avisos:\n  " + string.Join("\n  ", avisos));
+if (avisos.Count > 0) log.AppendLine("Avisos:\n  " + string.Join("\n  ", avisos.Distinct()));
 return log.ToString();
