@@ -199,22 +199,34 @@ using (var t = new Transaction(document, "Skill: cotar pranchas")) {
                     var transv = eixo.IsAlmostEqualTo(XYZ.BasisX) ? XYZ.BasisY : XYZ.BasisX;
                     var segs = Perp(r, eixo); if (segs.Count < 2) continue;
                     var pares = new Dictionary<string, Tuple<Tuple<double, Line, Wall>, Tuple<double, Line, Wall>, double, double>>();
+                    /* lado de dentro de cada trecho (+1: o ambiente fica no sentido do eixo); a parede em frente tem o lado oposto */
+                    Func<Tuple<double, Line, Wall>, int> LadoDentro = q => { var mq = q.Item2.Evaluate(0.5, true); var zz = XYZ.BasisZ * (z + F(1.0) - mq.Z);
+                        return r.IsPointInRoom(mq + eixo * F(0.05) + zz) ? 1 : r.IsPointInRoom(mq - eixo * F(0.05) + zz) ? -1 : 0; };
+                    var ladoDe = segs.ToDictionary(q => q, q => LadoDentro(q));
                     foreach (var sg in segs) {
                         double a0 = Math.Min(Coord(sg.Item2.GetEndPoint(0), transv), Coord(sg.Item2.GetEndPoint(1), transv)), a1 = Math.Max(Coord(sg.Item2.GetEndPoint(0), transv), Coord(sg.Item2.GetEndPoint(1), transv));
-                        var meio = sg.Item2.Evaluate(0.5, true); var zq = XYZ.BasisZ * (z + F(1.0)) - XYZ.BasisZ * meio.Z;
-                        int lado = r.IsPointInRoom(meio + eixo * F(0.05) + zq) ? 1 : r.IsPointInRoom(meio - eixo * F(0.05) + zq) ? -1 : 0;
-                        if (lado == 0) continue;
-                        Tuple<double, Line, Wall> par = null; double b0 = 0, b1 = 0;
-                        foreach (var o in segs.Where(o => (o.Item1 - sg.Item1) * lado > F(0.05)).OrderBy(o => Math.Abs(o.Item1 - sg.Item1))) {
+                        int lado = ladoDe[sg]; if (lado == 0) continue;
+                        /* a faixa do trecho vai sendo coberta pelas paredes em frente, da mais próxima para a mais distante:
+                           um toco de parede no meio leva a sua parte e a parede do fundo leva o resto */
+                        var livres = new List<Tuple<double, double>> { Tuple.Create(a0, a1) };
+                        foreach (var o in segs.Where(o => ladoDe[o] == -lado && (o.Item1 - sg.Item1) * lado > F(0.05)).OrderBy(o => Math.Abs(o.Item1 - sg.Item1))) {
+                            if (livres.Count == 0) break;
                             double c0 = Math.Min(Coord(o.Item2.GetEndPoint(0), transv), Coord(o.Item2.GetEndPoint(1), transv)), c1 = Math.Max(Coord(o.Item2.GetEndPoint(0), transv), Coord(o.Item2.GetEndPoint(1), transv));
-                            double s0 = Math.Max(a0, c0), s1 = Math.Min(a1, c1);
-                            if (s1 - s0 > F(0.10)) { par = o; b0 = s0; b1 = s1; break; }
+                            var resto = new List<Tuple<double, double>>();
+                            foreach (var lv in livres) {
+                                double s0 = Math.Max(lv.Item1, c0), s1 = Math.Min(lv.Item2, c1);
+                                if (s1 - s0 <= F(0.001)) { resto.Add(lv); continue; }
+                                if (s1 - s0 > F(0.10)) {
+                                    var p1 = lado > 0 ? sg : o; var p2 = lado > 0 ? o : sg;
+                                    var chave = Math.Round(p1.Item1 / F(0.01)) + "|" + Math.Round(p2.Item1 / F(0.01));
+                                    Tuple<Tuple<double, Line, Wall>, Tuple<double, Line, Wall>, double, double> ja;
+                                    if (!pares.TryGetValue(chave, out ja) || ja.Item4 - ja.Item3 < s1 - s0) pares[chave] = Tuple.Create(p1, p2, s0, s1);
+                                }
+                                if (s0 - lv.Item1 > F(0.10)) resto.Add(Tuple.Create(lv.Item1, s0));
+                                if (lv.Item2 - s1 > F(0.10)) resto.Add(Tuple.Create(s1, lv.Item2));
+                            }
+                            livres = resto;
                         }
-                        if (par == null) continue;
-                        var p1 = lado > 0 ? sg : par; var p2 = lado > 0 ? par : sg;
-                        var chave = Math.Round(p1.Item1 / F(0.01)) + "|" + Math.Round(p2.Item1 / F(0.01));
-                        Tuple<Tuple<double, Line, Wall>, Tuple<double, Line, Wall>, double, double> ja;
-                        if (!pares.TryGetValue(chave, out ja) || ja.Item4 - ja.Item3 < b1 - b0) pares[chave] = Tuple.Create(p1, p2, b0, b1);
                     }
                     foreach (var pr in pares.Values) {
                         if (FaceSobre(pr.Item1.Item3, pr.Item1.Item2) == null || FaceSobre(pr.Item2.Item3, pr.Item2.Item2) == null) { avisos.Add(nomeAmb + ": parede sem face cotável"); continue; }
