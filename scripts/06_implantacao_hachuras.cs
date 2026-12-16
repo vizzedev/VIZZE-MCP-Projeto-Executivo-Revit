@@ -111,6 +111,9 @@ using (var t = new Transaction(document, "Skill: implantação — cotas das hac
             double off = F((nm.Contains("TÉRREO") || nm.Contains("TERREO") || nm.Contains("PERME") || nm.Contains("PISCINA") ? 4.0 : 10.0) / 1000.0 * esc);
             var pol = fr.GetBoundaries()[0].Select(c => c.GetEndPoint(0)).ToList();
             var ar = new List<Tuple<Line, Reference>>();
+            /* lados a cotar: guardados antes, para pôr na MESMA linha todas as cotas do mesmo lado da hachura (Vizze, 16/12/2026:
+               cotas a distâncias diferentes; devem ficar alinhadas, como uma cadeia contínua) */
+            var pend = new List<Tuple<XYZ, XYZ, ReferenceArray, XYZ, bool>>();   // p0, p1, referências, direção da cota, na divisa
             foreach (var g in fr.get_Geometry(new Options { View = v, ComputeReferences = true })) { var so = g as Solid; if (so == null) continue;
                 foreach (Edge e in so.Edges) { var c = e.AsCurve() as Line; if (c != null && e.Reference != null) ar.Add(Tuple.Create(c, e.Reference)); } }
             foreach (var a in ar) {
@@ -123,7 +126,20 @@ using (var t = new Transaction(document, "Skill: implantação — cotas das hac
                 double cLado = hz ? p0.Y : p0.X; bool naDivisa = hz ? (Math.Abs(cLado - ly0) < F(0.02) || Math.Abs(cLado - ly1) < F(0.02)) : (Math.Abs(cLado - lx0) < F(0.02) || Math.Abs(cLado - lx1) < F(0.02));
                 var dn = naDivisa ? dnDentro : -dnDentro;
                 var ra = new ReferenceArray(); ra.Append(r0); ra.Append(r1);
-                try { var q0 = p0 + dn * off; var q1 = p1 + dn * off; if (tipo != null) document.Create.NewDimension(v, Line.CreateBound(new XYZ(q0.X, q0.Y, 0), new XYZ(q1.X, q1.Y, 0)), ra, tipo); else document.Create.NewDimension(v, Line.CreateBound(new XYZ(q0.X, q0.Y, 0), new XYZ(q1.X, q1.Y, 0)), ra); nd++; } catch { falhas++; }
+                pend.Add(Tuple.Create(p0, p1, ra, dn, naDivisa));
+            }
+            /* linha de cada lado = face mais externa daquele lado + afastamento; todas as cotas do lado nela */
+            /* só os lados do contorno externo se alinham; lado de um furo (ex.: a casa dentro da permeável) fica na sua própria linha */
+            Func<XYZ, bool> NoExterno = pt => { for (int i = 0; i < pol.Count; i++) { var a0 = pol[i]; var a1 = pol[(i + 1) % pol.Count]; var sg = Line.CreateBound(new XYZ(a0.X, a0.Y, 0), new XYZ(a1.X, a1.Y, 0)); if (sg.Distance(new XYZ(pt.X, pt.Y, 0)) < 1e-3) return true; } return false; };
+            int k = 0;
+            foreach (var grp in pend.GroupBy(q => NoExterno(q.Item1) && NoExterno(q.Item2) ? Math.Round(q.Item4.X) + "," + Math.Round(q.Item4.Y) + "," + q.Item5 : "furo" + (k++))) {
+                var dn = grp.First().Item4;
+                double ext = grp.Max(q => q.Item1.DotProduct(dn));
+                foreach (var q in grp) {
+                    double desl = ext - q.Item1.DotProduct(dn) + off;
+                    try { var q0 = q.Item1 + dn * desl; var q1 = q.Item2 + dn * desl; var ln = Line.CreateBound(new XYZ(q0.X, q0.Y, 0), new XYZ(q1.X, q1.Y, 0));
+                        if (tipo != null) document.Create.NewDimension(v, ln, q.Item3, tipo); else document.Create.NewDimension(v, ln, q.Item3); nd++; } catch { falhas++; }
+                }
             }
         }
         // rua
