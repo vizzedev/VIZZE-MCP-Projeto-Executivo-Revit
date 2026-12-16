@@ -141,7 +141,8 @@ using (var t = new Transaction(document, "Skill: implantação — cotas das hac
                 var dn = grp.First().Item4;
                 double ext = grp.Max(q => q.Item1.DotProduct(dn));
                 foreach (var q in grp) {
-                    double desl = ext - q.Item1.DotProduct(dn) + off;
+                    /* furo (vão da escada) é pequeno: cota a 4 mm, para as cotas de lados opostos não se cruzarem */
+                    double desl = ext - q.Item1.DotProduct(dn) + (grp.Key.StartsWith("furo") ? F(4.0 / 1000.0 * esc) : off);
                     try { var q0 = q.Item1 + dn * desl; var q1 = q.Item2 + dn * desl; var ln = Line.CreateBound(new XYZ(q0.X, q0.Y, 0), new XYZ(q1.X, q1.Y, 0));
                         if (tipo != null) document.Create.NewDimension(v, ln, q.Item3, tipo); else document.Create.NewDimension(v, ln, q.Item3); nd++; } catch { falhas++; }
                 }
