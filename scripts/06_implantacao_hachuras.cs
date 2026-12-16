@@ -105,12 +105,20 @@ using (var t = new Transaction(document, "Skill: implantação — cotas das hac
         // cotas de todos os lados das hachuras
         var feitos = new HashSet<string>(); int nd = 0, falhas = 0;
         var regs = new FilteredElementCollector(document, v.Id).OfClass(typeof(FilledRegion)).Cast<FilledRegion>().ToList();
-        foreach (var fr in regs.OrderBy(r => { var nm = document.GetElement(r.GetTypeId()).Name.ToUpper(); return nm.Contains("TÉRREO") || nm.Contains("TERREO") || nm.Contains("PERME") || nm.Contains("PISCINA") ? 0 : 1; })) {
+        /* ordem: térreo, pavimentos de cima, permeável/piscina — lado repetido fica com a primeira (a casa é cotada por fora
+           pelo térreo, não pelo furo da permeável) */
+        foreach (var fr in regs.OrderBy(r => { var nm = document.GetElement(r.GetTypeId()).Name.ToUpper(); return nm.Contains("TÉRREO") || nm.Contains("TERREO") ? 0 : nm.Contains("PERME") || nm.Contains("PISCINA") ? 2 : 1; })) {
             var nm = document.GetElement(fr.GetTypeId()).Name.ToUpper();
             if (!(nm.Contains("ÁREA") || nm.Contains("AREA"))) continue;
             double off = F((nm.Contains("TÉRREO") || nm.Contains("TERREO") || nm.Contains("PERME") || nm.Contains("PISCINA") ? 4.0 : 10.0) / 1000.0 * esc);
             var pol = fr.GetBoundaries()[0].Select(c => c.GetEndPoint(0)).ToList();
+            var furos = fr.GetBoundaries().Skip(1).Select(lo => lo.Select(c => c.GetEndPoint(0)).ToList()).ToList();
+            /* dentro da hachura = dentro do contorno e fora dos furos (vão da escada): a cota de um furo vai para dentro dele */
+            Func<XYZ, bool> NaRegiao = pt => Dentro(pol, pt) && !furos.Any(f => Dentro(f, pt));
             var ar = new List<Tuple<Line, Reference>>();
+            /* lados a cotar: guardados antes, para pôr na MESMA linha todas as cotas do mesmo lado da hachura (Vizze, 16/12/2026:
+               cotas a distâncias diferentes; devem ficar alinhadas, como uma cadeia contínua) */
+            var pend = new List<Tuple<XYZ, XYZ, ReferenceArray, XYZ, bool>>();   // p0, p1, referências, direção da cota, na divisa
             foreach (var g in fr.get_Geometry(new Options { View = v, ComputeReferences = true })) { var so = g as Solid; if (so == null) continue;
                 foreach (Edge e in so.Edges) { var c = e.AsCurve() as Line; if (c != null && e.Reference != null) ar.Add(Tuple.Create(c, e.Reference)); } }
             foreach (var a in ar) {
@@ -119,11 +127,25 @@ using (var t = new Transaction(document, "Skill: implantação — cotas das hac
                 if (!feitos.Add(chave)) continue;
                 Func<XYZ, Reference> Ponta = pt => ar.Where(q => q.Item2 != a.Item2 && (hz ? Math.Abs(q.Item1.Direction.Y) > 0.99 : Math.Abs(q.Item1.Direction.X) > 0.99) && (q.Item1.GetEndPoint(0).DistanceTo(pt) < 1e-3 || q.Item1.GetEndPoint(1).DistanceTo(pt) < 1e-3)).Select(q => q.Item2).FirstOrDefault();
                 var r0 = Ponta(p0); var r1 = Ponta(p1); if (r0 == null || r1 == null) { falhas++; continue; }
-                var nr = hz ? XYZ.BasisY : XYZ.BasisX; var dnDentro = Dentro(pol, (p0 + p1) / 2 + nr * F(0.05)) ? nr : -nr;
+                var nr = hz ? XYZ.BasisY : XYZ.BasisX; var dnDentro = NaRegiao((p0 + p1) / 2 + nr * F(0.05)) ? nr : -nr;
                 double cLado = hz ? p0.Y : p0.X; bool naDivisa = hz ? (Math.Abs(cLado - ly0) < F(0.02) || Math.Abs(cLado - ly1) < F(0.02)) : (Math.Abs(cLado - lx0) < F(0.02) || Math.Abs(cLado - lx1) < F(0.02));
                 var dn = naDivisa ? dnDentro : -dnDentro;
                 var ra = new ReferenceArray(); ra.Append(r0); ra.Append(r1);
-                try { var q0 = p0 + dn * off; var q1 = p1 + dn * off; if (tipo != null) document.Create.NewDimension(v, Line.CreateBound(new XYZ(q0.X, q0.Y, 0), new XYZ(q1.X, q1.Y, 0)), ra, tipo); else document.Create.NewDimension(v, Line.CreateBound(new XYZ(q0.X, q0.Y, 0), new XYZ(q1.X, q1.Y, 0)), ra); nd++; } catch { falhas++; }
+                pend.Add(Tuple.Create(p0, p1, ra, dn, naDivisa));
+            }
+            /* linha de cada lado = face mais externa daquele lado + afastamento; todas as cotas do lado nela */
+            /* só os lados do contorno externo se alinham; lado de um furo (ex.: a casa dentro da permeável) fica na sua própria linha */
+            Func<XYZ, bool> NoExterno = pt => { for (int i = 0; i < pol.Count; i++) { var a0 = pol[i]; var a1 = pol[(i + 1) % pol.Count]; var sg = Line.CreateBound(new XYZ(a0.X, a0.Y, 0), new XYZ(a1.X, a1.Y, 0)); if (sg.Distance(new XYZ(pt.X, pt.Y, 0)) < 1e-3) return true; } return false; };
+            int k = 0;
+            foreach (var grp in pend.GroupBy(q => NoExterno(q.Item1) && NoExterno(q.Item2) ? Math.Round(q.Item4.X) + "," + Math.Round(q.Item4.Y) + "," + q.Item5 : "furo" + (k++))) {
+                var dn = grp.First().Item4;
+                double ext = grp.Max(q => q.Item1.DotProduct(dn));
+                foreach (var q in grp) {
+                    /* furo (vão da escada) é pequeno: cota a 4 mm, para as cotas de lados opostos não se cruzarem */
+                    double desl = ext - q.Item1.DotProduct(dn) + (grp.Key.StartsWith("furo") ? F(4.0 / 1000.0 * esc) : off);
+                    try { var q0 = q.Item1 + dn * desl; var q1 = q.Item2 + dn * desl; var ln = Line.CreateBound(new XYZ(q0.X, q0.Y, 0), new XYZ(q1.X, q1.Y, 0));
+                        if (tipo != null) document.Create.NewDimension(v, ln, q.Item3, tipo); else document.Create.NewDimension(v, ln, q.Item3); nd++; } catch { falhas++; }
+                }
             }
         }
         // rua
