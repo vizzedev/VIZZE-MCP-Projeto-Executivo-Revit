@@ -427,6 +427,13 @@
     "antigos": [],
     "categoria": "Região preenchida"
   },
+  "texto_arial_1_8_cinza_claro": {
+    "nome": "VIZZE_TEXTO ARIAL 1,8 CINZA CLARO",
+    "antigos": [
+      "VIZZE_LEGENDA (H) CINZA"
+    ],
+    "categoria": "Notas de texto"
+  },
   "texto_arial_1_8_cinza": {
     "nome": "VIZZE_TEXTO ARIAL 1,8 CINZA",
     "antigos": [
