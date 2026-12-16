@@ -221,6 +221,11 @@ Valem para a implantação de layout (fase 2), para as regiões de área (fase 8
     parede do pavimento que está sendo medido: o telhado/marquise sai do corpo do último pavimento; a laje do superior
     sai do corpo do térreo. Ex.: marquise de 1,49 m na frente do quarto do superior fica fora — mesmo estando a 3,8 m da
     parede do térreo. Nunca junte numa mancha só coberturas que saem de corpos diferentes.
+  - **Regras de 16/12/2026** (references/padrao-escritorio/2-implantacao/2.1-hachuras-e-legenda.md): paredes do
+    pavimento = as do N.O e do N.A dele; parede só conta no trecho coberto (laje, telhado, corpo de cima ou platibanda);
+    vazio de escada entra; sacada descoberta do superior não entra nele, mas cobre o térreo (regra de 1,5 m);
+    platibanda entra na ocupada; permeável = grama no lote − ocupada − pisos impermeáveis por cima; parede empilhada
+    se lê pelas paredes que a compõem.
   - **Muros de divisa não são corpo principal:** exclua paredes baixas (até ~2,6 m) que correm junto à divisa.
   - Método: projetar sólidos no plano (`ExtrusionAnalyzer`), unir/subtrair/intersectar (`BooleanOperationsUtils`),
     para cada cobertura, pegue as peças fora do corpo de onde ela sai e teste o avanço com uma **faixa de 1,5 m em volta
@@ -343,22 +348,34 @@ Rotina: `07_tabelas_esquadrias.cs` ["refazer" sobrescreve o que já estiver pree
   identificador nasce: a rotina abre cada corte e testa posições até o texto ser a Descrição esperada; calha usa o
   identificador de calha (ela é presa ao telhado); laje da calçada não entra. Equipamentos (caixa d'água, boiler, aquecedor,
   condensadora): identificador primeiro; se falhar, texto vermelho com linha de chamada (resposta nº 11 + C14, 09/12/2026). Muro = parede cortada que não delimita
-  ambiente interno e tem até 3 m. Cortes podem se chamar só "A".."D".
-- **Fachadas** (30/11/2026, `06_anotar_fachadas.cs` — menu 5.6 níveis e cotas, 5.4 identificação dos materiais): mesmas
-  regras dos cortes. Níveis: se não aparecem na fachada, a extensão 3D não alcança o plano da elevação (no modelo do
-  escritório os níveis vêm presos à caixa de escopo "Limite do Terreno"): a rotina solta o nível da caixa (só os níveis a
-  usam), trava as pontas nos cortes onde já aparecia e estende a extensão 3D até as fachadas; nível que não aparece em corte
-  nenhum (ex.: RESPALDO) fica fora. Linha do nível de ponta a ponta; símbolo e nome TODOS à esquerda; N.O sem símbolo;
+  ambiente interno e tem até 3 m. Cortes podem se chamar só "A".."D".
+
+- **Fachadas** (30/11/2026, `06_anotar_fachadas.cs` — menu 5.6 níveis e cotas, 5.4 identificação dos materiais): mesmas
+
+  regras dos cortes. Níveis: se não aparecem na fachada, a extensão 3D não alcança o plano da elevação (no modelo do
+
+  escritório os níveis vêm presos à caixa de escopo "Limite do Terreno"): a rotina solta o nível da caixa (só os níveis a
+
+  usam), trava as pontas nos cortes onde já aparecia e estende a extensão 3D até as fachadas; nível que não aparece em corte
+
+  nenhum (ex.: RESPALDO) fica fora. Linha do nível de ponta a ponta; símbolo e nome TODOS à esquerda; N.O sem símbolo;
+
   coincidentes só um (N.A > pavimento > demais). **Duas cadeias integrais e contínuas**, uma de cada lado
   (resposta nº 12 do arquiteto, 09/12/2026), 4 mm depois do desenho, do piso do térreo até o ponto mais alto, cotando as
   trocas de material daquele lado (muro, pavimentos N.A, topos de parede, faces de laje/beiral, topo do telhado); a cadeia
-  integral faz o papel da linha total; depois dela, à esquerda, o símbolo do nível. Materiais: um "VIZZE_IDENTIFICADOR DE MATERIAL CORTE" por material VISÍVEL (raio a
-  partir do plano da fachada: face escondida não conta) em paredes, muros, platibanda, telhado, borda de laje/beiral,
+  integral faz o papel da linha total; depois dela, à esquerda, o símbolo do nível. Materiais: um "VIZZE_IDENTIFICADOR DE MATERIAL CORTE" por material VISÍVEL (raio a
+
+  partir do plano da fachada: face escondida não conta) em paredes, muros, platibanda, telhado, borda de laje/beiral,
+
   pingadeira, rufo, guarda-corpo, caixa d'água/boiler; calha com o identificador de calha; **duas colunas**: cada material do lado mais
-  próximo, 15 mm por fora da cadeia daquele lado (à esquerda, por fora também do símbolo do nível), na ordem da altura. Na ELEVAÇÃO o identificador lê o material no ponto onde nasce SÓ se nascer sem
-  linha de chamada (com ela, o Revit lê em outro ponto e sai vazio ou o material errado): a rotina cria sem linha, confere
-  o texto (ponto visível, depois grade 5 × 5 sobre o elemento) e só então põe a linha presa nesse ponto. Portas e janelas
-  não (quadro de esquadrias). Contrapiso, grama e calçada não entram. Substitui as chamadas em texto do `06_textos.cs`
+  próximo, 15 mm por fora da cadeia daquele lado (à esquerda, por fora também do símbolo do nível), na ordem da altura. Na ELEVAÇÃO o identificador lê o material no ponto onde nasce SÓ se nascer sem
+
+  linha de chamada (com ela, o Revit lê em outro ponto e sai vazio ou o material errado): a rotina cria sem linha, confere
+
+  o texto (ponto visível, depois grade 5 × 5 sobre o elemento) e só então põe a linha presa nesse ponto. Portas e janelas
+
+  não (quadro de esquadrias). Contrapiso, grama e calçada não entram. Substitui as chamadas em texto do `06_textos.cs`
+
   modo fachada no menu.
 - **Plantas de folha recortadas no lote** (27/11/2026): planta sem recorte mostra tudo o que há no modelo e um elemento
   distante a deixa com 40–60 m (iluminação do superior com 660 mm a 1:50). `05_recortar_plantas.cs` [margem; "refazer"]
