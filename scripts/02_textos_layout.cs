@@ -2,9 +2,10 @@
 // send_code_to_revit · transactionMode "none" · o nome da rua (E1) é do 06_nome_rua.cs (o menu 1.8 roda os dois)
 // Escreve, em "VIZZE_TEXTO ARIAL 1,8 CINZA" sem chamada, só o que existe no desenho:
 //   "PROJEÇÃO BEIRAL" em cada telhado (E2); "CASA DE GÁS" (E3); "CASA DE MÁQUINAS h = x,xx m" com a altura do elemento (E4);
-//   "CASCATA" só se houver (E5); "MURO H= x,xx m" junto de cada muro, com a altura = topo do muro − nível CALÇADA (E7).
+//   "CASCATA" só se houver (E5); "MURO H= x,xx m" junto de cada muro, com a altura = topo do muro − nível CALÇADA (E7),
+//   em "VIZZE_TEXTO ARIAL 1,8 CINZA CLARO" (cor mais clara, Vizze 16/12/2026; sem ele, "VIZZE_LEGENDA (H) CINZA").
 // Ralos (E10): em todo banheiro (BANHEIRO, WC, BWC, BANHO, LAVABO no nome), duas regiões de ralo — uma na área seca, ao lado
-//   do vaso, e outra dentro do box — cada uma com "ponto do ralo" em "VIZZE_TEXTO ARIAL 1,0 VERMELHO" com linha de chamada.
+//   do vaso, e outra dentro do box, sem texto (Vizze, 16/12/2026: anotação "ponto do ralo" não é necessária).
 //   Vaso = peça hidrossanitária com VASO, BACIA ou SANITÁRIO no nome; box = piso rebaixado dentro do banheiro, senão o
 //   chuveiro/ducha. Onde não acha vaso ou box, não inventa: lista no relatório.
 //   Região: quadrado de 10 × 10 cm, tipo "VIZZE_PREENCHIMENTO PRETO", só no layout (proposta aprovada pelo arquiteto, 09/12/2026).
@@ -61,6 +62,8 @@ var tiposT = new FilteredElementCollector(document).OfClass(typeof(TextNoteType)
 Func<TextNoteType, double> Tam = tt => (tt.get_Parameter(BuiltInParameter.TEXT_SIZE)?.AsDouble() ?? 0) * 304.8;
 var tRot = AcharNomeVZ(tiposT.Cast<Element>(), NomesVZ("texto_arial_1_8_cinza", new[] { "VIZZE_TEXTO ARIAL 1,8 CINZA", "ARIAL 1,8mm PRETO" })) as TextNoteType ?? tiposT.OrderBy(tt => Math.Abs(Tam(tt) - 1.8)).First();
 var tRalo = AcharNomeVZ(tiposT.Cast<Element>(), NomesVZ("texto_arial_1_0_vermelho", new[] { "VIZZE_TEXTO ARIAL 1,0 VERMELHO" })) as TextNoteType ?? tiposT.Where(tt => SemAc(tt.Name).Contains("VERMELH")).OrderBy(tt => Math.Abs(Tam(tt) - 1.0)).FirstOrDefault() ?? tRot;
+/* muros em texto de cor mais clara (Vizze, 16/12/2026) */
+var tMuro = AcharNomeVZ(tiposT.Cast<Element>(), NomesVZ("texto_arial_1_8_cinza_claro", new[] { "VIZZE_TEXTO ARIAL 1,8 CINZA CLARO", "VIZZE_LEGENDA (H) CINZA" })) as TextNoteType ?? tRot;
 var tiposR = new FilteredElementCollector(document).OfClass(typeof(FilledRegionType)).Cast<FilledRegionType>().ToList();
 var regRalo = AcharNomeVZ(tiposR.Cast<Element>(), NomesVZ("regiao_ralo", new[] { "VIZZE_PREENCHIMENTO PRETO" })) as FilledRegionType;
 var nCalc = new FilteredElementCollector(document).OfClass(typeof(Level)).Cast<Level>().FirstOrDefault(l => SemAc(l.Name).Contains("CALCADA"));
@@ -101,12 +104,15 @@ using (var t = new Transaction(document, "Skill: textos do layout")) {
                 return SemAc(w.WallType.Name).Contains("MURO") || (divisa && (b.Max.Z - b.Min.Z) <= F(3.0)); }).ToList();
             if (muros.Count > 0 && nCalc == null) avisos.Add(v.Name + ": sem nível CALÇADA — altura dos muros pelo nível da vista");
             double zRef = nCalc != null ? nCalc.Elevation : z;
+            var feitos = new List<XYZ>();   /* muro com duas paredes no mesmo lugar: um texto só (teste de 16/12/2026: saíam dobrados) */
             foreach (var w in muros) {
                 var lc = (w.Location as LocationCurve)?.Curve as Line; if (lc == null || lc.Length < F(1.0)) continue; var b = w.get_BoundingBox(null);
                 var mid = lc.Evaluate(0.5, true); var dirW = lc.Direction; var nIn = new XYZ(-dirW.Y, dirW.X, 0);
                 var cl = new XYZ((lote.Min.X + lote.Max.X) / 2, (lote.Min.Y + lote.Max.Y) / 2, 0); if ((cl - new XYZ(mid.X, mid.Y, 0)).DotProduct(nIn) < 0) nIn = nIn.Negate();
                 var p = mid + nIn.Multiply(w.Width / 2 + Pap(2.5)); double ang = Math.Abs(dirW.Y) > Math.Abs(dirW.X) ? Math.PI / 2 : 0;
-                Rot("MURO H= " + ((b.Max.Z - zRef) * 0.3048).ToString("0.00", cult) + " m", p, ang);
+                if (feitos.Any(q => q.DistanceTo(p) < Pap(3))) continue; feitos.Add(p);
+                try { TextNote.Create(document, v.Id, new XYZ(p.X, p.Y, z), "MURO H= " + ((b.Max.Z - zRef) * 0.3048).ToString("0.00", cult) + " m", new TextNoteOptions(tMuro.Id) { HorizontalAlignment = HorizontalTextAlignment.Center, VerticalAlignment = VerticalTextAlignment.Middle, Rotation = ang }); nTxt++; }
+                catch (Exception ex) { avisos.Add(v.Name + ": texto do muro — " + ex.Message); }
             }
         }
         /* E10 ralos nos banheiros */
@@ -117,7 +123,7 @@ using (var t = new Transaction(document, "Skill: textos do layout")) {
             if (regRalo != null) { double h = F(ladoRalo) / 2; var lp = new CurveLoop(); var q = new[] { new XYZ(c.X - h, c.Y - h, z), new XYZ(c.X + h, c.Y - h, z), new XYZ(c.X + h, c.Y + h, z), new XYZ(c.X - h, c.Y + h, z) };
                 for (int i = 0; i < 4; i++) lp.Append(Line.CreateBound(q[i], q[(i + 1) % 4]));
                 try { var fr = FilledRegion.Create(document, regRalo.Id, v.Id, new List<CurveLoop> { lp }); fr.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.Set("SKILL RALO"); nReg++; } catch (Exception ex) { avisos.Add(onde + ": região do ralo — " + ex.Message); } }
-            try { var tn = TextNote.Create(document, v.Id, new XYZ(c.X + Pap(8), c.Y + Pap(6), z), "ponto do ralo", new TextNoteOptions(tRalo.Id) { HorizontalAlignment = HorizontalTextAlignment.Left }); var ld = tn.AddLeader(TextNoteLeaderTypes.TNLT_STRAIGHT_L); ld.End = new XYZ(c.X, c.Y, z); nTxt++; } catch (Exception ex) { avisos.Add(onde + ": texto do ralo — " + ex.Message); }
+            /* sem o texto "ponto do ralo" (Vizze, 16/12/2026: as anotações de ralo não são necessárias) */
         };
         if (regRalo == null) avisos.Add("tipo de região \"VIZZE_PREENCHIMENTO PRETO\" não encontrado — ralos só com o texto");
         foreach (var r in rooms.Where(r => { var nm = SemAc(r.get_Parameter(BuiltInParameter.ROOM_NAME)?.AsString()); return chBan.Any(k => System.Text.RegularExpressions.Regex.IsMatch(nm, @"\b" + k + @"\b")); })) {

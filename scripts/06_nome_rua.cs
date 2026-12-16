@@ -3,6 +3,7 @@
 // Regra: nome da rua da frente em texto grande (~4,5 mm de papel), PARALELO à testada, JUSTO À CALÇADA (logo depois do
 //   meio-fio: 0,25 m além da borda externa da calçada) e alinhado pela face do muro de divisa do lado ESQUERDO (olhando o lote
 //   da rua). Logo depois, para fora, "RUA POSSUI PAV. ASFÁLTICA" em 2,5 mm quando a rua é asfaltada, com o mesmo alinhamento.
+//   Começa 6 mm de papel para dentro do canto do lote (respiro, Vizze 16/12/2026).
 //   O texto lê sempre da esquerda para a direita ou de baixo para cima (nunca de cabeça para baixo).
 // parameters[0] = nome da rua (obrigatório)
 // parameters[1] = asfalto: "sim" | "nao"
@@ -127,9 +128,11 @@ using (var tr = new Transaction(doc, "Skill: nome da rua")) {
         double s = v.Scale, z = v.GenLevel != null ? v.GenLevel.Elevation : 0;
         Func<double, double, XYZ> Pt = (alongo, perpend) => vertical ? new XYZ(perpend, alongo, z) : new XYZ(alongo, perpend, z);
         bool exec = Sem(v.Name).Contains("EXECUTIVO") && !Sem(v.Name).Contains("IMPLANTA");
-        var t1 = TextNote.Create(doc, v.Id, Pt(ancoraAo, perp), rua, new TextNoteOptions((exec ? tExNome : tGrande).Id) { HorizontalAlignment = ha, VerticalAlignment = va, Rotation = ang });
+        /* respiro do canto (Vizze, 16/12/2026: o texto começava colado no limite do lote): 6 mm de papel para dentro */
+        double ao = ancoraAo + (esqNoMin ? 1 : -1) * MM(6) * s;
+        var t1 = TextNote.Create(doc, v.Id, Pt(ao, perp), rua, new TextNoteOptions((exec ? tExNome : tGrande).Id) { HorizontalAlignment = ha, VerticalAlignment = va, Rotation = ang });
         var extra = new List<TextNote> { t1 };
-        if (asfalto) extra.Add(TextNote.Create(doc, v.Id, Pt(ancoraAo, perp + sinal * MM(exec ? 4.0 : 7.7) * s), "RUA POSSUI PAV. ASFÁLTICA", new TextNoteOptions((exec ? tExAsf : tPeq).Id) { HorizontalAlignment = ha, VerticalAlignment = va, Rotation = ang }));
+        if (asfalto) extra.Add(TextNote.Create(doc, v.Id, Pt(ao, perp + sinal * MM(exec ? 4.0 : 7.7) * s), "RUA POSSUI PAV. ASFÁLTICA", new TextNoteOptions((exec ? tExAsf : tPeq).Id) { HorizontalAlignment = ha, VerticalAlignment = va, Rotation = ang }));
         doc.Regenerate();
         if (v.CropBoxActive) {
             var cb = v.CropBox; var mn = cb.Min; var mx = cb.Max;
