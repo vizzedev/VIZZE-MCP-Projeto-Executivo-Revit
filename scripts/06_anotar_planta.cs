@@ -173,6 +173,21 @@ using (var t = new Transaction(document, "Skill: anotar planta")) {
                 if (!r.IsPointInRoom(new XYZ(cpiso.X, cpiso.Y, zAmb))) continue;
                 var noCentro = NoPiso(piso, cpiso); if (noCentro != null) alvos.Add(Tuple.Create(noCentro.Item1, noCentro.Item2, false));
             }
+            if (alvos.Count == 0) {
+                /* ponto do ambiente sobre um vazio (escada, shaft): procura o piso mais perto dele dentro do ambiente
+                   (teste de 16/12/2026: a CIRCULAÇÃO do superior ficava sem nível) */
+                var bbR = r.get_BoundingBox(null); Tuple<Reference, XYZ> melhor = null; double dMelhor = double.MaxValue;
+                if (bbR != null) for (double x = bbR.Min.X + F(0.15); x < bbR.Max.X; x += F(0.25)) for (double y = bbR.Min.Y + F(0.15); y < bbR.Max.Y; y += F(0.25)) {
+                    var q = new XYZ(x, y, zAmb); double dq = new XYZ(x - p.X, y - p.Y, 0).GetLength();
+                    if (dq >= dMelhor || !r.IsPointInRoom(q)) continue;
+                    foreach (var piso in pisos) {
+                        var bb = piso.get_BoundingBox(null); if (bb == null || Math.Abs(bb.Max.Z - nivel.Elevation) > F(0.6)) continue;
+                        if (x < bb.Min.X || x > bb.Max.X || y < bb.Min.Y || y > bb.Max.Y) continue;
+                        var t0 = NoPiso(piso, q); if (t0 != null) { melhor = t0; dMelhor = dq; break; }
+                    }
+                }
+                if (melhor != null) alvos.Add(Tuple.Create(melhor.Item1, melhor.Item2, false));
+            }
             if (alvos.Count == 0) { semPiso++; continue; }
             /* um por cota de piso distinta (tolerância 5 mm) */
             var distintos = new List<Tuple<Reference, XYZ, bool>>();
