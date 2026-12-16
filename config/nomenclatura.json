@@ -458,5 +458,12 @@
     "antigos": [],
     "categoria": "símbolos",
     "observacao": "ainda não existe no template; a legenda de hidro sai só com o texto"
+  },
+  "piso_calcada": {
+    "nome": "VIZZE_ACABAMENTO CALÇADA",
+    "antigos": [
+      "CALÇADA"
+    ],
+    "categoria": "Pisos (o contorno é o ambiente CALÇADA)"
   }
 }

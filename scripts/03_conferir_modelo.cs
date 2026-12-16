@@ -40,7 +40,7 @@ if (naoFechados.Count > 0) corrigir.Add("Ambientes não fechados ou redundantes 
 var semNome = validos.Where(r => Nome(r) == "" || Nome(r).ToUpper() == "AMBIENTE" || Nome(r).ToUpper() == "ROOM").ToList();
 if (semNome.Count > 0) corrigir.Add("Ambientes sem nome: " + semNome.Count + Ex(semNome.Select(r => "[" + r.Id.Value + "] " + r.Level.Name)));
 if (!validos.Any(r => Nome(r).ToUpper().Contains("CALÇADA") || Nome(r).ToUpper().Contains("CALCADA")))
-    bloqueia.Add("Nenhum ambiente \"CALÇADA\" — a skill usa a calçada para saber qual é a frente do lote (fachadas, situação). Crie o ambiente ou informe a frente manualmente.");
+    bloqueia.Add("Nenhum ambiente \"CALÇADA\" — a skill usa a calçada para saber qual é a frente do lote (fachadas, situação). Modele a calçada com o piso \"VIZZE_ACABAMENTO CALÇADA\" e rode o 1.0 CRIAR AMBIENTES (ele cria o ambiente pelo contorno do piso), ou informe a frente manualmente.");
 
 // --- terreno
 int linhasProp = new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_SiteProperty).WhereElementIsNotElementType().GetElementCount();

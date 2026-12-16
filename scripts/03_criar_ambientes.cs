@@ -5,6 +5,7 @@
 // parameters[1] = nomes escolhidos pelo arquiteto, "k=NOME;k=NOME" (k = número da linha do relatório "propor"); vazio = nomes propostos
 // parameters[2] = níveis, separados por ";" (padrão: todos os "PAV. X N.A")
 // Regras:
+//   - CALÇADA: sem ambiente CALÇADA, cria pelo contorno do piso "VIZZE_ACABAMENTO CALÇADA" (linhas de separação no térreo);
 //   - cria um ambiente em cada circuito fechado ainda sem ambiente (PlanCircuit), na fase mais recente do projeto;
 //   - se a altura de cálculo do nível não corta as paredes (base deslocada), avisa e para — rode antes 03_corrigir_modelo.cs "altura_calculo";
 //   - o nome vem do mobiliário e das louças DO PRÓPRIO NÍVEL dentro do ambiente (ver Propor abaixo); repetidos ganham 01, 02…;
@@ -71,6 +72,49 @@ using (var t = new Transaction(document, "Skill: criar ambientes")) {
        EXECUTIVO): esses identificadores automáticos são apagados no fim; o menu identifica depois nas plantas certas
        (layout e executivo) com 06_anotar_planta.cs "ambientes" */
     var tagsAntes = new HashSet<ElementId>(new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_RoomTags).WhereElementIsNotElementType().ToElementIds());
+    /* CALÇADA pelo piso (pedido do Vizze, 16/12/2026): a calçada é modelada com o piso "VIZZE_ACABAMENTO CALÇADA" (qualquer
+       tipo de piso com CALÇADA no nome) e o contorno desse piso é o limite do ambiente CALÇADA, que as rotinas usam para
+       achar a frente do lote. Sem ambiente CALÇADA no projeto: linhas de separação de ambiente sobre o contorno do piso, no
+       nível do térreo (1º "PAV. X N.A"), e um ambiente CALÇADA dentro delas. */
+    if (!existentes.Any(r => r.Area > 0 && Norm(r.get_Parameter(BuiltInParameter.ROOM_NAME)?.AsString()).Contains("CALCADA"))) {
+        var pisosCalc = new FilteredElementCollector(document).OfClass(typeof(Floor)).Cast<Floor>().Where(f => Norm(f.FloorType.Name).Contains("CALCADA")).ToList();
+        if (pisosCalc.Count == 0) log.AppendLine("⚠ sem ambiente CALÇADA e sem piso de calçada: modele a calçada com o piso \"VIZZE_ACABAMENTO CALÇADA\" e rode de novo (as rotinas usam a calçada para achar a frente do lote)");
+        else {
+            var nT = niveis[0]; double zT = nT.Elevation;
+            var vT = new FilteredElementCollector(document).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().FirstOrDefault(v => !v.IsTemplate && v.ViewType == ViewType.FloorPlan && v.GenLevel != null && v.GenLevel.Id == nT.Id);
+            ViewPlan vTemp = null;
+            if (vT == null) { var vft = new FilteredElementCollector(document).OfClass(typeof(ViewFamilyType)).Cast<ViewFamilyType>().First(x => x.ViewFamily == ViewFamily.FloorPlan); vT = vTemp = ViewPlan.Create(document, vft.Id, nT.Id); }
+            var sp = SketchPlane.Create(document, Plane.CreateByNormalAndOrigin(XYZ.BasisZ, new XYZ(0, 0, zT)));
+            int nCalc = 0;
+            foreach (var pc in pisosCalc) {
+                var sk = document.GetElement(pc.SketchId) as Sketch; if (sk == null) continue;
+                /* contorno externo = o laço de maior caixa; projetado no nível do térreo */
+                CurveArray maior = null; double aMaior = -1;
+                foreach (CurveArray laco in sk.Profile) {
+                    var pts = laco.Cast<Curve>().SelectMany(c => new[] { c.GetEndPoint(0), c.GetEndPoint(1) }).ToList();
+                    double a = (pts.Max(q => q.X) - pts.Min(q => q.X)) * (pts.Max(q => q.Y) - pts.Min(q => q.Y)); if (a > aMaior) { aMaior = a; maior = laco; }
+                }
+                if (maior == null) continue;
+                var ca = new CurveArray(); var mv = Transform.CreateTranslation(new XYZ(0, 0, zT - maior.get_Item(0).GetEndPoint(0).Z));
+                foreach (Curve c in maior) ca.Append(c.CreateTransformed(mv));
+                document.Create.NewRoomBoundaryLines(sp, ca, vT);
+                document.Regenerate();
+                /* ponto dentro do contorno: o centro da caixa ou, se cair fora (calçada em L), pontos ao longo da diagonal */
+                var bbp = pc.get_BoundingBox(null); Autodesk.Revit.DB.Architecture.Room rc = null;
+                foreach (var tq in new[] { 0.5, 0.25, 0.75, 0.1, 0.9 }) {
+                    var q = bbp.Min + (bbp.Max - bbp.Min) * tq;
+                    try { var r = document.Create.NewRoom(nT, new UV(q.X, q.Y)); document.Regenerate();
+                        if (r.Area > 0 && r.Area < aMaior * 1.05) { rc = r; break; } document.Delete(r.Id); } catch { }
+                }
+                if (rc == null) { log.AppendLine("⚠ piso " + pc.FloorType.Name + " [" + pc.Id.Value + "]: não consegui fechar o ambiente CALÇADA pelo contorno (confira o desenho do piso)"); continue; }
+                num++; nCalc++;
+                rc.get_Parameter(BuiltInParameter.ROOM_NAME).Set("CALÇADA"); rc.get_Parameter(BuiltInParameter.ROOM_NUMBER).Set(num.ToString("00"));
+                log.AppendLine("CALÇADA: ambiente criado pelo contorno do piso " + pc.FloorType.Name + " [" + pc.Id.Value + "], " + (rc.Area * 0.092903).ToString("0.00") + " m², no nível " + nT.Name);
+            }
+            if (vTemp != null) document.Delete(vTemp.Id);
+            if (nCalc > 0) existentes = new FilteredElementCollector(document).OfCategory(BuiltInCategory.OST_Rooms).WhereElementIsNotElementType().Cast<Autodesk.Revit.DB.Architecture.Room>().ToList();
+        }
+    }
     foreach (var l in niveis) {
         // a altura de cálculo precisa cortar as paredes (piloto 2: 0,00 com paredes de base +0,20…+0,35 m)
         var ws = new FilteredElementCollector(document).OfClass(typeof(Wall)).Cast<Wall>().Where(w => w.LevelId == l.Id && w.get_Parameter(BuiltInParameter.WALL_ATTR_ROOM_BOUNDING)?.AsInteger() == 1).ToList();
